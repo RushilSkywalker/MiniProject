@@ -19,7 +19,7 @@ Open [GraphQuery Live](https://miniproject-one-pink.vercel.app/). The project Ma
 
 ## Production configuration
 
-Use the repository root, the Vite preset and the checked-in [Vercel configuration](../vercel.json). Vercel installs dependencies with `npm ci`, runs `npm run build:vercel` and serves `dist/client`. The hosted build uses Linux, Node.js 24, Python 3, Corretto 21 and Neo4j Community 5.26.29.
+Use the repository root, the Vite preset and the checked-in [Vercel configuration](../vercel.json). Vercel installs dependencies with `npm ci`, runs `npm run build:vercel` and serves `dist/client`. The verified build used Linux, Node.js 26, Python 3, Corretto 21 and Neo4j Community 5.26.29. The repository allows Node.js 22.12 or later, so check the build log for the version selected by Vercel.
 
 | Production setting | Value or purpose |
 | --- | --- |

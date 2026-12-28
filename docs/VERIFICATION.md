@@ -5,6 +5,7 @@
 - The independent build verified 1,000 products and 10,000 linked reviews in a read-only Neo4j database. The embedded adapter replayed 120 saved cases including 108 database reads. It rejected a write plan and an unknown label. All 189 application tests, including the three connected tests, and 33 Python tests passed.
 - On the [production domain](https://miniproject-one-pink.vercel.app/), the health endpoint reported live mode and required an access code. An unauthenticated query returned HTTP 401. A valid code with an empty payload returned HTTP 400.
 - Brave at 1,366 CSS pixels submitted a custom request for in-stock headphones under ₹4,000 with at least four stars and 100 reviews. The approved query returned BeatLite Air at ₹2,499. At 375 pixels, the ₹5,000 search also returned SoundWave Pro at ₹4,499. The app reported 4.86 and 8.20 seconds for the workflow, excluding startup and network time. The shared counter registered the two staged and two production searches.
+- With both the project Mac’s local server and local database stopped, the GitHub deployment answered “Which in-stock smartphones cost less than ₹31,000, have at least 4.3 stars and at least 500 reviews?” It returned the four products independently selected from the dataset. The counter advanced to five across both deployments.
 - These are integration checks against a fixed synthetic catalog. They do not measure general accuracy for new questions.
 
 ## Earlier Phase 8 temporary presentation
