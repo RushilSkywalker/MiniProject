@@ -2,11 +2,15 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "installCommand": "npm ci",
-  "buildCommand": "npm run build",
+  "buildCommand": "npm run build:vercel",
   "outputDirectory": "dist/client",
   "functions": {
-    "api/*.ts": {
+    "api/health.ts": {
       "includeFiles": "backend/config/*.json",
+      "maxDuration": 120
+    },
+    "api/query.ts": {
+      "includeFiles": "{backend/config/*.json,dist/catalog/*.tgz}",
       "maxDuration": 120
     }
   },

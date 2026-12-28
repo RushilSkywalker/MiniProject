@@ -52,7 +52,9 @@ We shortened the model instructions and switched both calls to GPT-6 Luna. We pr
 
 ## Phase 8 deployment
 
-The public Vercel version supports five reproducible demo questions. During a live demonstration, the project Mac runs the 1,000-product read-only catalog and a password-protected search endpoint. A temporary HTTPS address allows another device to submit a question. The server makes separate OpenAI generation and review calls. Two browser tests at desktop and phone widths retrieved the expected headphone listings through this connection. The presentation ends after two hours or when the host closes it. The [deployment guide](PHASE_8_DEPLOYMENT.md) covers shared bandwidth, API usage and a portable offline file for the viva.
+The [hosted application](https://miniproject-one-pink.vercel.app/) accepts new questions in English. At deployment, the build checks the synthetic catalog and creates a Neo4j Community database containing 1,000 products and 10,000 reviews. The server opens this copy in read-only mode. It runs the approved Cypher query using embedded Neo4j without exposing any database ports. Each deployment captures a fixed catalog, so a catalog update requires a new deployment. The project computer can be switched off.
+
+A project code protects the search API. A private Vercel Blob counter reserves up to 40 searches per UTC day across all visitors before model calls. The free hosting plan has usage limits, and OpenAI requests use separate API credits. The desktop browser test found only BeatLite Air for a budget below ₹4,000. At the phone width a ₹5,000 threshold also included SoundWave Pro. The [deployment guide](PHASE_8_DEPLOYMENT.md) covers access, repeatable checks and the classroom backup.
 
 ## Architecture
 
@@ -60,7 +62,10 @@ The public Vercel version supports five reproducible demo questions. During a li
 flowchart TD
     U[React question form] --> A[Express API: input validation and rate limit]
     A --> S[Mode-specific schema service]
-    S -->|Live| L{Read-only access verified?}
+    S -->|Hosted live| K{Code valid and daily slot reserved?}
+    K -->|Yes| L{Read-only access verified?}
+    K -->|No| E
+    S -->|Local live| L
     L -->|No| E[Show safe error]
     L -->|Yes| G[Generate candidate query]
     S -->|Demo| G

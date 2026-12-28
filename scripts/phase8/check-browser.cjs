@@ -1,5 +1,5 @@
-// Network disabled for the file backup. Hosted demo checks use five preset questions.
-// A live presentation check must be explicitly selected and uses two paid searches.
+// Offline uses no network. The production and live (temporary presentation)
+// options each make two real searches using the matching private code.
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
@@ -7,15 +7,16 @@ const { resolve } = require("node:path");
 const { pathToFileURL } = require("node:url");
 const mode = process.argv[2] || "offline";
 const offline = mode === "offline",
-  live = mode === "live";
-assert(offline || live || mode === "demo");
+  production = mode === "production",
+  live = mode === "live" || production;
+assert(offline || live);
 const origin = offline
   ? pathToFileURL(resolve("output/offline/GraphQuery.html")).href
-  : live
+  : !production
     ? JSON.parse(readFileSync(".local-graphquery/presentation.json", "utf8"))
         .url
     : "https://miniproject-one-pink.vercel.app";
-if (live)
+if (mode === "live")
   assert(
     /^https:\/\/[a-z0-9-]+\.(?:trycloudflare\.com|(?:app\.)?lhr\.life)$/.test(
       origin,
@@ -78,7 +79,9 @@ if (live)
       if (live) {
         assert(await page.locator("#access-code").isVisible());
         const code = readFileSync(
-          ".local-graphquery/access-code.txt",
+          production
+            ? ".local-graphquery/production-access-code.txt"
+            : ".local-graphquery/access-code.txt",
           "utf8",
         ).trim();
         const address = new URL(page.url());
@@ -87,6 +90,14 @@ if (live)
       } else if (offline) await page.getByText("Offline Demo").waitFor();
       for (const i of live ? [0] : [0, 1, 2, 3, 4]) {
         await examples.nth(i).click();
+        const custom = production && width === 1366;
+        if (custom) {
+          await page
+            .locator("#question")
+            .fill(
+              "Find in-stock headphones under ₹4,000 with at least 4 stars and at least 100 reviews.",
+            );
+        }
         const changed = offline
           ? null
           : page.waitForResponse(
@@ -112,7 +123,7 @@ if (live)
               [
                 ["BeatLite Air", 2499],
                 ["SoundWave Pro", 4499],
-              ],
+              ].slice(0, custom ? 1 : 2),
             );
             console.log("Real HTTP search", data.elapsedMs, "ms");
           }
@@ -120,7 +131,7 @@ if (live)
         await page.locator("table").waitFor();
         assert.equal(
           await page.locator("tbody tr").count(),
-          [2, 2, 2, 2, 4][i],
+          custom ? 1 : [2, 2, 2, 2, 4][i],
         );
         await page.locator("pre code").waitFor();
         await checkWidth();

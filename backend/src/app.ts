@@ -24,6 +24,8 @@ import {
 } from "./services/neo4j.js";
 import { runWorkflow } from "./services/workflow.js";
 import { presentationPage } from "./presentation.js";
+import { embeddedCatalog } from "./services/embedded.js";
+import { reserveSearch } from "./services/budget.js";
 const requestSchema = z
   .object({
     question: z
@@ -40,6 +42,10 @@ export function createApp(
   { hosted = false, presentation = false, cloudflare = false } = {},
 ) {
   const live = config.APP_MODE === "live";
+  const embedded =
+    hosted && live && config.CATALOG_SOURCE === "embedded"
+      ? embeddedCatalog(config.NEO4J_QUERY_TIMEOUT_MS)
+      : undefined;
   if (presentation) {
     if (
       !live ||
@@ -242,8 +248,15 @@ export function createApp(
       let services;
       if (config.APP_MODE === "demo") services = demoAdapters();
       else {
-        driver ??= createDriver(config);
-        await requireReadOnlyAccess(driver, config);
+        let database;
+        if (embedded) {
+          await reserveSearch(abort.signal);
+          database = await embedded.connect();
+        } else {
+          driver ??= createDriver(config);
+          await requireReadOnlyAccess(driver, config);
+          database = neo4jDatabase(driver, config);
+        }
         if (abort.signal.aborted)
           throw new AppError(
             "REQUEST_TIMEOUT",
@@ -264,7 +277,7 @@ export function createApp(
             onUsage,
             abort.signal,
           ),
-          database: neo4jDatabase(driver, config),
+          database,
         };
       }
       const response = await runWorkflow(
@@ -371,6 +384,7 @@ export function createApp(
   return {
     app,
     close: async () => {
+      await embedded?.close();
       await driver?.close();
     },
   };

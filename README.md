@@ -2,7 +2,7 @@
 
 A fifth-semester VTU mini project that searches an e-commerce product catalog through English questions. Inspect the generated Cypher, a separate AI review, and the actual query results. The code uses direct SDK calls and small service modules so its architecture can be explained in a viva.
 
-The [Phase 1 requirements](docs/PHASE_1_REQUIREMENTS.md) define the target catalog, search rules, examples and architecture. The [one-page project brief](output/pdf/GraphQuery_Phase_1_Brief.pdf) summarizes the proposal for faculty review. The current demo uses eight fictional products, preset questions and simulated services.
+The [Phase 1 requirements](docs/PHASE_1_REQUIREMENTS.md) define the target catalog, search rules, examples and architecture. The [one-page project brief](output/pdf/GraphQuery_Phase_1_Brief.pdf) summarizes the proposal for faculty review. The [hosted application](https://miniproject-one-pink.vercel.app/) accepts new questions about 1,000 synthetic products. The standalone demo uses eight fictional products and preset questions.
 
 The [Phase 2 dataset guide](docs/PHASE_2_DATASET.md) covers the separate [synthetic catalog](dataset/products.csv) of 1,000 products, 10,000 reviews and 15 categories. It includes a walkthrough, reproducible generation instructions and expected results for 18 searches. Run `python3 scripts/validate_dataset.py` and `python3 tests/test_dataset.py` to check the files offline.
 
@@ -16,11 +16,11 @@ The [Phase 7 readiness guide](docs/PHASE_7_READINESS.md) covers the updated inte
 
 ## Phase 8 · Present the project
 
-- Open the [public demo](https://miniproject-one-pink.vercel.app/) for the five preset searches.
-- Run `npm run present` on the configured project Mac for a temporary, code-protected HTTPS link to the live catalog. Open `.local-graphquery/access-code.txt` locally. The Mac must stay awake. Control+C ends sharing.
+- Open [GraphQuery Live](https://miniproject-one-pink.vercel.app/), enter the private project access code and ask an English product question. The five examples are editable. Hosting runs independently of the project Mac.
+- As an optional fallback, run `npm run present` on the configured project Mac for a temporary, code-protected HTTPS link to the live catalog. Open `.local-graphquery/access-code.txt` locally. The Mac must stay awake. Control+C ends sharing.
 - Run `npm run backup` and open `output/offline/GraphQuery.html` for the standalone demo. It works without a network, API key, database or local server.
 
-The [Phase 8 deployment guide](docs/PHASE_8_DEPLOYMENT.md) explains the limits, checks and recovery steps. Live searches use OpenAI credits. The two sample versions are free of model calls.
+The [Phase 8 deployment guide](docs/PHASE_8_DEPLOYMENT.md) explains the limits, checks and recovery steps. Live searches use OpenAI credits. Local demo mode and the standalone backup use no model credits.
 
 ## Live product search on the project Mac
 
@@ -48,19 +48,11 @@ npm start          # serves the built UI and API at http://127.0.0.1:3001
 
 `npm install` is also supported; `npm ci` reproduces the committed lockfile. The development Vite proxy targets port 3001. If changing `PORT` for development, update the proxy in `vite.config.ts` too. Production uses the same Express origin. Express binds to localhost. The serverless handler requires an access code for live searches. Use the [hosting checklist](docs/PHASE_7_READINESS.md#hosting-options) for a private preview.
 
-## Deploy the demo to Vercel
+## Production on Vercel Hobby
 
-The repository includes `vercel.json` and serverless entry points in `api/`. Vercel serves the built frontend from `dist/client`; `/api/health` and `/api/query` invoke the existing Express workflow without starting a listening server. The demo schema is included in the function bundle.
+The hosted app builds a read-only Neo4j Community snapshot from the validated catalog. A Vercel Function runs Cypher against that snapshot. No local server, tunnel or Aura login is needed. A private Vercel Blob counter limits the whole project to 40 accepted requests per UTC day. Each approved search normally makes two OpenAI requests using existing credits.
 
-1. Commit and push the updated project to the repository connected to Vercel.
-2. In the Vercel project settings, set **Root Directory** to the repository root (leave blank / `.`), **not** `frontend` or `backend`.
-3. Use **Vite** as the framework preset. The committed configuration specifies **Install Command:** `npm ci`, **Build Command:** `npm run build`, and **Output Directory:** `dist/client`. Remove conflicting dashboard overrides.
-4. Use Node.js **22.x**. Set `APP_MODE=demo` in Vercel Environment Variables, with no API keys needed.
-5. Redeploy the latest commit. Check `/` and `/api/health` on the deployment URL, then submit a demo question. If a successful deployment still gives a platform 404, check that the custom/project domain is assigned to that deployment.
-
-For later live deployment, first run the [hosted checks](docs/PHASE_7_READINESS.md#hosting-options) with a dedicated, reachable TLS reader and a unique access code. Configure private server settings in Vercel Environment Variables. Only the search account belongs on the server. Keep importer credentials local. The Phase 3 schema is included by the existing `backend/config/*.json` bundle rule. A different schema directory also needs a matching `includeFiles` setting. The function duration is configured for 120 seconds, subject to your Vercel plan. Memory-based request limiting is per function instance, so use platform-level protection before exposing a paid live API publicly. Driver reuse is per warm function instance and serverless lifecycle is managed by Vercel.
-
-Configuration references: [Vercel project configuration](https://vercel.com/docs/project-configuration/vercel-json) and [Node.js functions](https://vercel.com/docs/functions/runtimes/node-js). Local tests do not replace verification of an actual deployment.
+See the [deployment guide](docs/PHASE_8_DEPLOYMENT.md) for configuration, verification, recovery and the offline backup. A clean checkout with no production settings defaults to demo mode.
 
 ## Stack and layout
 
@@ -77,7 +69,9 @@ React 19 + Vite + Tailwind CSS 4; Node.js + Express 5; TypeScript; official Open
 | `backend/src/services/review.ts` | Independent second request |
 | `backend/src/services/openai.ts` | Structured Outputs and SDK error handling |
 | `backend/src/services/safety.ts` | Lexer, grammar parser, identifiers, types, limits |
-| `backend/src/services/neo4j.ts` | Driver, EXPLAIN, reads, serialization |
+| `backend/src/services/neo4j.ts` | Local and remote database driver, EXPLAIN, reads and serialization |
+| `hosting/` and `backend/src/services/embedded.ts` | Build and query the hosted read-only Neo4j snapshot |
+| `backend/src/services/budget.ts` | Shared daily limit for hosted snapshot searches |
 | `backend/src/services/workflow.ts` | Ordered gates and common outcomes |
 | `backend/src/demo/` | Fictional data and deterministic adapters |
 | `backend/src/app.ts` | API routes, rate limits, errors, static frontend |
@@ -112,7 +106,7 @@ Other outcomes, under **Explore other outcomes**:
 
 Every other question gets an unsupported response, not invented results. The demo supports the listed exact examples rather than general paraphrasing. The optional `backend/config/demo-seed.cypher` can load the same fictional product catalog into a **separate development database**. Run it manually only if desired. The app never seeds or modifies any database automatically.
 
-## Configure live mode
+## Configure live mode with a Neo4j driver
 
 1. If `.env` is missing, copy `.env.example` to `.env`. Preserve existing local settings.
 2. Enter the OpenAI key, Neo4j URI, username, password, and database name.
@@ -127,14 +121,16 @@ No frontend or orchestration changes are needed for a different domain. The supp
 
 | Variable | Default / purpose |
 | --- | --- |
-| `APP_MODE` | `demo`; explicit `live` enables external services |
+| `APP_MODE` | Defaults to `demo`. Use `live` for new queries. |
+| `CATALOG_SOURCE` | Defaults to `driver`. Use `embedded` for the hosted catalog. |
+| `BLOB_READ_WRITE_TOKEN` | Vercel private storage connection for the hosted daily allowance |
 | `OPENAI_API_KEY` | Required only in live; server secret |
 | `OPENAI_GENERATION_MODEL` | `gpt-6-luna`; generation model, configurable |
 | `OPENAI_VALIDATION_MODEL` | `gpt-6-luna`; independent review model, configurable |
-| `NEO4J_URI` | Required in live; e.g. your `neo4j+s://...` URI |
-| `NEO4J_USERNAME` | Required in live; read-only database user |
-| `NEO4J_PASSWORD` | Required in live; server secret |
-| `NEO4J_DATABASE` | Required in live; explicit target database |
+| `NEO4J_URI` | Required for live driver mode, e.g. your `neo4j+s://...` URI |
+| `NEO4J_USERNAME` | Required for live driver mode, read-only database user |
+| `NEO4J_PASSWORD` | Required for live driver mode, server secret |
+| `NEO4J_DATABASE` | Required for live driver mode, explicit target database |
 | `GRAPH_SCHEMA_PATH` | `backend/config/live-schema.json`; relative to repository root or absolute |
 | `MAX_RESULT_ROWS` | `100`; integer 1–1000 |
 | `NEO4J_QUERY_TIMEOUT_MS` | `10000`; integer 100–60000, applied to planning and execution separately |
@@ -204,7 +200,7 @@ Catalog translation binds bare numeric and boolean constants in comparison or li
 
 **Defense in depth:** parser restrictions reduce the surface, but are not a substitute for database authorization. Driver read routing is a routing/access-mode hint; the database account must enforce read-only permissions. `LIMIT` caps returned rows, not graph traversal or aggregation cost; database timeouts remain necessary. AI review can make mistakes and **does not guarantee correctness**. `EXPLAIN` checks syntax and planning, not intended meaning or data accuracy. The graph could change between planning and retrieval.
 
-The application reuses a Neo4j driver, closes per-call sessions in `finally`, and closes the driver on shutdown. Results preserve columns even for zero rows. Small integers become numbers, integers outside JavaScript's safe range become decimal strings, temporal values become strings, and nodes/relationships become structured objects with element IDs and properties. Lists, nulls, and nested maps are recursive. There is no integer truncation.
+In driver mode the application reuses a Neo4j driver, closes per-call sessions in `finally`, and closes the driver on shutdown. Results preserve columns even for zero rows. Small integers become numbers, integers outside JavaScript's safe range become decimal strings, temporal values become strings, and nodes/relationships become structured objects with element IDs and properties. Lists, nulls, and nested maps are recursive. There is no integer truncation.
 
 ## API examples
 
@@ -323,6 +319,6 @@ A successful response contains these fields (elapsed time varies):
 
 Automated tests cover gate ordering; exact candidate identity; rejected/ambiguous/invalid outputs; unsafe syntax; missing/type-invalid parameters; limits; all demo examples and edge cases; API input/rate limiting; missing live configuration; no silent fallback; two separate mocked Responses requests; refusal/incomplete handling; mocked Neo4j planning and session closure; and serialization including large integers.
 
-**Local live checks passed.** Phase 5 tested OpenAI generation and review against the read-only local catalog. The [verification record](docs/VERIFICATION.md) separates those tests from earlier direct Aura checks. Phase 6 recorded the first 100-question comparison and separate targeted retests. Phase 7 matched all 20 new questions in a separate live run. Phase 8 adds a temporary protected link backed by the project Mac. An always-on Vercel live deployment would still need a reachable database reader.
+**Local live checks passed.** Phase 5 tested OpenAI generation and review against the read-only local catalog. The [verification record](docs/VERIFICATION.md) separates those tests from earlier direct Aura checks. Phase 6 recorded the first 100-question comparison and separate targeted retests. Phase 7 matched all 20 new questions in a separate live run. Phase 8 verified real custom searches on Vercel using the packaged read-only database.
 
 Implementation references: [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses), [Neo4j JavaScript transactions](https://neo4j.com/docs/javascript-manual/current/transactions/), and [Neo4j data types](https://neo4j.com/docs/javascript-manual/current/data-types/). The implementation uses `responses.parse` with `text.format: zodTextFormat(...)`.

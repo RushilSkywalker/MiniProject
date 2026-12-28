@@ -11,6 +11,7 @@
     "evaluate:live": "node --env-file=.env --import tsx scripts/evaluate_search.mjs",
     "dev": "concurrently -k -n server,web \"tsx watch backend/src/index.ts\" \"vite --host 127.0.0.1\"",
     "build": "npm run typecheck && vite build && tsc -p tsconfig.server.json",
+    "build:vercel": "npm run build && if [ \"$CATALOG_SOURCE\" = embedded ]; then bash hosting/build.sh; fi",
     "start": "node dist/server/backend/src/index.js",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
     "test": "vitest run",
@@ -22,11 +23,13 @@
     "verify:private": "node --import tsx scripts/phase7/verify.mjs private",
     "start:private": "npm run verify:private && npm start",
     "present": "npm run build && node scripts/serve_local.mjs --present",
-    "backup": "node --import tsx scripts/phase8/offline.mjs"
+    "backup": "node --import tsx scripts/phase8/offline.mjs",
+    "verify:embedded": "node --import tsx hosting/verify.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "5.2.8",
     "@tailwindcss/vite": "4.3.3",
+    "@vercel/blob": "3.0.1",
     "cors": "2.8.5",
     "dotenv": "17.2.3",
     "express": "5.1.0",
@@ -37,6 +40,7 @@
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "tailwindcss": "4.3.3",
+    "tar": "7.5.24",
     "zod": "4.6.7"
   },
   "devDependencies": {

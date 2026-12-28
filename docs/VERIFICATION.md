@@ -1,6 +1,13 @@
 # Verification record
 
-## Phase 8 deployment
+## Phase 8 hosted live deployment
+
+- The independent build verified 1,000 products and 10,000 linked reviews in a read-only Neo4j database. The embedded adapter replayed 120 saved cases including 108 database reads. It rejected a write plan and an unknown label. All 189 application tests, including the three connected tests, and 33 Python tests passed.
+- On the [production domain](https://miniproject-one-pink.vercel.app/), the health endpoint reported live mode and required an access code. An unauthenticated query returned HTTP 401. A valid code with an empty payload returned HTTP 400.
+- Brave at 1,366 CSS pixels submitted a custom request for in-stock headphones under ₹4,000 with at least four stars and 100 reviews. The approved query returned BeatLite Air at ₹2,499. At 375 pixels, the ₹5,000 search also returned SoundWave Pro at ₹4,499. The app reported 4.86 and 8.20 seconds for the workflow, excluding startup and network time. The shared counter registered the two staged and two production searches.
+- These are integration checks against a fixed synthetic catalog. They do not measure general accuracy for new questions.
+
+## Earlier Phase 8 temporary presentation
 
 - The temporary HTTPS endpoint required the project access code. Live browser checks at 1,366 and 375 CSS pixels sent the first question through OpenAI generation and independent review to the real local read-only Neo4j catalog. Both returned BeatLite Air at ₹2,499 followed by SoundWave Pro at ₹4,499. The app reported workflow times of 6.44 and 5.53 seconds. The initial page load over the shared connection was much slower, about 75 seconds before the static asset optimization.
 - The [standalone backup](PHASE_8_DEPLOYMENT.md#offline-backup) passed five sample searches, the three special outcomes and an unsupported input at both widths, with networking disabled. No screenshots were required.

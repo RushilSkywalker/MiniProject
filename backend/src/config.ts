@@ -2,6 +2,7 @@ import { z } from "zod";
 import { AppError } from "./errors.js";
 const settings = z.object({
   APP_MODE: z.enum(["demo", "live"]).default("demo"),
+  CATALOG_SOURCE: z.enum(["driver", "embedded"]).default("driver"),
   MAX_RESULT_ROWS: z.coerce.number().int().min(1).max(1000).default(100),
   NEO4J_QUERY_TIMEOUT_MS: z.coerce
     .number()
@@ -39,6 +40,26 @@ export function assertLiveConfig(config: Config, hosted = false) {
       "Live access is not configured. Contact the project owner.",
       503,
     );
+  }
+  if (config.CATALOG_SOURCE === "embedded") {
+    if (
+      !hosted ||
+      !config.OPENAI_API_KEY.trim() ||
+      !config.OPENAI_GENERATION_MODEL.trim() ||
+      !config.OPENAI_VALIDATION_MODEL.trim() ||
+      config.GRAPH_SCHEMA_PATH !== "backend/config/live-schema.json" ||
+      config.NEO4J_URI ||
+      config.NEO4J_PASSWORD ||
+      config.NEO4J_USERNAME ||
+      config.NEO4J_DATABASE
+    ) {
+      throw new AppError(
+        "LIVE_CONFIGURATION",
+        "Check the hosted catalog settings.",
+        503,
+      );
+    }
+    return;
   }
   if (hosted && !isDatabaseUri(config.NEO4J_URI, true)) {
     throw new AppError(
