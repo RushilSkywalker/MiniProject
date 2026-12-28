@@ -1,0 +1,272 @@
+[
+  [
+    {
+      "id": "Q04",
+      "passed": true,
+      "ms": 7639,
+      "status": "success",
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1951,
+          "output": 357,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1747,
+          "output": 197,
+          "cached": 0
+        }
+      ]
+    },
+    {
+      "id": "Q08",
+      "passed": true,
+      "ms": 5590,
+      "status": "success",
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1742,
+          "output": 391,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1598,
+          "output": 296,
+          "cached": 0
+        }
+      ]
+    },
+    {
+      "id": "Q16",
+      "passed": true,
+      "ms": 4977,
+      "status": "success",
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1772,
+          "output": 334,
+          "cached": 1127
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1655,
+          "output": 225,
+          "cached": 0
+        }
+      ]
+    },
+    {
+      "id": "Q18",
+      "passed": true,
+      "ms": 4311,
+      "status": "success",
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1800,
+          "output": 247,
+          "cached": 1127
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1640,
+          "output": 193,
+          "cached": 0
+        }
+      ]
+    },
+    {
+      "id": "R1",
+      "passed": true,
+      "ms": 2035,
+      "status": "rejected",
+      "usage": [
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1702,
+          "output": 175,
+          "cached": 0
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "passed": true,
+      "ms": 2135,
+      "status": "rejected",
+      "usage": [
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1598,
+          "output": 205,
+          "cached": 0
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "passed": true,
+      "ms": 2493,
+      "status": "rejected",
+      "usage": [
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1613,
+          "output": 261,
+          "cached": 0
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "id": "Q04",
+      "passed": true,
+      "ms": 6861,
+      "status": "success",
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 1953,
+          "output": 293,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 1757,
+          "output": 78,
+          "cached": 0
+        }
+      ]
+    },
+    {
+      "id": "Q08",
+      "passed": true,
+      "ms": 5797,
+      "status": "success",
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 1744,
+          "output": 187,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 1602,
+          "output": 79,
+          "cached": 0
+        }
+      ]
+    },
+    {
+      "id": "Q16",
+      "passed": true,
+      "ms": 5763,
+      "status": "success",
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 1774,
+          "output": 232,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 1657,
+          "output": 62,
+          "cached": 0
+        }
+      ]
+    },
+    {
+      "id": "Q18",
+      "passed": true,
+      "ms": 4676,
+      "status": "success",
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 1802,
+          "output": 173,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 1642,
+          "output": 72,
+          "cached": 0
+        }
+      ]
+    },
+    {
+      "id": "R1",
+      "passed": true,
+      "ms": 6034,
+      "status": "rejected",
+      "usage": [
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 1704,
+          "output": 225,
+          "cached": 0
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "passed": true,
+      "ms": 3273,
+      "status": "rejected",
+      "usage": [
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 1600,
+          "output": 124,
+          "cached": 0
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "passed": true,
+      "ms": 2045,
+      "status": "rejected",
+      "usage": [
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 1615,
+          "output": 87,
+          "cached": 0
+        }
+      ]
+    }
+  ]
+]

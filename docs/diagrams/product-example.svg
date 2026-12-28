@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-labelledby="title desc">
+<title id="title">Why Novexa Arc 8 matches</title>
+<desc id="desc">A smartphone with 8 GB RAM, 501 customer reviews and a 4.3 rating sells for ₹29,999. The diagram shows its category, brand, seller and selected feature and review records.</desc>
+<defs>
+  <marker id="end" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path fill="#196448" d="M0 0 9 4 0 8Z"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#f8fbf8"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#15352b">
+<rect x="58" y="36" width="36" height="36" rx="9" fill="#196448" stroke="#196448" stroke-width="1.4"/>
+<path d="M69 46 L84 54" stroke="#ffffff" stroke-width="2"/>
+<circle cx="69" cy="46" r="2.9" fill="#ffffff"/>
+<path d="M84 54 L69 62" stroke="#ffffff" stroke-width="2"/>
+<circle cx="84" cy="54" r="2.9" fill="#ffffff"/>
+<path d="M69 62 L69 46" stroke="#ffffff" stroke-width="2"/>
+<circle cx="69" cy="62" r="2.9" fill="#ffffff"/>
+<text x="109" y="62" fill="#15352b" font-size="25" font-weight="700" text-anchor="start">GraphQuery</text>
+<text x="1542" y="60" fill="#196448" font-size="18" font-weight="700" text-anchor="end">PHASE 3     /     SEARCH EXAMPLE</text>
+<path d="M58 92 L1542 92" stroke="#c5d8cd" stroke-width="1"/>
+<text x="58" y="152" fill="#15352b" font-size="43" font-weight="700" text-anchor="start">Why Novexa Arc 8 matches</text>
+<text x="58" y="202" fill="#486358" font-size="28" font-weight="400" text-anchor="start">“Show phones under ₹30,000 with at least 8 GB RAM, above 4.2 stars and over 500 reviews.”</text>
+<rect x="58" y="265" width="305" height="145" rx="14" fill="#ffffff" stroke="#c5d8cd" stroke-width="1.4"/>
+<text x="80" y="299" fill="#196448" font-size="17" font-weight="700" text-anchor="start">CATEGORY    /    C01</text>
+<text x="80" y="342" fill="#15352b" font-size="26" font-weight="700" text-anchor="start">Smartphones</text>
+<text x="80" y="378" fill="#486358" font-size="20" font-weight="400" text-anchor="start">Primary category</text>
+<rect x="58" y="449" width="305" height="145" rx="14" fill="#ffffff" stroke="#c5d8cd" stroke-width="1.4"/>
+<text x="80" y="483" fill="#196448" font-size="17" font-weight="700" text-anchor="start">BRAND    /    B01</text>
+<text x="80" y="526" fill="#15352b" font-size="26" font-weight="700" text-anchor="start">Novexa</text>
+<text x="80" y="562" fill="#486358" font-size="20" font-weight="400" text-anchor="start">Manufacturer</text>
+<rect x="58" y="633" width="305" height="145" rx="14" fill="#ffffff" stroke="#c5d8cd" stroke-width="1.4"/>
+<text x="80" y="667" fill="#196448" font-size="17" font-weight="700" text-anchor="start">SELLER    /    S01</text>
+<text x="80" y="710" fill="#15352b" font-size="26" font-weight="700" text-anchor="start">Fernline Bazaar</text>
+<text x="80" y="746" fill="#486358" font-size="20" font-weight="400" text-anchor="start">Bengaluru</text>
+<rect x="599" y="265" width="382" height="513" rx="16" fill="#15352b" stroke="#15352b" stroke-width="1.4"/>
+<text x="627" y="306" fill="#bfe4b5" font-size="18" font-weight="700" text-anchor="start">PRODUCT    /    P0001</text>
+<text x="627" y="360" fill="#ffffff" font-size="37" font-weight="700" text-anchor="start">Novexa Arc 8</text>
+<text x="627" y="401" fill="#ffffff" font-size="20" font-weight="400" text-anchor="start">In stock   ·   24-month warranty</text>
+<path d="M627 435 L953 435" stroke="#416354" stroke-width="1"/>
+<text x="627" y="481" fill="#ffffff" font-size="21" font-weight="400" text-anchor="start">Selling price</text>
+<text x="953" y="481" fill="#bfe4b5" font-size="26" font-weight="700" text-anchor="end">₹29,999</text>
+<path d="M627 510 L953 510" stroke="#416354" stroke-width="1"/>
+<text x="627" y="556" fill="#ffffff" font-size="21" font-weight="400" text-anchor="start">RAM</text>
+<text x="953" y="556" fill="#bfe4b5" font-size="26" font-weight="700" text-anchor="end">8 GB</text>
+<path d="M627 585 L953 585" stroke="#416354" stroke-width="1"/>
+<text x="627" y="631" fill="#ffffff" font-size="21" font-weight="400" text-anchor="start">Average rating</text>
+<text x="953" y="631" fill="#bfe4b5" font-size="26" font-weight="700" text-anchor="end">4.3 / 5</text>
+<path d="M627 660 L953 660" stroke="#416354" stroke-width="1"/>
+<text x="627" y="706" fill="#ffffff" font-size="21" font-weight="400" text-anchor="start">Review count</text>
+<text x="953" y="706" fill="#bfe4b5" font-size="26" font-weight="700" text-anchor="end">501</text>
+<path d="M599 337 C515.12 337 449.88 337 366 337" fill="none" stroke="#196448" stroke-width="2.4" marker-end="url(#end)"/>
+<circle cx="599" cy="337" r="5" fill="#196448"/>
+<text x="482.5" y="322" fill="#196448" font-size="18" font-weight="700" text-anchor="middle">IN_CATEGORY</text>
+<path d="M599 521 C515.12 521 449.88 521 366 521" fill="none" stroke="#196448" stroke-width="2.4" marker-end="url(#end)"/>
+<circle cx="599" cy="521" r="5" fill="#196448"/>
+<text x="482.5" y="506" fill="#196448" font-size="18" font-weight="700" text-anchor="middle">MANUFACTURED_BY</text>
+<path d="M599 705 C515.12 705 449.88 705 366 705" fill="none" stroke="#196448" stroke-width="2.4" marker-end="url(#end)"/>
+<circle cx="599" cy="705" r="5" fill="#196448"/>
+<text x="482.5" y="690" fill="#196448" font-size="18" font-weight="700" text-anchor="middle">SOLD_BY</text>
+<rect x="1208" y="265" width="334" height="235" rx="14" fill="#ffffff" stroke="#c5d8cd" stroke-width="1.4"/>
+<text x="1230" y="300" fill="#196448" font-size="17" font-weight="700" text-anchor="start">FEATURE    /    F001</text>
+<text x="1230" y="343" fill="#15352b" font-size="28" font-weight="700" text-anchor="start">8 GB RAM</text>
+<text x="1230" y="385" fill="#486358" font-size="21" font-weight="400" text-anchor="start">key = ram</text>
+<text x="1230" y="419" fill="#486358" font-size="21" font-weight="400" text-anchor="start">numberValue = 8</text>
+<text x="1230" y="453" fill="#486358" font-size="21" font-weight="400" text-anchor="start">unit = GB</text>
+<rect x="1208" y="527" width="334" height="251" rx="14" fill="#ffffff" stroke="#c5d8cd" stroke-width="1.4"/>
+<text x="1230" y="563" fill="#196448" font-size="17" font-weight="700" text-anchor="start">REVIEW    /    R00001</text>
+<text x="1230" y="605" fill="#15352b" font-size="26" font-weight="700" text-anchor="start">Just what I needed</text>
+<text x="1230" y="646" fill="#486358" font-size="22" font-weight="400" text-anchor="start">5 stars</text>
+<text x="1230" y="681" fill="#486358" font-size="21" font-weight="400" text-anchor="start">Verified purchase</text>
+<path d="M1230 710 L1520 710" stroke="#c5d8cd" stroke-width="1"/>
+<text x="1230" y="749" fill="#196448" font-size="20" font-weight="700" text-anchor="start">1 of 501 reviews</text>
+<path d="M981 382 C1061.64 382 1124.3600000000001 382 1205 382" fill="none" stroke="#196448" stroke-width="2.4" marker-end="url(#end)"/>
+<circle cx="981" cy="382" r="5" fill="#196448"/>
+<text x="1093" y="367" fill="#196448" font-size="18" font-weight="700" text-anchor="middle">HAS_FEATURE</text>
+<path d="M981 650 C1061.64 650 1124.3600000000001 650 1205 650" fill="none" stroke="#196448" stroke-width="2.4" marker-end="url(#end)"/>
+<circle cx="981" cy="650" r="5" fill="#196448"/>
+<text x="1093" y="635" fill="#196448" font-size="18" font-weight="700" text-anchor="middle">HAS_REVIEW</text>
+<path d="M58 818 L1542 818" stroke="#c5d8cd" stroke-width="1"/>
+<text x="58" y="862" fill="#196448" font-size="22" font-weight="700" text-anchor="start">Only one listing meets all four filters. Including ₹30,000 also admits Orivox Arc 8.</text>
+<text x="1542" y="862" fill="#486358" font-size="19" font-weight="400" text-anchor="end">Selected links shown</text>
+</g>
+</svg>

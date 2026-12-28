@@ -23,9 +23,15 @@ export const generationSchema = z
   .strict();
 export const reviewSchema = z
   .object({
+    explanation: z
+      .string()
+      .describe(
+        "Summarize how the actual predicates match or differ from the question in one sentence.",
+      ),
     verdict: z.enum(["approved", "rejected", "clarification_required"]),
-    explanation: z.string(),
-    issues: z.array(z.string()),
+    issues: z
+      .array(z.string())
+      .describe("Errors only. Always [] for approved."),
     clarification: z.string().nullable(),
   })
   .strict();
@@ -39,6 +45,7 @@ export type Candidate = {
 };
 export type GraphSchema = {
   name: string;
+  profile?: "catalog";
   nodes: {
     label: string;
     description: string;

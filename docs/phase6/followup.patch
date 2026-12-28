@@ -1,0 +1,25 @@
+--- a/backend/src/services/catalog.ts
++++ b/backend/src/services/catalog.ts
+@@ -44,7 +44,7 @@
+   }
+   if (/\b(?:SSD|HDD)\b/i.test(question)) {
+     examples.push(
+-      "Drive technology is a required specification, even when capacity is present. For a drive listing start with MATCH (p:Product)-[:HAS_FEATURE]->(f:Feature) WHERE f.key = $driveKey AND f.textValue = $driveType AND p.categoryName = $category RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit. Bind driveKey to drive and driveType to SSD or HDD. Adapt filters before RETURN. For a count use the aggregate rules instead.",
++      "For a drive filter, add MATCH (p:Product)-[:HAS_FEATURE]->(drive:Feature) WHERE drive.key = $driveKey AND drive.textValue = $driveType. Bind driveKey to drive, driveType to SSD or HDD. Include any RAM and storage predicates on p itself, plus all other conditions. LIMIT comes last, after RETURN and ORDER BY.",
+     );
+   }
+   if (
+@@ -117,12 +117,8 @@
+ ];
+ const termRules: [RegExp, string][] = [
+   [
+-    /\b(?:SSD|HDD)\b/i,
+-    "A drive filter MUST start MATCH (p:Product)-[:HAS_FEATURE]->(f:Feature). Bind f.key to drive and f.textValue to the requested drive technology. Add remaining predicates before RETURN and always place LIMIT last.",
+-  ],
+-  [
+     /\b(?:RAM|storage)\b/i,
+-    "RAM and storage are numerical product properties p.ramGB and p.storageGB in GB. Use them directly in WHERE, even for exact equality. Only RAM and capacity are direct fields. A named drive technology still requires a HAS_FEATURE relationship.",
++    "RAM and storage are numerical product properties p.ramGB and p.storageGB in GB. Use them directly in WHERE, even for exact equality. No HAS_FEATURE branch for either.",
+   ],
+   [
+     /\b(?:no discount|without (?:a )?discount|undiscounted|full price)\b/i,

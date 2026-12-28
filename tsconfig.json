@@ -22,6 +22,7 @@
     "frontend",
     "backend",
     "tests",
+    "scripts/phase8/offline-entry.tsx",
     "vite.config.ts",
     "api"
   ]

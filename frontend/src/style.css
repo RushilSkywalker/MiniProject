@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("./");
 @theme {
   --font-sans: "Manrope Variable", sans-serif;
 }
@@ -885,7 +885,9 @@ footer a {
   }
 }
 @media (max-width: 760px) {
-  textarea { font-size: 16px; }
+  textarea {
+    font-size: 16px;
+  }
   .topbar {
     min-height: 74px;
     padding: 16px 6%;
@@ -1009,5 +1011,241 @@ footer a {
   }
   .spin {
     animation: none;
+  }
+}
+
+.catalog .input-meta {
+  gap: 12px;
+  line-height: 1.5;
+}
+.catalog .results {
+  scroll-margin-top: 24px;
+}
+.catalog .table-scroll {
+  max-height: 32rem;
+  overflow: auto;
+}
+.catalog th,
+.catalog td {
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.catalog thead th {
+  position: sticky;
+  top: 0;
+}
+.catalog td[data-column="product"],
+.catalog td[data-column="priceINR"] {
+  font-weight: 700;
+}
+.catalog td[data-column="feedback"],
+.catalog td[data-column="description"] {
+  white-space: normal;
+  min-width: 255px;
+  line-height: 1.65;
+}
+.catalog .notice button {
+  margin-top: 10px;
+}
+@media (max-width: 760px) {
+  .catalog .comparison th,
+  .catalog .comparison td {
+    padding: 11px 7px;
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+}
+
+/* Product, price and stock stay readable on narrow displays. */
+.access-code {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cad6cc;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  font-size: 16px;
+}
+input:focus-visible {
+  outline: 2px solid #438862;
+  outline-offset: 3px;
+}
+.wait-state,
+.pagination,
+.difference-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.wait-state {
+  justify-content: space-between;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.difference-toggle {
+  min-height: 42px;
+  margin: -8px 0 8px;
+  cursor: pointer;
+}
+.difference-toggle input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+}
+.pagination {
+  justify-content: flex-end;
+  margin-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.pagination button {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  min-height: 42px;
+  background: white;
+  color: var(--accent);
+  border-radius: 7px;
+  border: 1px solid var(--border);
+}
+.pagination button:hover:not(:disabled) {
+  background: #edf5e8;
+}
+.pagination button:disabled {
+  opacity: 0.45;
+}
+.stock-ok {
+  color: #1a6043;
+  font-weight: 650;
+}
+.stock-out {
+  color: #913b29;
+  font-weight: 650;
+}
+.answer-side,
+.query-panel {
+  scroll-margin-top: 18px;
+}
+.notice > div,
+.review > div,
+.query-explanation,
+.output-heading {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.results-heading,
+.output-heading {
+  flex-wrap: wrap;
+}
+.response-content .notice {
+  margin-bottom: 16px;
+}
+.review {
+  margin-bottom: 8px;
+}
+.review p,
+.review li,
+.results-heading p,
+.input-meta,
+.results-foot,
+.query-explanation,
+.result-state {
+  font-size: 12px;
+}
+.results-heading h3 {
+  font-size: 16px;
+}
+.results-foot {
+  flex-wrap: wrap;
+}
+.catalog .listings td:first-child,
+.catalog .listings thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  white-space: normal;
+  min-width: 125px;
+  max-width: 185px;
+}
+.catalog .listings td:first-child {
+  background: white;
+}
+.catalog .listings tr:hover td:first-child {
+  background: #fafcf7;
+}
+.catalog thead th {
+  z-index: 2;
+}
+.catalog .listings thead th:first-child {
+  z-index: 3;
+}
+.catalog .comparison {
+  table-layout: fixed;
+}
+.catalog .comparison th,
+.catalog .comparison td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.catalog .comparison thead th {
+  font-size: 13px;
+  color: #233f32;
+}
+.catalog .comparison th:first-child {
+  width: 30%;
+}
+.table-scroll {
+  overscroll-behavior-x: contain;
+}
+@media (max-width: 760px) {
+  .catalog .comparison th:first-child {
+    width: 31%;
+  }
+  .catalog .comparison thead th,
+  .catalog .comparison th,
+  .catalog .comparison td {
+    font-size: 12px;
+    padding: 11px 5px;
+  }
+  .catalog .listings td:first-child {
+    min-width: 110px;
+  }
+  .catalog .listings td,
+  .catalog .listings th {
+    padding: 12px 8px;
+  }
+  .catalog .input-meta,
+  .catalog .results-foot {
+    font-size: 11px;
+  }
+  .catalog .question-form {
+    padding: 18px;
+  }
+  .answer-side .output-heading,
+  .answer-side .response-content {
+    padding: 16px;
+  }
+  .answer-side .output-heading {
+    gap: 8px;
+  }
+  .catalog .notice button,
+  .wait-state button {
+    min-height: 40px;
+  }
+  .catalog .results-heading {
+    gap: 6px;
+  }
+  .empty-flow {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+  .graph-motif {
+    max-width: 100%;
+  }
+  .catalog .header-right {
+    min-width: 0;
   }
 }

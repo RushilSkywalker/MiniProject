@@ -1,0 +1,1683 @@
+{
+  "key": "773b6a2d9ad2803f51f11eda15d7960ab55bf059d5c219b05eafb41753931abb",
+  "started": "2026-12-28T16:23:09.024Z",
+  "records": [
+    {
+      "id": "T01",
+      "question": "What are the two cheapest smartphones from Veltara?",
+      "http": 200,
+      "status": "success",
+      "score": "match",
+      "ms": 5046,
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "answer": [
+        "P0057",
+        "P0021"
+      ],
+      "httpMs": 5070,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1725,
+          "output": 355,
+          "cached": 1127
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1602,
+          "output": 169,
+          "cached": 0
+        }
+      ],
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:MANUFACTURED_BY]->(b:Brand) WHERE p.categoryName = $category AND b.name = $brand RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Smartphones",
+          "brand": "Veltara",
+          "limit": 2
+        },
+        "limit": 2
+      },
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:MANUFACTURED_BY]->(b:Brand) WHERE p.categoryName = $category AND b.name = $brand RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Smartphones"
+          },
+          {
+            "name": "brand",
+            "type": "string",
+            "value": "Veltara"
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 2
+          }
+        ],
+        "explanation": "Finds Veltara smartphones and lists the two lowest-priced first, using product ID to break ties.",
+        "clarification": null
+      },
+      "review": {
+        "explanation": "The query filters for Veltara smartphones, returns the standard product columns, and sorts by ascending price with an ID tiebreaker before limiting results to two.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      }
+    },
+    {
+      "id": "T02",
+      "question": "Show wireless noise-cancelling headphones priced below ₹7,500.",
+      "http": 200,
+      "status": "success",
+      "score": "match",
+      "ms": 4724,
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "answer": [
+        "P0234",
+        "P0263",
+        "P0277",
+        "P0287",
+        "P0282",
+        "P0296",
+        "P0275",
+        "P0214",
+        "P0294",
+        "P0211",
+        "P0253",
+        "P0215",
+        "P0236",
+        "P0270",
+        "P0217",
+        "P0299",
+        "P0239",
+        "P0285"
+      ],
+      "httpMs": 4736,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1789,
+          "output": 357,
+          "cached": 1127
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1729,
+          "output": 183,
+          "cached": 0
+        }
+      ],
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(a:Feature), (p:Product)-[:HAS_FEATURE]->(b:Feature) WHERE p.categoryName = $category AND p.price < $price AND a.key = $keyA AND a.textValue = $valueA AND b.key = $keyB AND b.textValue = $valueB RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Headphones",
+          "price": 7500,
+          "keyA": "wireless",
+          "valueA": "Yes",
+          "keyB": "noiseCancellation",
+          "valueB": "Yes",
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(a:Feature), (p:Product)-[:HAS_FEATURE]->(b:Feature) WHERE p.categoryName = $category AND p.price < $price AND a.key = $keyA AND a.textValue = $valueA AND b.key = $keyB AND b.textValue = $valueB RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Headphones"
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "value": 7500
+          },
+          {
+            "name": "keyA",
+            "type": "string",
+            "value": "wireless"
+          },
+          {
+            "name": "valueA",
+            "type": "string",
+            "value": "Yes"
+          },
+          {
+            "name": "keyB",
+            "type": "string",
+            "value": "noiseCancellation"
+          },
+          {
+            "name": "valueB",
+            "type": "string",
+            "value": "Yes"
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "Finds headphone listings under ₹7,500 that have both wireless connectivity and noise cancellation, ordered by price.",
+        "clarification": null
+      },
+      "review": {
+        "explanation": "The query filters Headphones with price below 7500 and requires separate wireless=Yes and noiseCancellation=Yes features, with the standard columns, cheapest-first ordering, and the bound limit.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      }
+    },
+    {
+      "id": "T03",
+      "question": "I need a tablet under ₹25k with at least 6 GB RAM and 64 GB storage or more.",
+      "http": 200,
+      "status": "success",
+      "score": "match",
+      "ms": 4198,
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "answer": [
+        "P0710",
+        "P0688",
+        "P0739",
+        "P0709",
+        "P0701",
+        "P0706",
+        "P0691",
+        "P0712",
+        "P0736",
+        "P0695",
+        "P0728",
+        "P0715",
+        "P0716",
+        "P0713",
+        "P0724",
+        "P0733",
+        "P0721"
+      ],
+      "httpMs": 4205,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1792,
+          "output": 307,
+          "cached": 1127
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1684,
+          "output": 158,
+          "cached": 0
+        }
+      ],
+      "candidate": {
+        "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.price < $price AND p.ramGB >= $minRAM AND p.storageGB >= $minStorage RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Tablets",
+          "price": 25000,
+          "minRAM": 6,
+          "minStorage": 64,
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.price < $price AND p.ramGB >= $minRAM AND p.storageGB >= $minStorage RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Tablets"
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "value": 25000
+          },
+          {
+            "name": "minRAM",
+            "type": "number",
+            "value": 6
+          },
+          {
+            "name": "minStorage",
+            "type": "number",
+            "value": 64
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "Finds tablets priced under ₹25,000 with at least 6 GB RAM and 64 GB storage, sorted from lowest price.",
+        "clarification": null
+      },
+      "review": {
+        "explanation": "The query filters for Tablets priced strictly below ₹25,000 with at least 6 GB RAM and at least 64 GB storage, then returns the standard product columns ordered by ascending price and id.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      }
+    },
+    {
+      "id": "T04",
+      "question": "Which laptops cost exactly ₹50,000?",
+      "http": 200,
+      "status": "success",
+      "score": "match",
+      "ms": 3604,
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "answer": [
+        "P0115"
+      ],
+      "httpMs": 3609,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1723,
+          "output": 210,
+          "cached": 1127
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1588,
+          "output": 150,
+          "cached": 0
+        }
+      ],
+      "candidate": {
+        "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.price = $price RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Laptops",
+          "price": 50000,
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.price = $price RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Laptops"
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "value": 50000
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "Finds laptop listings priced exactly ₹50,000, ordered by price and then ID.",
+        "clarification": null
+      },
+      "review": {
+        "explanation": "The query filters for Laptops with a current price exactly equal to ₹50,000 and returns the standard product columns in the prescribed order.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      }
+    },
+    {
+      "id": "T05",
+      "question": "List cameras costing up to ₹75,000 with at least 24 megapixels.",
+      "http": 200,
+      "status": "success",
+      "score": "match",
+      "ms": 5631,
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock",
+        "megapixels"
+      ],
+      "answer": [
+        "P0502",
+        "P0545",
+        "P0536",
+        "P0518",
+        "P0549"
+      ],
+      "httpMs": 5636,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1749,
+          "output": 417,
+          "cached": 1127
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1653,
+          "output": 253,
+          "cached": 0
+        }
+      ],
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(f:Feature) WHERE p.categoryName = $category AND p.price <= $price AND f.key = $key AND f.numberValue >= $min RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock, f.numberValue AS megapixels ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Cameras",
+          "price": 75000,
+          "key": "megapixels",
+          "min": 24,
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(f:Feature) WHERE p.categoryName = $category AND p.price <= $price AND f.key = $key AND f.numberValue >= $min RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock, f.numberValue AS megapixels ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Cameras"
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "value": 75000
+          },
+          {
+            "name": "key",
+            "type": "string",
+            "value": "megapixels"
+          },
+          {
+            "name": "min",
+            "type": "number",
+            "value": 24
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "Finds camera listings priced at ₹75,000 or less with at least 24 megapixels, ordered from lowest price.",
+        "clarification": null
+      },
+      "review": {
+        "explanation": "The query filters for Cameras priced at or below ₹75,000 and a megapixels feature value of at least 24, with the expected ascending-price and ID tie-break ordering.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      }
+    },
+    {
+      "id": "T06",
+      "question": "Show available speakers rated at least 4 stars and priced below INR 15000.",
+      "http": 200,
+      "status": "success",
+      "score": "match",
+      "ms": 5422,
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "answer": [
+        "P0771",
+        "P0747",
+        "P0755",
+        "P0750",
+        "P0743",
+        "P0792",
+        "P0744",
+        "P0759",
+        "P0794",
+        "P0762",
+        "P0795",
+        "P0773",
+        "P0789",
+        "P0768",
+        "P0777",
+        "P0758",
+        "P0788",
+        "P0785",
+        "P0774",
+        "P0745",
+        "P0763",
+        "P0757",
+        "P0751",
+        "P0760"
+      ],
+      "httpMs": 5428,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1767,
+          "output": 352,
+          "cached": 1127
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1637,
+          "output": 257,
+          "cached": 0
+        }
+      ],
+      "candidate": {
+        "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.rating >= $minRating AND p.price < $price AND p.inStock = $stock RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Speakers",
+          "minRating": 4,
+          "price": 15000,
+          "stock": true,
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.rating >= $minRating AND p.price < $price AND p.inStock = $stock RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Speakers"
+          },
+          {
+            "name": "minRating",
+            "type": "number",
+            "value": 4
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "value": 15000
+          },
+          {
+            "name": "stock",
+            "type": "boolean",
+            "value": true
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "Finds in-stock speakers rated at least 4 stars and priced under ₹15,000, ordered by price.",
+        "clarification": null
+      },
+      "review": {
+        "explanation": "The query matches Speakers with rating at least 4, price strictly below INR 15000, and in-stock status, then returns standard product columns ordered by ascending price and ID with the supplied limit.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      }
+    },
+    {
+      "id": "T07",
+      "question": "Which earbuds have an IPX4 water resistance rating and at least 6 hours of battery life?",
+      "http": 200,
+      "status": "success",
+      "score": "match",
+      "ms": 9893,
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock",
+        "water",
+        "battery"
+      ],
+      "answer": [
+        "P0341",
+        "P0356"
+      ],
+      "httpMs": 9899,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1747,
+          "output": 549,
+          "cached": 1127
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1688,
+          "output": 774,
+          "cached": 0
+        }
+      ],
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(a:Feature), (p:Product)-[:HAS_FEATURE]->(b:Feature) WHERE p.categoryName = $category AND a.key = $keyA AND a.textValue = $valueA AND b.key = $keyB AND b.numberValue >= $minB RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock, a.textValue AS water, b.numberValue AS battery ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Earbuds",
+          "keyA": "water",
+          "valueA": "IPX4",
+          "keyB": "battery",
+          "minB": 6,
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(a:Feature), (p:Product)-[:HAS_FEATURE]->(b:Feature) WHERE p.categoryName = $category AND a.key = $keyA AND a.textValue = $valueA AND b.key = $keyB AND b.numberValue >= $minB RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock, a.textValue AS water, b.numberValue AS battery ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Earbuds"
+          },
+          {
+            "name": "keyA",
+            "type": "string",
+            "value": "water"
+          },
+          {
+            "name": "valueA",
+            "type": "string",
+            "value": "IPX4"
+          },
+          {
+            "name": "keyB",
+            "type": "string",
+            "value": "battery"
+          },
+          {
+            "name": "minB",
+            "type": "number",
+            "value": 6
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "Finds earbuds with an IPX4 water rating and at least 6 hours of battery life, ordered by current price.",
+        "clarification": null
+      },
+      "review": {
+        "explanation": "The query requires Earbuds with a water feature whose textValue is IPX4 and a battery feature whose numberValue is at least 6, then returns the requested product details and sorts by ascending price with an ID tiebreaker.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      }
+    },
+    {
+      "id": "T08",
+      "question": "Which three available laptops have the highest ratings among those with at least 12 reviews?",
+      "http": 200,
+      "status": "success",
+      "score": "match",
+      "ms": 5024,
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "answer": [
+        "P0116",
+        "P0112",
+        "P0115"
+      ],
+      "httpMs": 5031,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1750,
+          "output": 474,
+          "cached": 1127
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1607,
+          "output": 177,
+          "cached": 0
+        }
+      ],
+      "candidate": {
+        "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.inStock = $stock AND p.reviewCount >= $minReviews RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY stars DESC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Laptops",
+          "stock": true,
+          "minReviews": 12,
+          "limit": 3
+        },
+        "limit": 3
+      },
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.inStock = $stock AND p.reviewCount >= $minReviews RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY stars DESC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Laptops"
+          },
+          {
+            "name": "stock",
+            "type": "boolean",
+            "value": true
+          },
+          {
+            "name": "minReviews",
+            "type": "number",
+            "value": 12
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 3
+          }
+        ],
+        "explanation": "Finds up to three in-stock laptops with at least 12 reviews, ranked by rating with ties broken by product ID.",
+        "clarification": null
+      },
+      "review": {
+        "explanation": "The query filters for in-stock Laptops with at least 12 reviews and orders by rating descending, then id ascending, returning three results.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      }
+    },
+    {
+      "id": "T09",
+      "question": "Find smartwatches under ₹12,000 that have GPS and heart rate monitoring.",
+      "http": 200,
+      "status": "success",
+      "score": "match",
+      "ms": 5176,
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "answer": [
+        "P0432",
+        "P0397",
+        "P0402",
+        "P0426",
+        "P0413",
+        "P0373",
+        "P0374",
+        "P0381",
+        "P0386",
+        "P0408",
+        "P0394",
+        "P0429",
+        "P0423",
+        "P0383",
+        "P0389",
+        "P0431",
+        "P0380",
+        "P0427",
+        "P0404",
+        "P0403",
+        "P0425",
+        "P0406",
+        "P0390",
+        "P0371",
+        "P0385",
+        "P0438",
+        "P0396",
+        "P0395",
+        "P0375",
+        "P0372",
+        "P0393",
+        "P0420"
+      ],
+      "httpMs": 5183,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1749,
+          "output": 364,
+          "cached": 1127
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1689,
+          "output": 239,
+          "cached": 0
+        }
+      ],
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(a:Feature), (p:Product)-[:HAS_FEATURE]->(b:Feature) WHERE p.categoryName = $category AND p.price < $price AND a.key = $keyA AND a.textValue = $valueA AND b.key = $keyB AND b.textValue = $valueB RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Smartwatches",
+          "price": 12000,
+          "keyA": "gps",
+          "valueA": "Yes",
+          "keyB": "heartRate",
+          "valueB": "Yes",
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(a:Feature), (p:Product)-[:HAS_FEATURE]->(b:Feature) WHERE p.categoryName = $category AND p.price < $price AND a.key = $keyA AND a.textValue = $valueA AND b.key = $keyB AND b.textValue = $valueB RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Smartwatches"
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "value": 12000
+          },
+          {
+            "name": "keyA",
+            "type": "string",
+            "value": "gps"
+          },
+          {
+            "name": "valueA",
+            "type": "string",
+            "value": "Yes"
+          },
+          {
+            "name": "keyB",
+            "type": "string",
+            "value": "heartRate"
+          },
+          {
+            "name": "valueB",
+            "type": "string",
+            "value": "Yes"
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "Finds smartwatches priced below ₹12,000 with both GPS and heart rate monitoring, ordered by price.",
+        "clarification": null
+      },
+      "review": {
+        "explanation": "The query filters Smartwatches priced strictly below ₹12,000 and requires separate GPS and heart-rate features with textValue Yes, then returns standard product columns ordered by price and ID.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      }
+    },
+    {
+      "id": "T10",
+      "question": "I want a waterproof backpack between 20 and 35 litres for less than ₹4k.",
+      "http": 200,
+      "status": "success",
+      "score": "match",
+      "ms": 5623,
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "answer": [
+        "P0918",
+        "P0915",
+        "P0948"
+      ],
+      "httpMs": 5629,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1768,
+          "output": 389,
+          "cached": 1127
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1696,
+          "output": 277,
+          "cached": 0
+        }
+      ],
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(f:Feature) WHERE p.categoryName = $category AND p.capacityL >= $minCapacity AND p.capacityL <= $maxCapacity AND p.price < $maxPrice AND f.key = $featureKey AND f.textValue = $featureValue RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Backpacks",
+          "minCapacity": 20,
+          "maxCapacity": 35,
+          "maxPrice": 4000,
+          "featureKey": "waterproof",
+          "featureValue": "Yes",
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(f:Feature) WHERE p.categoryName = $category AND p.capacityL >= $minCapacity AND p.capacityL <= $maxCapacity AND p.price < $maxPrice AND f.key = $featureKey AND f.textValue = $featureValue RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Backpacks"
+          },
+          {
+            "name": "minCapacity",
+            "type": "number",
+            "value": 20
+          },
+          {
+            "name": "maxCapacity",
+            "type": "number",
+            "value": 35
+          },
+          {
+            "name": "maxPrice",
+            "type": "number",
+            "value": 4000
+          },
+          {
+            "name": "featureKey",
+            "type": "string",
+            "value": "waterproof"
+          },
+          {
+            "name": "featureValue",
+            "type": "string",
+            "value": "Yes"
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "Finds backpacks with a 20–35 litre capacity and a waterproof feature, priced below ₹4,000.",
+        "clarification": null
+      },
+      "review": {
+        "explanation": "The query filters for Backpacks with capacity from 20 through 35 litres, a waterproof feature set to Yes, and a current price below ₹4,000, then sorts by price and id as required.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      }
+    },
+    {
+      "id": "T11",
+      "question": "Find the cheapest 4K television with a refresh rate of at least 100 Hz.",
+      "http": 200,
+      "status": "success",
+      "score": "match",
+      "ms": 5272,
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "answer": [
+        "P0442"
+      ],
+      "httpMs": 5277,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1885,
+          "output": 436,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1683,
+          "output": 191,
+          "cached": 0
+        }
+      ],
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(a:Feature), (p:Product)-[:HAS_FEATURE]->(b:Feature) WHERE p.categoryName = $category AND a.key = $keyA AND a.textValue = $valueA AND b.key = $keyB AND b.numberValue >= $minB RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Televisions",
+          "keyA": "resolution",
+          "valueA": "4K",
+          "keyB": "refresh",
+          "minB": 100,
+          "limit": 1
+        },
+        "limit": 1
+      },
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(a:Feature), (p:Product)-[:HAS_FEATURE]->(b:Feature) WHERE p.categoryName = $category AND a.key = $keyA AND a.textValue = $valueA AND b.key = $keyB AND b.numberValue >= $minB RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Televisions"
+          },
+          {
+            "name": "keyA",
+            "type": "string",
+            "value": "resolution"
+          },
+          {
+            "name": "valueA",
+            "type": "string",
+            "value": "4K"
+          },
+          {
+            "name": "keyB",
+            "type": "string",
+            "value": "refresh"
+          },
+          {
+            "name": "minB",
+            "type": "number",
+            "value": 100
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 1
+          }
+        ],
+        "explanation": "Finds the lowest-priced 4K television with a refresh rate of at least 100 Hz.",
+        "clarification": null
+      },
+      "review": {
+        "explanation": "The query filters Televisions with a 4K resolution feature and refresh rate of at least 100 Hz, then sorts by ascending price with an ID tiebreaker and limits results to one.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      }
+    },
+    {
+      "id": "T12",
+      "question": "Show me kettlebells weighing exactly 10 kg.",
+      "http": 200,
+      "status": "success",
+      "score": "match",
+      "ms": 5930,
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock",
+        "weight"
+      ],
+      "answer": [
+        "P0962"
+      ],
+      "httpMs": 5934,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1761,
+          "output": 385,
+          "cached": 1127
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1683,
+          "output": 314,
+          "cached": 0
+        }
+      ],
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(a:Feature), (p:Product)-[:HAS_FEATURE]->(b:Feature) WHERE a.key = $keyA AND a.textValue = $valueA AND b.key = $keyB AND b.numberValue = $weight RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock, b.numberValue AS weight ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "keyA": "kind",
+          "valueA": "Kettlebell",
+          "keyB": "weight",
+          "weight": 10,
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(a:Feature), (p:Product)-[:HAS_FEATURE]->(b:Feature) WHERE a.key = $keyA AND a.textValue = $valueA AND b.key = $keyB AND b.numberValue = $weight RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock, b.numberValue AS weight ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "keyA",
+            "type": "string",
+            "value": "kind"
+          },
+          {
+            "name": "valueA",
+            "type": "string",
+            "value": "Kettlebell"
+          },
+          {
+            "name": "keyB",
+            "type": "string",
+            "value": "weight"
+          },
+          {
+            "name": "weight",
+            "type": "number",
+            "value": 10
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "Finds kettlebells with a recorded weight of exactly 10 kg, ordered by price.",
+        "clarification": null
+      },
+      "review": {
+        "explanation": "The query requires a Kettlebell kind feature and a numeric weight feature equal to 10 kg, then returns standard product fields plus weight in ascending price order.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      }
+    },
+    {
+      "id": "T13",
+      "question": "Find in-stock tablets discounted by 20% or more.",
+      "http": 200,
+      "status": "success",
+      "score": "match",
+      "ms": 4335,
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "answer": [
+        "P0739",
+        "P0694",
+        "P0712",
+        "P0725",
+        "P0737",
+        "P0704",
+        "P0715",
+        "P0718",
+        "P0716",
+        "P0724",
+        "P0721",
+        "P0734",
+        "P0689",
+        "P0727",
+        "P0729",
+        "P0726",
+        "P0714",
+        "P0717",
+        "P0735",
+        "P0705",
+        "P0723",
+        "P0687",
+        "P0732"
+      ],
+      "httpMs": 4340,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1744,
+          "output": 261,
+          "cached": 1127
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1601,
+          "output": 167,
+          "cached": 0
+        }
+      ],
+      "candidate": {
+        "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.discountPercent >= $discount AND p.inStock = $stock RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Tablets",
+          "discount": 20,
+          "stock": true,
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.discountPercent >= $discount AND p.inStock = $stock RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Tablets"
+          },
+          {
+            "name": "discount",
+            "type": "number",
+            "value": 20
+          },
+          {
+            "name": "stock",
+            "type": "boolean",
+            "value": true
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "Finds in-stock tablets with a discount of at least 20%, ordered by current price.",
+        "clarification": null
+      },
+      "review": {
+        "explanation": "The query filters Tablets with discountPercent >= 20 and inStock = true, returns the standard product columns, and uses the required default ordering and limit.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      }
+    },
+    {
+      "id": "T14",
+      "question": "Show cameras for under ₹800.",
+      "http": 200,
+      "status": "empty",
+      "score": "match",
+      "ms": 4129,
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "answer": [],
+      "httpMs": 4134,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1738,
+          "output": 246,
+          "cached": 1127
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1602,
+          "output": 191,
+          "cached": 0
+        }
+      ],
+      "candidate": {
+        "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.price < $price RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Cameras",
+          "price": 800,
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.price < $price RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Cameras"
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "value": 800
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "Finds camera listings priced below ₹800, ordered from lowest price upward.",
+        "clarification": null
+      },
+      "review": {
+        "explanation": "The query filters products in the Cameras category with current price strictly below ₹800, matching the requested conditions.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      }
+    },
+    {
+      "id": "T15",
+      "question": "How many in-stock headphones have a rating of at least 4.5 stars?",
+      "http": 200,
+      "status": "success",
+      "score": "match",
+      "ms": 3872,
+      "columns": [
+        "total"
+      ],
+      "answer": [
+        25
+      ],
+      "httpMs": 3878,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1750,
+          "output": 250,
+          "cached": 1127
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1572,
+          "output": 181,
+          "cached": 0
+        }
+      ],
+      "candidate": {
+        "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.inStock = $stock AND p.rating >= $rating RETURN count(DISTINCT p) AS total LIMIT $limit",
+        "parameters": {
+          "category": "Headphones",
+          "stock": true,
+          "rating": 4.5,
+          "limit": 1
+        },
+        "limit": 1
+      },
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.inStock = $stock AND p.rating >= $rating RETURN count(DISTINCT p) AS total LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Headphones"
+          },
+          {
+            "name": "stock",
+            "type": "boolean",
+            "value": true
+          },
+          {
+            "name": "rating",
+            "type": "number",
+            "value": 4.5
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 1
+          }
+        ],
+        "explanation": "Counts in-stock headphones rated at least 4.5 stars.",
+        "clarification": null
+      },
+      "review": {
+        "explanation": "The query counts distinct products in the Headphones category that are in stock and have a rating of at least 4.5, matching the requested count and filters.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      }
+    },
+    {
+      "id": "T16",
+      "question": "What's the average price of all earbuds from Auralyn?",
+      "http": 200,
+      "status": "success",
+      "score": "match",
+      "ms": 4973,
+      "columns": [
+        "averageINR"
+      ],
+      "answer": [
+        6132.333333333332
+      ],
+      "httpMs": 4978,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1726,
+          "output": 300,
+          "cached": 1127
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1580,
+          "output": 259,
+          "cached": 0
+        }
+      ],
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:IN_CATEGORY]->(c:Category), (p:Product)-[:MANUFACTURED_BY]->(b:Brand) WHERE c.name = $category AND b.name = $brand RETURN avg(p.price) AS averageINR LIMIT $limit",
+        "parameters": {
+          "category": "Earbuds",
+          "brand": "Auralyn",
+          "limit": 1
+        },
+        "limit": 1
+      },
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:IN_CATEGORY]->(c:Category), (p:Product)-[:MANUFACTURED_BY]->(b:Brand) WHERE c.name = $category AND b.name = $brand RETURN avg(p.price) AS averageINR LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Earbuds"
+          },
+          {
+            "name": "brand",
+            "type": "string",
+            "value": "Auralyn"
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 1
+          }
+        ],
+        "explanation": "Finds the average current INR price of Auralyn earbuds.",
+        "clarification": null
+      },
+      "review": {
+        "explanation": "The query averages current prices for products whose category is exactly Earbuds and whose brand is exactly Auralyn, with the required single-row limit.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      }
+    },
+    {
+      "id": "T17",
+      "question": "Compare CreatorBook 15 with WorkBook Edge on price, RAM and storage.",
+      "http": 200,
+      "status": "success",
+      "score": "match",
+      "ms": 4246,
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock",
+        "ramGB",
+        "storageGB"
+      ],
+      "answer": [
+        "P0112",
+        "P0115"
+      ],
+      "httpMs": 4251,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1798,
+          "output": 219,
+          "cached": 1127
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1637,
+          "output": 239,
+          "cached": 0
+        }
+      ],
+      "candidate": {
+        "cypher": "MATCH (p:Product) WHERE p.name IN $names RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock, p.ramGB AS ramGB, p.storageGB AS storageGB ORDER BY id ASC LIMIT $limit",
+        "parameters": {
+          "names": [
+            "CreatorBook 15",
+            "WorkBook Edge"
+          ],
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product) WHERE p.name IN $names RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock, p.ramGB AS ramGB, p.storageGB AS storageGB ORDER BY id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "names",
+            "type": "stringList",
+            "value": [
+              "CreatorBook 15",
+              "WorkBook Edge"
+            ]
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "This compares the two named listings by current price, RAM, and storage, alongside the standard product details.",
+        "clarification": null
+      },
+      "review": {
+        "explanation": "The query selects the two named listings and returns price, RAM, and storage with the required columns, ordering, and parameterized limit.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      }
+    },
+    {
+      "id": "T18",
+      "question": "Show verified neutral reviews of SoundWave Mini.",
+      "http": 200,
+      "status": "success",
+      "score": "match",
+      "ms": 5322,
+      "columns": [
+        "id",
+        "title",
+        "feedback",
+        "stars",
+        "verified"
+      ],
+      "answer": [
+        "R04964",
+        "R04976",
+        "R05007"
+      ],
+      "httpMs": 5326,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1742,
+          "output": 422,
+          "cached": 1127
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-6-luna",
+          "input": 1594,
+          "output": 220,
+          "cached": 0
+        }
+      ],
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_REVIEW]->(r:Review) WHERE p.name = $product AND r.rating = $rating AND r.verifiedPurchase = $verified RETURN r.id AS id, r.title AS title, r.text AS feedback, r.rating AS stars, r.verifiedPurchase AS verified ORDER BY id ASC LIMIT $limit",
+        "parameters": {
+          "product": "SoundWave Mini",
+          "rating": 3,
+          "verified": true,
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_REVIEW]->(r:Review) WHERE p.name = $product AND r.rating = $rating AND r.verifiedPurchase = $verified RETURN r.id AS id, r.title AS title, r.text AS feedback, r.rating AS stars, r.verifiedPurchase AS verified ORDER BY id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "product",
+            "type": "string",
+            "value": "SoundWave Mini"
+          },
+          {
+            "name": "rating",
+            "type": "number",
+            "value": 3
+          },
+          {
+            "name": "verified",
+            "type": "boolean",
+            "value": true
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "This finds neutral (3-star), verified-purchase reviews for SoundWave Mini, ordered by review ID.",
+        "clarification": null
+      },
+      "review": {
+        "explanation": "The query filters reviews for the named product to rating 3 and verified purchases, then returns the requested review fields ordered by ID with a limit of 100.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      }
+    },
+    {
+      "id": "T19",
+      "question": "I need a camera under ₹20,000 but also above ₹60,000.",
+      "http": 200,
+      "status": "clarification_required",
+      "score": "match",
+      "ms": 3129,
+      "httpMs": 3135,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1767,
+          "output": 103,
+          "cached": 1127
+        }
+      ],
+      "generation": {
+        "status": "clarification_required",
+        "cypher": null,
+        "parameters": [],
+        "explanation": "Those price requirements conflict: the camera must be both under ₹20,000 and above ₹60,000.",
+        "clarification": "Which price range should I use for the camera?"
+      }
+    },
+    {
+      "id": "T20",
+      "question": "How long would it take to deliver a smartwatch to Bengaluru?",
+      "http": 200,
+      "status": "unsupported",
+      "score": "match",
+      "ms": 1499,
+      "httpMs": 1511,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1726,
+          "output": 90,
+          "cached": 1127
+        }
+      ],
+      "generation": {
+        "status": "unsupported",
+        "cypher": null,
+        "parameters": [],
+        "explanation": "Delivery timing isn’t available in the supplied catalog.",
+        "clarification": null
+      }
+    }
+  ]
+}

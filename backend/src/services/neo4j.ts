@@ -93,12 +93,92 @@ export function createDriver(config: Config) {
     config.NEO4J_URI,
     neo4j.auth.basic(config.NEO4J_USERNAME, config.NEO4J_PASSWORD),
     {
+      maxConnectionPoolSize: Math.max(4, config.LIVE_CONCURRENCY * 2),
       connectionTimeout: 10000,
       connectionAcquisitionTimeout: 10000,
       maxTransactionRetryTime: 0,
     },
   );
 }
+// Check access before sending any shopper's question to a model. Driver
+// read routing by itself cannot remove write privileges.
+export async function requireReadOnlyAccess(driver: Driver, config: Config) {
+  const session = driver.session({
+    database: config.NEO4J_DATABASE,
+    defaultAccessMode: neo4j.session.READ,
+  });
+  const options = { timeout: config.NEO4J_QUERY_TIMEOUT_MS };
+  const denied = new AppError(
+    "DATABASE_ACCESS",
+    "Live search requires a verified read-only database or reader account.",
+    503,
+  );
+  try {
+    const info = await session.run(
+      "CALL db.info() YIELD name RETURN name",
+      {},
+      options,
+    );
+    const name = info.records[0]?.get("name");
+    if (!name || typeof name !== "string" || name.toLowerCase() === "system")
+      throw denied;
+    const status = await session.run(
+      "SHOW DATABASES YIELD name, access WHERE name = $db RETURN access",
+      { db: name },
+      options,
+    );
+    const access = status.records[0]?.get("access");
+    if (access === "read-only") return;
+    if (access !== "read-write") throw denied;
+    const user = await session.run(
+      "SHOW CURRENT USER YIELD roles RETURN roles",
+      {},
+      options,
+    );
+    const roles: unknown = user.records[0]?.get("roles");
+    if (
+      !Array.isArray(roles) ||
+      !roles.includes("reader") ||
+      roles.some((r) => r !== "PUBLIC" && r !== "reader")
+    )
+      throw denied;
+
+    // Reject customized reader or PUBLIC roles with extra capabilities.
+    const privileges = await session.run(
+      "SHOW USER PRIVILEGES YIELD action, access WHERE access = 'GRANTED' RETURN DISTINCT action",
+      {},
+      options,
+    );
+    const actions = privileges.records.map((r) => r.get("action"));
+    const allowed = new Set([
+      "access",
+      "match",
+      "traverse",
+      "read",
+      "show_index",
+      "show_constraint",
+      "execute",
+      "load",
+    ]);
+    if (
+      !actions.includes("access") ||
+      !actions.includes("match") ||
+      actions.some((action) => !allowed.has(action))
+    )
+      throw denied;
+  } catch (error) {
+    const mapped = databaseError(error, "planning");
+    if (
+      mapped.code === "DATABASE_TIMEOUT" ||
+      mapped.code === "DATABASE_CONNECTION"
+    )
+      throw mapped;
+    throw denied;
+  } finally {
+    await session.close();
+  }
+}
+
 export function neo4jDatabase(driver: Driver, config: Config): Database {
   async function run(candidate: Candidate, explain: boolean): Promise<Result> {
     const session = driver.session({

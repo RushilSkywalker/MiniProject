@@ -1,0 +1,14 @@
+.env
+.env.*
+.local-neo4j/
+.venv/
+__pycache__/
+dataset/
+docs/
+output/
+evaluation/
+.impeccable/
+database/
+scripts/
+tests/
+.local-graphquery/

@@ -1,0 +1,64 @@
+{
+  "name": "GraphQuery synthetic product catalog",
+  "profile": "catalog",
+  "nodes": [
+    {
+      "label": "Product",
+      "description": "One listing per id. price is the current INR price, originalPrice is before discount, discountPercent is in percentage points. rating is the average out of 5, absent when reviewCount is zero. For rated rankings require reviewCount > 0. Break ties by id ascending. Only filter inStock when requested. categoryName copies Category.name. Optional ramGB, storageGB and capacityL mirror numeric features. Use these fields for combined filters.",
+      "properties": {
+        "id": "string",
+        "name": "string",
+        "originalPrice": "number",
+        "price": "number",
+        "discountPercent": "number",
+        "rating": "number",
+        "reviewCount": "number",
+        "inStock": "boolean",
+        "warrantyMonths": "number",
+        "description": "string",
+        "categoryName": "string",
+        "ramGB": "number",
+        "storageGB": "number",
+        "capacityL": "number"
+      }
+    },
+    {
+      "label": "Category",
+      "description": "Exact names: Smartphones, Laptops, Headphones, Earbuds, Smartwatches, Televisions, Cameras, Gaming accessories, Computer accessories, Tablets, Speakers, Home appliances, Footwear, Backpacks, Fitness equipment.",
+      "properties": { "id": "string", "name": "string" }
+    },
+    {
+      "label": "Brand",
+      "description": "Fictional manufacturer. Use its exact name to filter a brand.",
+      "properties": { "id": "string", "name": "string" }
+    },
+    {
+      "label": "Seller",
+      "description": "Retailer with a city and independent seller rating out of 5.",
+      "properties": { "id": "string", "name": "string", "city": "string", "rating": "number" }
+    },
+    {
+      "label": "Feature",
+      "description": "Shared specification. Filter key plus numberValue for ram/storage (GB), screen/compartment (in), battery (h), refresh (Hz), megapixels (MP), output/power (W), capacity (L), size (UK), weight (kg). Use key plus textValue Yes or No for fiveG, wireless, noiseCancellation, gps, heartRate, stylus, bluetooth, portable, waterproof. Other text keys: drive (SSD or HDD), panel, processor, fit, connector, water, resolution, sensor, video, platform, color, kind, activity, material, resistance. name is the display label. Use a different Feature variable for each distinct key.",
+      "properties": {
+        "id": "string", "key": "string", "name": "string",
+        "numberValue": "number", "textValue": "string", "unit": "string"
+      }
+    },
+    {
+      "label": "Review",
+      "description": "One review. Integer rating is 1 to 5 stars. Negative is 1 or 2, neutral is 3, positive is 4 or 5. verifiedPurchase applies to this review only.",
+      "properties": {
+        "id": "string", "rating": "number", "title": "string",
+        "text": "string", "verifiedPurchase": "boolean"
+      }
+    }
+  ],
+  "relationships": [
+    { "type": "IN_CATEGORY", "from": "Product", "to": "Category", "description": "One primary category per product.", "properties": {} },
+    { "type": "MANUFACTURED_BY", "from": "Product", "to": "Brand", "description": "One brand per product.", "properties": {} },
+    { "type": "SOLD_BY", "from": "Product", "to": "Seller", "description": "One seller per listing.", "properties": {} },
+    { "type": "HAS_FEATURE", "from": "Product", "to": "Feature", "description": "Many features per listing. Each key occurs at most once per listing.", "properties": {} },
+    { "type": "HAS_REVIEW", "from": "Product", "to": "Review", "description": "Zero or more reviews per product. One product per review.", "properties": {} }
+  ]
+}

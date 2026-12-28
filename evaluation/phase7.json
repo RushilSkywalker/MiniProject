@@ -1,0 +1,1287 @@
+[
+  {
+    "id": "T01",
+    "question": "What are the two cheapest smartphones from Veltara?",
+    "expected": {
+      "kind": "products",
+      "rows": [
+        {
+          "id": "P0057",
+          "product": "Veltara Atlas 057",
+          "priceINR": 8099,
+          "stars": 4.5,
+          "reviewCount": 8,
+          "inStock": false
+        },
+        {
+          "id": "P0021",
+          "product": "Veltara Muse 021",
+          "priceINR": 8699,
+          "stars": 3.8,
+          "reviewCount": 4,
+          "inStock": true
+        }
+      ],
+      "limit": 2
+    }
+  },
+  {
+    "id": "T02",
+    "question": "Show wireless noise-cancelling headphones priced below ₹7,500.",
+    "expected": {
+      "kind": "products",
+      "rows": [
+        {
+          "id": "P0234",
+          "product": "QuietStudio Vista 024",
+          "priceINR": 1499,
+          "stars": 3,
+          "reviewCount": 2,
+          "inStock": true
+        },
+        {
+          "id": "P0263",
+          "product": "Timbrix Orbit 053",
+          "priceINR": 1499,
+          "stars": 5,
+          "reviewCount": 2,
+          "inStock": true
+        },
+        {
+          "id": "P0277",
+          "product": "BeatLite Aero 067",
+          "priceINR": 1599,
+          "stars": 3.7,
+          "reviewCount": 3,
+          "inStock": false
+        },
+        {
+          "id": "P0287",
+          "product": "Timbrix Drift 077",
+          "priceINR": 2599,
+          "stars": 2.5,
+          "reviewCount": 2,
+          "inStock": false
+        },
+        {
+          "id": "P0282",
+          "product": "QuietStudio Muse 072",
+          "priceINR": 2699,
+          "stars": 3,
+          "reviewCount": 2,
+          "inStock": true
+        },
+        {
+          "id": "P0296",
+          "product": "SoundWave Echo 086",
+          "priceINR": 2799,
+          "stars": 4.6,
+          "reviewCount": 9,
+          "inStock": true
+        },
+        {
+          "id": "P0275",
+          "product": "Timbrix Echo 065",
+          "priceINR": 2999,
+          "stars": 2.4,
+          "reviewCount": 32,
+          "inStock": true
+        },
+        {
+          "id": "P0214",
+          "product": "SoundWave Mini",
+          "priceINR": 3499,
+          "stars": 4.5,
+          "reviewCount": 90,
+          "inStock": false
+        },
+        {
+          "id": "P0294",
+          "product": "QuietStudio Muse 084",
+          "priceINR": 3599,
+          "stars": 3.8,
+          "reviewCount": 4,
+          "inStock": true
+        },
+        {
+          "id": "P0211",
+          "product": "SoundWave Pro",
+          "priceINR": 4499,
+          "stars": 4.6,
+          "reviewCount": 240,
+          "inStock": true
+        },
+        {
+          "id": "P0253",
+          "product": "BeatLite Orbit 043",
+          "priceINR": 4899,
+          "stars": 2.3,
+          "reviewCount": 3,
+          "inStock": false
+        },
+        {
+          "id": "P0215",
+          "product": "Timbrix One",
+          "priceINR": 5000,
+          "stars": 4,
+          "reviewCount": 100,
+          "inStock": true
+        },
+        {
+          "id": "P0236",
+          "product": "SoundWave Zen 026",
+          "priceINR": 5299,
+          "stars": 3.3,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0270",
+          "product": "QuietStudio Vista 060",
+          "priceINR": 5399,
+          "stars": 4,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0217",
+          "product": "BeatLite Cove 007",
+          "priceINR": 5499,
+          "stars": 4,
+          "reviewCount": 2,
+          "inStock": true
+        },
+        {
+          "id": "P0299",
+          "product": "Timbrix Flow 089",
+          "priceINR": 5499,
+          "stars": 4.4,
+          "reviewCount": 5,
+          "inStock": true
+        },
+        {
+          "id": "P0239",
+          "product": "Timbrix Echo 029",
+          "priceINR": 5699,
+          "stars": 4.5,
+          "reviewCount": 4,
+          "inStock": true
+        },
+        {
+          "id": "P0285",
+          "product": "BeatLite Zen 075",
+          "priceINR": 7399,
+          "stars": 3.3,
+          "reviewCount": 12,
+          "inStock": true
+        }
+      ],
+      "limit": 100
+    }
+  },
+  {
+    "id": "T03",
+    "question": "I need a tablet under ₹25k with at least 6 GB RAM and 64 GB storage or more.",
+    "expected": {
+      "kind": "products",
+      "rows": [
+        {
+          "id": "P0710",
+          "product": "Slatena Atlas 025",
+          "priceINR": 7999,
+          "stars": 3.3,
+          "reviewCount": 8,
+          "inStock": true
+        },
+        {
+          "id": "P0688",
+          "product": "Tabwell Orbit 003",
+          "priceINR": 9699,
+          "stars": 3.5,
+          "reviewCount": 28,
+          "inStock": false
+        },
+        {
+          "id": "P0739",
+          "product": "Tabwell Atlas 054",
+          "priceINR": 9699,
+          "stars": 3,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0709",
+          "product": "Tabwell Orbit 024",
+          "priceINR": 9799,
+          "stars": 3.6,
+          "reviewCount": 5,
+          "inStock": true
+        },
+        {
+          "id": "P0701",
+          "product": "Slatena Cove 016",
+          "priceINR": 10399,
+          "stars": 4.6,
+          "reviewCount": 5,
+          "inStock": true
+        },
+        {
+          "id": "P0706",
+          "product": "Tabwell Cove 021",
+          "priceINR": 11699,
+          "stars": 3.5,
+          "reviewCount": 4,
+          "inStock": true
+        },
+        {
+          "id": "P0691",
+          "product": "Tabwell Echo 006",
+          "priceINR": 11799,
+          "stars": 4.5,
+          "reviewCount": 2,
+          "inStock": true
+        },
+        {
+          "id": "P0712",
+          "product": "Tabwell Echo 027",
+          "priceINR": 11799,
+          "stars": 3.7,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0736",
+          "product": "Tabwell Zen 051",
+          "priceINR": 12899,
+          "stars": 4.2,
+          "reviewCount": 5,
+          "inStock": true
+        },
+        {
+          "id": "P0695",
+          "product": "Slatena Echo 010",
+          "priceINR": 13699,
+          "stars": 2.3,
+          "reviewCount": 8,
+          "inStock": true
+        },
+        {
+          "id": "P0728",
+          "product": "Slatena Flow 043",
+          "priceINR": 15199,
+          "stars": 3.9,
+          "reviewCount": 7,
+          "inStock": false
+        },
+        {
+          "id": "P0715",
+          "product": "Tabwell Cove 030",
+          "priceINR": 16199,
+          "stars": 3.7,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0716",
+          "product": "Slatena Vista 031",
+          "priceINR": 17399,
+          "stars": 3,
+          "reviewCount": 1,
+          "inStock": true
+        },
+        {
+          "id": "P0713",
+          "product": "Slatena Flow 028",
+          "priceINR": 17699,
+          "stars": 5,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0724",
+          "product": "Tabwell Zen 039",
+          "priceINR": 18599,
+          "stars": 2.7,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0733",
+          "product": "Tabwell Zen 048",
+          "priceINR": 18599,
+          "stars": 5,
+          "reviewCount": 2,
+          "inStock": false
+        },
+        {
+          "id": "P0721",
+          "product": "Tabwell Atlas 036",
+          "priceINR": 18799,
+          "stars": 3.9,
+          "reviewCount": 10,
+          "inStock": true
+        }
+      ],
+      "limit": 100
+    }
+  },
+  {
+    "id": "T04",
+    "question": "Which laptops cost exactly ₹50,000?",
+    "expected": {
+      "kind": "products",
+      "rows": [
+        {
+          "id": "P0115",
+          "product": "WorkBook Edge",
+          "priceINR": 50000,
+          "stars": 4.6,
+          "reviewCount": 20,
+          "inStock": true
+        }
+      ],
+      "limit": 100
+    }
+  },
+  {
+    "id": "T05",
+    "question": "List cameras costing up to ₹75,000 with at least 24 megapixels.",
+    "expected": {
+      "kind": "products",
+      "rows": [
+        {
+          "id": "P0502",
+          "product": "Lenswell Zen 002",
+          "priceINR": 42099,
+          "stars": 4,
+          "reviewCount": 1,
+          "inStock": true
+        },
+        {
+          "id": "P0545",
+          "product": "Focaro Cove 045",
+          "priceINR": 45499,
+          "stars": 4.3,
+          "reviewCount": 16,
+          "inStock": true
+        },
+        {
+          "id": "P0536",
+          "product": "Focaro Cove 036",
+          "priceINR": 53899,
+          "stars": 3.3,
+          "reviewCount": 12,
+          "inStock": true
+        },
+        {
+          "id": "P0518",
+          "product": "Focaro Cove 018",
+          "priceINR": 60499,
+          "stars": 3.6,
+          "reviewCount": 5,
+          "inStock": true
+        },
+        {
+          "id": "P0549",
+          "product": "Prismarc Zen 049",
+          "priceINR": 72199,
+          "stars": 3.5,
+          "reviewCount": 4,
+          "inStock": true
+        }
+      ],
+      "limit": 100
+    }
+  },
+  {
+    "id": "T06",
+    "question": "Show available speakers rated at least 4 stars and priced below INR 15000.",
+    "expected": {
+      "kind": "products",
+      "rows": [
+        {
+          "id": "P0771",
+          "product": "Boomora Cove 031",
+          "priceINR": 1099,
+          "stars": 4.5,
+          "reviewCount": 2,
+          "inStock": true
+        },
+        {
+          "id": "P0747",
+          "product": "Boomora Zen 007",
+          "priceINR": 1199,
+          "stars": 4.2,
+          "reviewCount": 5,
+          "inStock": true
+        },
+        {
+          "id": "P0755",
+          "product": "Bassfield Echo 015",
+          "priceINR": 1199,
+          "stars": 5,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0750",
+          "product": "Boomora Vista 010",
+          "priceINR": 1299,
+          "stars": 4.1,
+          "reviewCount": 10,
+          "inStock": true
+        },
+        {
+          "id": "P0743",
+          "product": "Bassfield Echo 003",
+          "priceINR": 1399,
+          "stars": 4.7,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0792",
+          "product": "Boomora Orbit 052",
+          "priceINR": 1999,
+          "stars": 4.2,
+          "reviewCount": 5,
+          "inStock": true
+        },
+        {
+          "id": "P0744",
+          "product": "Boomora Drift 004",
+          "priceINR": 2099,
+          "stars": 4.3,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0759",
+          "product": "Boomora Echo 019",
+          "priceINR": 2399,
+          "stars": 4.3,
+          "reviewCount": 24,
+          "inStock": true
+        },
+        {
+          "id": "P0794",
+          "product": "Bassfield Orbit 054",
+          "priceINR": 2399,
+          "stars": 4.3,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0762",
+          "product": "Boomora Orbit 022",
+          "priceINR": 2499,
+          "stars": 4.8,
+          "reviewCount": 4,
+          "inStock": true
+        },
+        {
+          "id": "P0795",
+          "product": "Boomora Vista 055",
+          "priceINR": 2599,
+          "stars": 4,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0773",
+          "product": "Bassfield Muse 033",
+          "priceINR": 2699,
+          "stars": 4.3,
+          "reviewCount": 4,
+          "inStock": true
+        },
+        {
+          "id": "P0789",
+          "product": "Boomora Atlas 049",
+          "priceINR": 3199,
+          "stars": 4.5,
+          "reviewCount": 2,
+          "inStock": true
+        },
+        {
+          "id": "P0768",
+          "product": "Boomora Muse 028",
+          "priceINR": 4199,
+          "stars": 4.3,
+          "reviewCount": 4,
+          "inStock": true
+        },
+        {
+          "id": "P0777",
+          "product": "Boomora Atlas 037",
+          "priceINR": 4399,
+          "stars": 4,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0758",
+          "product": "Bassfield Aero 018",
+          "priceINR": 4699,
+          "stars": 4,
+          "reviewCount": 1,
+          "inStock": true
+        },
+        {
+          "id": "P0788",
+          "product": "Bassfield Drift 048",
+          "priceINR": 4699,
+          "stars": 4.8,
+          "reviewCount": 5,
+          "inStock": true
+        },
+        {
+          "id": "P0785",
+          "product": "Bassfield Vista 045",
+          "priceINR": 5099,
+          "stars": 4.5,
+          "reviewCount": 4,
+          "inStock": true
+        },
+        {
+          "id": "P0774",
+          "product": "Boomora Zen 034",
+          "priceINR": 5199,
+          "stars": 5,
+          "reviewCount": 5,
+          "inStock": true
+        },
+        {
+          "id": "P0745",
+          "product": "Roomtone Zen 005",
+          "priceINR": 5799,
+          "stars": 5,
+          "reviewCount": 1,
+          "inStock": true
+        },
+        {
+          "id": "P0763",
+          "product": "Roomtone Echo 023",
+          "priceINR": 5999,
+          "stars": 4,
+          "reviewCount": 6,
+          "inStock": true
+        },
+        {
+          "id": "P0757",
+          "product": "Roomtone Drift 017",
+          "priceINR": 10399,
+          "stars": 4.5,
+          "reviewCount": 4,
+          "inStock": true
+        },
+        {
+          "id": "P0751",
+          "product": "Roomtone Orbit 011",
+          "priceINR": 11599,
+          "stars": 4,
+          "reviewCount": 4,
+          "inStock": true
+        },
+        {
+          "id": "P0760",
+          "product": "Roomtone Echo 020",
+          "priceINR": 12399,
+          "stars": 4.1,
+          "reviewCount": 7,
+          "inStock": true
+        }
+      ],
+      "limit": 100
+    }
+  },
+  {
+    "id": "T07",
+    "question": "Which earbuds have an IPX4 water resistance rating and at least 6 hours of battery life?",
+    "expected": {
+      "kind": "products",
+      "rows": [
+        {
+          "id": "P0341",
+          "product": "Auralyn Zen 041",
+          "priceINR": 1099,
+          "stars": 5,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0356",
+          "product": "Echovio Atlas 056",
+          "priceINR": 1799,
+          "stars": 3.8,
+          "reviewCount": 13,
+          "inStock": true
+        }
+      ],
+      "limit": 100
+    }
+  },
+  {
+    "id": "T08",
+    "question": "Which three available laptops have the highest ratings among those with at least 12 reviews?",
+    "expected": {
+      "kind": "products",
+      "rows": [
+        {
+          "id": "P0116",
+          "product": "CreatorBook Edge",
+          "priceINR": 80000,
+          "stars": 4.8,
+          "reviewCount": 30,
+          "inStock": true
+        },
+        {
+          "id": "P0112",
+          "product": "CreatorBook 15",
+          "priceINR": 68999,
+          "stars": 4.7,
+          "reviewCount": 210,
+          "inStock": true
+        },
+        {
+          "id": "P0115",
+          "product": "WorkBook Edge",
+          "priceINR": 50000,
+          "stars": 4.6,
+          "reviewCount": 20,
+          "inStock": true
+        }
+      ],
+      "limit": 3
+    }
+  },
+  {
+    "id": "T09",
+    "question": "Find smartwatches under ₹12,000 that have GPS and heart rate monitoring.",
+    "expected": {
+      "kind": "products",
+      "rows": [
+        {
+          "id": "P0432",
+          "product": "Wristova Zen 062",
+          "priceINR": 1899,
+          "stars": 4.6,
+          "reviewCount": 5,
+          "inStock": true
+        },
+        {
+          "id": "P0397",
+          "product": "Movelta Aero 027",
+          "priceINR": 1999,
+          "stars": 3.2,
+          "reviewCount": 5,
+          "inStock": true
+        },
+        {
+          "id": "P0402",
+          "product": "Paceora Aero 032",
+          "priceINR": 1999,
+          "stars": 3.8,
+          "reviewCount": 5,
+          "inStock": true
+        },
+        {
+          "id": "P0426",
+          "product": "Paceora Echo 056",
+          "priceINR": 2599,
+          "stars": 5,
+          "reviewCount": 1,
+          "inStock": true
+        },
+        {
+          "id": "P0413",
+          "product": "Movelta Echo 043",
+          "priceINR": 2799,
+          "stars": 3.7,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0373",
+          "product": "Paceora Mile",
+          "priceINR": 2999,
+          "stars": 4.4,
+          "reviewCount": 10,
+          "inStock": true
+        },
+        {
+          "id": "P0374",
+          "product": "Timeleaf Mile",
+          "priceINR": 2999,
+          "stars": 4.6,
+          "reviewCount": 10,
+          "inStock": true
+        },
+        {
+          "id": "P0381",
+          "product": "Movelta Atlas 011",
+          "priceINR": 3399,
+          "stars": 4,
+          "reviewCount": 5,
+          "inStock": true
+        },
+        {
+          "id": "P0386",
+          "product": "Paceora Zen 016",
+          "priceINR": 3499,
+          "stars": 3.2,
+          "reviewCount": 6,
+          "inStock": false
+        },
+        {
+          "id": "P0408",
+          "product": "Wristova Cove 038",
+          "priceINR": 3699,
+          "stars": 3.4,
+          "reviewCount": 5,
+          "inStock": true
+        },
+        {
+          "id": "P0394",
+          "product": "Paceora Cove 024",
+          "priceINR": 3899,
+          "stars": 5,
+          "reviewCount": 1,
+          "inStock": true
+        },
+        {
+          "id": "P0429",
+          "product": "Movelta Orbit 059",
+          "priceINR": 4299,
+          "stars": 3.7,
+          "reviewCount": 6,
+          "inStock": true
+        },
+        {
+          "id": "P0423",
+          "product": "Timeleaf Aero 053",
+          "priceINR": 4599,
+          "stars": 4,
+          "reviewCount": 5,
+          "inStock": true
+        },
+        {
+          "id": "P0383",
+          "product": "Timeleaf Flow 013",
+          "priceINR": 4799,
+          "stars": 4,
+          "reviewCount": 4,
+          "inStock": false
+        },
+        {
+          "id": "P0389",
+          "product": "Movelta Flow 019",
+          "priceINR": 4799,
+          "stars": 4.3,
+          "reviewCount": 4,
+          "inStock": true
+        },
+        {
+          "id": "P0431",
+          "product": "Timeleaf Vista 061",
+          "priceINR": 4999,
+          "stars": 3.7,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0380",
+          "product": "Wristova Drift 010",
+          "priceINR": 5799,
+          "stars": 3.7,
+          "reviewCount": 26,
+          "inStock": true
+        },
+        {
+          "id": "P0427",
+          "product": "Timeleaf Vista 057",
+          "priceINR": 6099,
+          "stars": 3.6,
+          "reviewCount": 5,
+          "inStock": true
+        },
+        {
+          "id": "P0404",
+          "product": "Wristova Flow 034",
+          "priceINR": 6399,
+          "stars": 4.1,
+          "reviewCount": 7,
+          "inStock": true
+        },
+        {
+          "id": "P0403",
+          "product": "Timeleaf Muse 033",
+          "priceINR": 6699,
+          "stars": 4.2,
+          "reviewCount": 5,
+          "inStock": true
+        },
+        {
+          "id": "P0425",
+          "product": "Movelta Flow 055",
+          "priceINR": 7199,
+          "stars": 3.4,
+          "reviewCount": 5,
+          "inStock": true
+        },
+        {
+          "id": "P0406",
+          "product": "Paceora Muse 036",
+          "priceINR": 7299,
+          "stars": 5,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0390",
+          "product": "Paceora Echo 020",
+          "priceINR": 7399,
+          "stars": 4,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0371",
+          "product": "Wristova Mile",
+          "priceINR": 7999,
+          "stars": 5,
+          "reviewCount": 20,
+          "inStock": true
+        },
+        {
+          "id": "P0385",
+          "product": "Movelta Zen 015",
+          "priceINR": 8299,
+          "stars": 4.7,
+          "reviewCount": 6,
+          "inStock": true
+        },
+        {
+          "id": "P0438",
+          "product": "Paceora Aero 068",
+          "priceINR": 8399,
+          "stars": 4.5,
+          "reviewCount": 4,
+          "inStock": true
+        },
+        {
+          "id": "P0396",
+          "product": "Wristova Zen 026",
+          "priceINR": 8999,
+          "stars": 4.5,
+          "reviewCount": 4,
+          "inStock": true
+        },
+        {
+          "id": "P0395",
+          "product": "Timeleaf Atlas 025",
+          "priceINR": 9899,
+          "stars": 5,
+          "reviewCount": 5,
+          "inStock": true
+        },
+        {
+          "id": "P0375",
+          "product": "Wristova Peak",
+          "priceINR": 9999,
+          "stars": 5,
+          "reviewCount": 10,
+          "inStock": true
+        },
+        {
+          "id": "P0372",
+          "product": "Movelta Mile",
+          "priceINR": 10000,
+          "stars": 5,
+          "reviewCount": 20,
+          "inStock": true
+        },
+        {
+          "id": "P0393",
+          "product": "Movelta Flow 023",
+          "priceINR": 10099,
+          "stars": 3.5,
+          "reviewCount": 6,
+          "inStock": true
+        },
+        {
+          "id": "P0420",
+          "product": "Wristova Cove 050",
+          "priceINR": 10899,
+          "stars": 4.3,
+          "reviewCount": 3,
+          "inStock": true
+        }
+      ],
+      "limit": 100
+    }
+  },
+  {
+    "id": "T10",
+    "question": "I want a waterproof backpack between 20 and 35 litres for less than ₹4k.",
+    "expected": {
+      "kind": "products",
+      "rows": [
+        {
+          "id": "P0918",
+          "product": "Carryfen Orbit 008",
+          "priceINR": 1999,
+          "stars": 4.4,
+          "reviewCount": 21,
+          "inStock": true
+        },
+        {
+          "id": "P0915",
+          "product": "Carryfen Drift 005",
+          "priceINR": 2999,
+          "stars": 2,
+          "reviewCount": 1,
+          "inStock": true
+        },
+        {
+          "id": "P0948",
+          "product": "Carryfen Echo 038",
+          "priceINR": 3999,
+          "stars": 4.4,
+          "reviewCount": 9,
+          "inStock": false
+        }
+      ],
+      "limit": 100
+    }
+  },
+  {
+    "id": "T11",
+    "question": "Find the cheapest 4K television with a refresh rate of at least 100 Hz.",
+    "expected": {
+      "kind": "products",
+      "rows": [
+        {
+          "id": "P0442",
+          "product": "Pixora Vista 002",
+          "priceINR": 34399,
+          "stars": 3.3,
+          "reviewCount": 6,
+          "inStock": true
+        }
+      ],
+      "limit": 1
+    }
+  },
+  {
+    "id": "T12",
+    "question": "Show me kettlebells weighing exactly 10 kg.",
+    "expected": {
+      "kind": "products",
+      "rows": [
+        {
+          "id": "P0962",
+          "product": "Liftvale Zen 007 Kettlebell",
+          "priceINR": 6399,
+          "stars": 4.5,
+          "reviewCount": 2,
+          "inStock": true
+        }
+      ],
+      "limit": 100
+    }
+  },
+  {
+    "id": "T13",
+    "question": "Find in-stock tablets discounted by 20% or more.",
+    "expected": {
+      "kind": "products",
+      "rows": [
+        {
+          "id": "P0739",
+          "product": "Tabwell Atlas 054",
+          "priceINR": 9699,
+          "stars": 3,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0694",
+          "product": "Tabwell Muse 009",
+          "priceINR": 11699,
+          "stars": 4.2,
+          "reviewCount": 13,
+          "inStock": true
+        },
+        {
+          "id": "P0712",
+          "product": "Tabwell Echo 027",
+          "priceINR": 11799,
+          "stars": 3.7,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0725",
+          "product": "Slatena Atlas 040",
+          "priceINR": 13099,
+          "stars": 3,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0737",
+          "product": "Slatena Muse 052",
+          "priceINR": 13599,
+          "stars": 4.3,
+          "reviewCount": 11,
+          "inStock": true
+        },
+        {
+          "id": "P0704",
+          "product": "Slatena Cove 019",
+          "priceINR": 15799,
+          "stars": 4.8,
+          "reviewCount": 5,
+          "inStock": true
+        },
+        {
+          "id": "P0715",
+          "product": "Tabwell Cove 030",
+          "priceINR": 16199,
+          "stars": 3.7,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0718",
+          "product": "Tabwell Flow 033",
+          "priceINR": 16399,
+          "stars": 4.1,
+          "reviewCount": 7,
+          "inStock": true
+        },
+        {
+          "id": "P0716",
+          "product": "Slatena Vista 031",
+          "priceINR": 17399,
+          "stars": 3,
+          "reviewCount": 1,
+          "inStock": true
+        },
+        {
+          "id": "P0724",
+          "product": "Tabwell Zen 039",
+          "priceINR": 18599,
+          "stars": 2.7,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0721",
+          "product": "Tabwell Atlas 036",
+          "priceINR": 18799,
+          "stars": 3.9,
+          "reviewCount": 10,
+          "inStock": true
+        },
+        {
+          "id": "P0734",
+          "product": "Slatena Aero 049",
+          "priceINR": 20099,
+          "stars": 2.5,
+          "reviewCount": 2,
+          "inStock": true
+        },
+        {
+          "id": "P0689",
+          "product": "Slatena Cove 004",
+          "priceINR": 21399,
+          "stars": 4.5,
+          "reviewCount": 6,
+          "inStock": true
+        },
+        {
+          "id": "P0727",
+          "product": "Tabwell Echo 042",
+          "priceINR": 21699,
+          "stars": 3.3,
+          "reviewCount": 7,
+          "inStock": true
+        },
+        {
+          "id": "P0729",
+          "product": "Inkvue Zen 044",
+          "priceINR": 25199,
+          "stars": 4,
+          "reviewCount": 7,
+          "inStock": true
+        },
+        {
+          "id": "P0726",
+          "product": "Inkvue Orbit 041",
+          "priceINR": 29499,
+          "stars": 4.5,
+          "reviewCount": 2,
+          "inStock": true
+        },
+        {
+          "id": "P0714",
+          "product": "Inkvue Muse 029",
+          "priceINR": 29699,
+          "stars": 2.9,
+          "reviewCount": 7,
+          "inStock": true
+        },
+        {
+          "id": "P0717",
+          "product": "Inkvue Zen 032",
+          "priceINR": 36199,
+          "stars": 4.5,
+          "reviewCount": 15,
+          "inStock": true
+        },
+        {
+          "id": "P0735",
+          "product": "Inkvue Flow 050",
+          "priceINR": 40099,
+          "stars": 4.8,
+          "reviewCount": 4,
+          "inStock": true
+        },
+        {
+          "id": "P0705",
+          "product": "Inkvue Drift 020",
+          "priceINR": 43499,
+          "stars": 3,
+          "reviewCount": 6,
+          "inStock": true
+        },
+        {
+          "id": "P0723",
+          "product": "Inkvue Flow 038",
+          "priceINR": 65299,
+          "stars": 2,
+          "reviewCount": 3,
+          "inStock": true
+        },
+        {
+          "id": "P0687",
+          "product": "Inkvue Flow 002",
+          "priceINR": 71599,
+          "stars": 1,
+          "reviewCount": 1,
+          "inStock": true
+        },
+        {
+          "id": "P0732",
+          "product": "Inkvue Vista 047",
+          "priceINR": 73699,
+          "stars": 3.2,
+          "reviewCount": 5,
+          "inStock": true
+        }
+      ],
+      "limit": 100
+    }
+  },
+  {
+    "id": "T14",
+    "question": "Show cameras for under ₹800.",
+    "expected": {
+      "kind": "products",
+      "rows": [],
+      "limit": 100
+    }
+  },
+  {
+    "id": "T15",
+    "question": "How many in-stock headphones have a rating of at least 4.5 stars?",
+    "expected": {
+      "kind": "count",
+      "value": 25
+    }
+  },
+  {
+    "id": "T16",
+    "question": "What's the average price of all earbuds from Auralyn?",
+    "expected": {
+      "kind": "average",
+      "value": 6132.333333333333
+    }
+  },
+  {
+    "id": "T17",
+    "question": "Compare CreatorBook 15 with WorkBook Edge on price, RAM and storage.",
+    "expected": {
+      "kind": "comparison",
+      "rows": [
+        {
+          "id": "P0112",
+          "product": "CreatorBook 15",
+          "priceINR": 68999,
+          "stars": 4.7,
+          "reviewCount": 210,
+          "inStock": true,
+          "ramGB": 16,
+          "storageGB": 1024
+        },
+        {
+          "id": "P0115",
+          "product": "WorkBook Edge",
+          "priceINR": 50000,
+          "stars": 4.6,
+          "reviewCount": 20,
+          "inStock": true,
+          "ramGB": 16,
+          "storageGB": 1024
+        }
+      ]
+    }
+  },
+  {
+    "id": "T18",
+    "question": "Show verified neutral reviews of SoundWave Mini.",
+    "expected": {
+      "kind": "reviews",
+      "limit": 100,
+      "rows": [
+        {
+          "id": "R04964",
+          "title": "Fine for occasional use",
+          "feedback": "The SoundWave Mini has been part of my routine for two months. The bass is well balanced, but the bass drowns out voices. It does the basics.",
+          "stars": 3,
+          "verified": true
+        },
+        {
+          "id": "R04976",
+          "title": "Fine for occasional use",
+          "feedback": "I have used the SoundWave Mini for a month. Voices sound clear, but the ear pads get warm. It does the basics.",
+          "stars": 3,
+          "verified": true
+        },
+        {
+          "id": "R05007",
+          "title": "A mixed experience",
+          "feedback": "I bought the SoundWave Mini for watching films. The ear pads feel soft, but the ear pads get warm. It does the basics.",
+          "stars": 3,
+          "verified": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "T19",
+    "question": "I need a camera under ₹20,000 but also above ₹60,000.",
+    "expected": {
+      "kind": "clarification_required"
+    }
+  },
+  {
+    "id": "T20",
+    "question": "How long would it take to deliver a smartwatch to Bengaluru?",
+    "expected": {
+      "kind": "unsupported"
+    }
+  }
+]

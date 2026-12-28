@@ -7,11 +7,22 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "live": "npm run build && node scripts/serve_local.mjs",
+    "evaluate:live": "node --env-file=.env --import tsx scripts/evaluate_search.mjs",
     "dev": "concurrently -k -n server,web \"tsx watch backend/src/index.ts\" \"vite --host 127.0.0.1\"",
     "build": "npm run typecheck && vite build && tsc -p tsconfig.server.json",
     "start": "node dist/server/backend/src/index.js",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "evaluate:paired": "node --env-file=.env --import tsx scripts/phase6/run.mjs",
+    "evaluate:replay": "node --env-file=.env --import tsx scripts/phase6/replay.mjs",
+    "evaluate:phase7": "node --env-file=.env --import tsx scripts/phase7/run.mjs",
+    "verify:local": "node --env-file=.env --import tsx scripts/phase7/verify.mjs local",
+    "verify:hosted": "node --import tsx scripts/phase7/verify.mjs hosted",
+    "verify:private": "node --import tsx scripts/phase7/verify.mjs private",
+    "start:private": "npm run verify:private && npm start",
+    "present": "npm run build && node scripts/serve_local.mjs --present",
+    "backup": "node --import tsx scripts/phase8/offline.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "5.2.8",
@@ -40,7 +51,7 @@
     "supertest": "7.1.4",
     "tsx": "4.20.6",
     "typescript": "5.9.3",
-    "vite": "7.3.7",
+    "vite": "7.3.8",
     "vitest": "4.1.12"
   }
 }

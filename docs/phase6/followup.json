@@ -1,0 +1,405 @@
+{
+  "conditions": {
+    "sources": {
+      "evaluation/questions.json": "885dad1d27591fce3ed66f7ac9a7540898f4b51465528a69d063478e4896c59f",
+      "dataset/dataset.json": "5ad5f7fff9e9616b5931f2499f50764c625f3152ed0dae35dd86972af4b661b5",
+      "backend/config/live-schema.json": "dd5228b34db6783991ef3a0b9a51592e6868d74c7e87b2d2f717ba46007098ec",
+      "scripts/phase6/paired.ts": "28b83388ed94afa5a0612a094f52f837fdb5657f68aa715b2b483f09dc21bb1b",
+      "backend/src/services/catalog.ts": "0a3b724e4dfa09cf5e72515149c5927306425b420bcd94b3b1c2f866efac3092",
+      "backend/src/services/generation.ts": "9b808f7213dc3058fe6eb4f68167d04c1e51185d23b8c7dfb31a54dd6c87708c",
+      "backend/src/services/review.ts": "ade6058f208735feef7d1ca44633a814bf2d740d169da87b99a36dff3a1254fd",
+      "backend/src/services/openai.ts": "e2e729e1473014d02801a6d6408763eab88ae483a2328d8a19b27efa445a185e",
+      "backend/src/services/neo4j.ts": "457b9f5880531b8f5dc137ede33da7e7a5180a6da7dac493f488d4e647a20112",
+      "backend/src/services/workflow.ts": "3a1b4607ed854ed1d8bcdd90b3097aacae617b09bdcf7292aeeef196988f5413",
+      "backend/src/services/safety.ts": "5a1d7a2486aaeecf08f1a88f03ef02d20c7015bf6b24b20f767a9c7117b994cf"
+    },
+    "models": [
+      "gpt-4.1-mini",
+      "gpt-4.1-mini"
+    ],
+    "ids": [
+      "E004",
+      "E042",
+      "E046"
+    ],
+    "parallel": 3
+  },
+  "started": "2026-12-28T16:04:16.645Z",
+  "records": [
+    {
+      "id": "E004",
+      "question": "What does Kitewell Bazaar sell?",
+      "group": "Basic",
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:SOLD_BY]->(s:Seller) WHERE s.name = $seller RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "seller",
+            "type": "string",
+            "value": "Kitewell Bazaar"
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "This query finds all products sold by the seller named 'Kitewell Bazaar' and returns their standard details including ID, name, price, rating, review count, and stock status, ordered by price and ID, limited to 100 results.",
+        "clarification": null
+      },
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:SOLD_BY]->(s:Seller) WHERE s.name = $seller RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "seller": "Kitewell Bazaar",
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "review": {
+        "explanation": "The query matches products sold by the seller named 'Kitewell Bazaar' and returns standard product details, correctly reflecting the question about what Kitewell Bazaar sells.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      },
+      "generationMs": 5436,
+      "reviewMs": 3460,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2520,
+          "output": 169,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2319,
+          "output": 50,
+          "cached": 2048
+        }
+      ],
+      "base": {
+        "status": "success",
+        "score": "match",
+        "ms": 5456,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0314",
+          "P0325",
+          "P0929",
+          "P0661",
+          "P0986",
+          "P0625",
+          "P0410",
+          "P0924",
+          "P0231",
+          "P0894",
+          "P0767",
+          "P0680",
+          "P0236",
+          "P0667",
+          "P0081",
+          "P0860",
+          "P0500",
+          "P0751",
+          "P0695",
+          "P0223",
+          "P0727",
+          "P0067",
+          "P0551",
+          "P0784",
+          "P0003",
+          "P0196",
+          "P0181",
+          "P0492",
+          "P0203",
+          "P0483",
+          "P0456"
+        ]
+      },
+      "reviewed": {
+        "status": "success",
+        "score": "match",
+        "ms": 8907,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0314",
+          "P0325",
+          "P0929",
+          "P0661",
+          "P0986",
+          "P0625",
+          "P0410",
+          "P0924",
+          "P0231",
+          "P0894",
+          "P0767",
+          "P0680",
+          "P0236",
+          "P0667",
+          "P0081",
+          "P0860",
+          "P0500",
+          "P0751",
+          "P0695",
+          "P0223",
+          "P0727",
+          "P0067",
+          "P0551",
+          "P0784",
+          "P0003",
+          "P0196",
+          "P0181",
+          "P0492",
+          "P0203",
+          "P0483",
+          "P0456"
+        ]
+      }
+    },
+    {
+      "id": "E042",
+      "question": "Find laptops with 16 GB RAM exactly, at least 512 GB storage and an SSD under ₹90k.",
+      "group": "Combined",
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.ramGB = $ramGB AND p.storageGB >= $storageGB AND p.price < $price LIMIT $limit RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Laptops"
+          },
+          {
+            "name": "ramGB",
+            "type": "number",
+            "value": 16
+          },
+          {
+            "name": "storageGB",
+            "type": "number",
+            "value": 512
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "value": 90000
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "This query finds laptops with exactly 16 GB RAM, at least 512 GB storage, and an SSD priced under ₹90,000. It filters by category 'Laptops', RAM and storage properties directly, and price less than 90000 INR, returning standard product details ordered by price ascending.",
+        "clarification": null
+      },
+      "generationMs": 4149,
+      "reviewMs": 0,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2505,
+          "output": 231,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "error",
+        "score": "QUERY_RESTRICTED",
+        "ms": 4150,
+        "error": "QUERY_RESTRICTED"
+      },
+      "reviewed": {
+        "status": "error",
+        "score": "QUERY_RESTRICTED",
+        "ms": 4150,
+        "error": "QUERY_RESTRICTED"
+      }
+    },
+    {
+      "id": "E046",
+      "question": "I want a 4K TV with at least a 55-inch screen and a refresh rate of 120 Hz or higher.",
+      "group": "Combined",
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(f1:Feature), (p:Product)-[:HAS_FEATURE]->(f2:Feature), (p:Product)-[:HAS_FEATURE]->(f3:Feature) WHERE p.categoryName = $category AND f1.key = $keyResolution AND f1.textValue = $valueResolution AND f2.key = $keyScreen AND f2.numberValue >= $minScreen AND f3.key = $keyRefresh AND f3.numberValue >= $minRefresh RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Televisions"
+          },
+          {
+            "name": "keyResolution",
+            "type": "string",
+            "value": "resolution"
+          },
+          {
+            "name": "valueResolution",
+            "type": "string",
+            "value": "4K"
+          },
+          {
+            "name": "keyScreen",
+            "type": "string",
+            "value": "screen"
+          },
+          {
+            "name": "minScreen",
+            "type": "number",
+            "value": 55
+          },
+          {
+            "name": "keyRefresh",
+            "type": "string",
+            "value": "refresh"
+          },
+          {
+            "name": "minRefresh",
+            "type": "number",
+            "value": 120
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "This query finds 4K Televisions with a screen size of at least 55 inches and a refresh rate of 120 Hz or higher, returning standard product details ordered by price ascending.",
+        "clarification": null
+      },
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(f1:Feature), (p:Product)-[:HAS_FEATURE]->(f2:Feature), (p:Product)-[:HAS_FEATURE]->(f3:Feature) WHERE p.categoryName = $category AND f1.key = $keyResolution AND f1.textValue = $valueResolution AND f2.key = $keyScreen AND f2.numberValue >= $minScreen AND f3.key = $keyRefresh AND f3.numberValue >= $minRefresh RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Televisions",
+          "keyResolution": "resolution",
+          "valueResolution": "4K",
+          "keyScreen": "screen",
+          "minScreen": 55,
+          "keyRefresh": "refresh",
+          "minRefresh": 120,
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "review": {
+        "explanation": "The query correctly matches Televisions with resolution '4K', screen size at least 55 inches, and refresh rate at least 120 Hz, returning the required product fields and ordering by price ascending with a limit of 100.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      },
+      "generationMs": 5316,
+      "reviewMs": 1536,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2551,
+          "output": 317,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2437,
+          "output": 64,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "success",
+        "score": "match",
+        "ms": 5384,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0467",
+          "P0451",
+          "P0443",
+          "P0447",
+          "P0490",
+          "P0479",
+          "P0470",
+          "P0474",
+          "P0492",
+          "P0472",
+          "P0499",
+          "P0463",
+          "P0497",
+          "P0481",
+          "P0461",
+          "P0483",
+          "P0454",
+          "P0456",
+          "P0445",
+          "P0488",
+          "P0452",
+          "P0465"
+        ]
+      },
+      "reviewed": {
+        "status": "success",
+        "score": "match",
+        "ms": 6863,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0467",
+          "P0451",
+          "P0443",
+          "P0447",
+          "P0490",
+          "P0479",
+          "P0470",
+          "P0474",
+          "P0492",
+          "P0472",
+          "P0499",
+          "P0463",
+          "P0497",
+          "P0481",
+          "P0461",
+          "P0483",
+          "P0454",
+          "P0456",
+          "P0445",
+          "P0488",
+          "P0452",
+          "P0465"
+        ]
+      }
+    }
+  ],
+  "interruptions": [],
+  "finished": "2026-12-28T16:04:25.588Z"
+}

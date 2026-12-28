@@ -1,0 +1,78 @@
+{
+  "Q01": {
+    "parameters": {"limit":100,"category":"Smartphones","price":30000,"ram":8,"key":"ram"},
+    "expected": ["P0030","P0057","P0064","P0018","P0040","P0035","P0059","P0071","P0090","P0054","P0016","P0033","P0107","P0088","P0086","P0101","P0007","P0062","P0089","P0091","P0103","P0079","P0024","P0053","P0026","P0074","P0084","P0012","P0014","P0031","P0060","P0050","P0110","P0108","P0055","P0072","P0036","P0001","P0004","P0005"]
+  },
+  "Q02": {
+    "parameters": {"limit":100,"category":"Smartphones","price":30000,"ram":8,"rating":4.2,"reviews":500},
+    "expected": ["P0001"]
+  },
+  "Q03": {
+    "parameters": {"limit":100,"category":"Laptops","low":50000,"high":80000,"rating":4.5},
+    "expected": ["P0115","P0197","P0183","P0128","P0202","P0200","P0114","P0188","P0209","P0112","P0185","P0116"]
+  },
+  "Q04": {
+    "parameters": {"limit":100,"category":"Laptops","low":50000,"high":80000,"ram":16,"key":"drive","drive":"SSD"},
+    "expected": ["P0115","P0197","P0176","P0178","P0123","P0149","P0159","P0111","P0135","P0154","P0147","P0128","P0152","P0125","P0195","P0200","P0114","P0209","P0137","P0112","P0130","P0140","P0116"]
+  },
+  "Q05": {
+    "parameters": {"limit":100,"category":"Headphones","feature":"Noise cancellation","reviews":100},
+    "expected": ["P0211","P0213"]
+  },
+  "Q06": {
+    "parameters": {"limit":5,"category":"Smartwatches","feature":"GPS"},
+    "expected": ["P0432","P0397","P0402","P0426","P0413"]
+  },
+  "Q07": {
+    "parameters": {"limit":1,"discount":30},
+    "expected": 261
+  },
+  "Q08": {
+    "parameters": {"limit":100,"name":"SoundWave Pro","verified":true,"stars":2},
+    "expected": ["R04300","R04309","R04324","R04343","R04344","R04347","R04400","R04405","R04432","R04444","R04445","R04456","R04488"]
+  },
+  "Q09": {
+    "parameters": {"limit":5,"category":"Headphones","wireless":"Wireless","anc":"Noise cancellation"},
+    "expected": ["P0234","P0263","P0277","P0287","P0282"]
+  },
+  "Q10": {
+    "parameters": {"limit":1,"category":"Smartwatches","price":10000,"minimum":1},
+    "expected": ["P0371"]
+  },
+  "Q11": {
+    "parameters": {"limit":1,"category":"Laptops","available":true,"key":"drive","drive":"SSD"},
+    "expected": 71
+  },
+  "Q12": {
+    "parameters": {"limit":100,"category":"Headphones","available":true,"price":500},
+    "expected": []
+  },
+  "Q13": {
+    "parameters": {"limit":1,"category":"Tablets","ram":64},
+    "expected": 0
+  },
+  "Q14": {
+    "parameters": {"limit":100,"category":"Backpacks","litres":30,"pocket":"compartment","inches":16,"waterproof":"Waterproof"},
+    "expected": ["P0918","P0948","P0954","P0912","P0951"]
+  },
+  "Q15": {
+    "parameters": {"limit":1,"category":"Televisions"},
+    "expected": 63150.67
+  },
+  "Q16": {
+    "parameters": {"limit":100,"category":"Headphones","available":true,"price":5000,"stars":4,"reviews":100},
+    "expected": ["P0212","P0211"]
+  },
+  "Q17": {
+    "parameters": {"limit":100,"brand":"Novexa","seller":"Fernline Bazaar","category":"Smartphones","months":12},
+    "expected": ["P0001"]
+  },
+  "Q18": {
+    "parameters": {"limit":2,"names":["WorkBook 14","CreatorBook 15"]},
+    "expected": ["P0111","P0112"]
+  },
+  "Q19": {
+    "parameters": {"limit":100,"category":"Smartphones","price":30000,"ram":8,"rating":4.2,"reviews":500},
+    "expected": ["P0001","P0002"]
+  }
+}

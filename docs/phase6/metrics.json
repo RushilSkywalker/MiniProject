@@ -1,0 +1,376 @@
+{
+  "original": {
+    "n": 100,
+    "generated": 93,
+    "candidates": 86,
+    "verdicts": 86,
+    "rightReviewed": 78,
+    "wrongReviewed": 8,
+    "caught": 1,
+    "falseStops": 0,
+    "models": [
+      "gpt-4.1-mini-2025-04-14"
+    ],
+    "reviewMs": {
+      "median": 1526.5,
+      "mean": 1634.2,
+      "p95": 2421
+    },
+    "tokens": {
+      "calls": 186,
+      "input": 404130,
+      "output": 22649,
+      "cached": 3328,
+      "total": 426779
+    },
+    "reviewTokens": {
+      "calls": 86,
+      "input": 179692,
+      "output": 5120,
+      "cached": 2048,
+      "total": 184812
+    },
+    "interruptions": {
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "cached": 0,
+      "total": 0
+    },
+    "base": {
+      "correct": 85,
+      "executed": 86,
+      "wrongAnswers": 8,
+      "ms": {
+        "median": 3178.0,
+        "mean": 3423.0,
+        "p95": 4939
+      },
+      "status": {
+        "success": 80,
+        "empty": 6,
+        "error": 7,
+        "clarification_required": 4,
+        "unsupported": 3
+      }
+    },
+    "reviewed": {
+      "correct": 85,
+      "executed": 85,
+      "wrongAnswers": 7,
+      "ms": {
+        "median": 4703.5,
+        "mean": 4804.5,
+        "p95": 6529
+      },
+      "status": {
+        "success": 79,
+        "empty": 6,
+        "error": 7,
+        "clarification_required": 5,
+        "unsupported": 3
+      }
+    },
+    "groups": {
+      "Basic": {
+        "n": 10,
+        "base": 9,
+        "reviewed": 9
+      },
+      "Price": {
+        "n": 15,
+        "base": 14,
+        "reviewed": 14
+      },
+      "Reviews": {
+        "n": 15,
+        "base": 15,
+        "reviewed": 15
+      },
+      "Combined": {
+        "n": 20,
+        "base": 10,
+        "reviewed": 10
+      },
+      "Comparison": {
+        "n": 10,
+        "base": 10,
+        "reviewed": 10
+      },
+      "Ranking": {
+        "n": 10,
+        "base": 10,
+        "reviewed": 10
+      },
+      "Aggregates": {
+        "n": 10,
+        "base": 10,
+        "reviewed": 10
+      },
+      "Ambiguous": {
+        "n": 5,
+        "base": 4,
+        "reviewed": 4
+      },
+      "Unsupported": {
+        "n": 5,
+        "base": 3,
+        "reviewed": 3
+      }
+    }
+  },
+  "retest": {
+    "n": 18,
+    "generated": 15,
+    "candidates": 13,
+    "verdicts": 13,
+    "rightReviewed": 12,
+    "wrongReviewed": 1,
+    "caught": 0,
+    "falseStops": 0,
+    "models": [
+      "gpt-4.1-mini-2025-04-14"
+    ],
+    "reviewMs": {
+      "median": 1997,
+      "mean": 2045.9,
+      "p95": 2788
+    },
+    "tokens": {
+      "calls": 31,
+      "input": 74361,
+      "output": 4951,
+      "cached": 0,
+      "total": 79312
+    },
+    "reviewTokens": {
+      "calls": 13,
+      "input": 30986,
+      "output": 857,
+      "cached": 0,
+      "total": 31843
+    },
+    "interruptions": {
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "cached": 0,
+      "total": 0
+    },
+    "base": {
+      "correct": 15,
+      "executed": 13,
+      "wrongAnswers": 1,
+      "ms": {
+        "median": 4627.0,
+        "mean": 4317.8,
+        "p95": 5994
+      },
+      "status": {
+        "success": 13,
+        "error": 2,
+        "clarification_required": 1,
+        "unsupported": 2
+      }
+    },
+    "reviewed": {
+      "correct": 15,
+      "executed": 13,
+      "wrongAnswers": 1,
+      "ms": {
+        "median": 6207.5,
+        "mean": 5771.7,
+        "p95": 8403
+      },
+      "status": {
+        "success": 13,
+        "error": 2,
+        "clarification_required": 1,
+        "unsupported": 2
+      }
+    },
+    "groups": {
+      "Basic": {
+        "n": 1,
+        "base": 0,
+        "reviewed": 0
+      },
+      "Price": {
+        "n": 1,
+        "base": 1,
+        "reviewed": 1
+      },
+      "Combined": {
+        "n": 12,
+        "base": 10,
+        "reviewed": 10
+      },
+      "Ranking": {
+        "n": 1,
+        "base": 1,
+        "reviewed": 1
+      },
+      "Ambiguous": {
+        "n": 1,
+        "base": 1,
+        "reviewed": 1
+      },
+      "Unsupported": {
+        "n": 2,
+        "base": 2,
+        "reviewed": 2
+      }
+    }
+  },
+  "followup": {
+    "n": 3,
+    "generated": 3,
+    "candidates": 2,
+    "verdicts": 2,
+    "rightReviewed": 2,
+    "wrongReviewed": 0,
+    "caught": 0,
+    "falseStops": 0,
+    "models": [
+      "gpt-4.1-mini-2025-04-14"
+    ],
+    "reviewMs": {
+      "median": 2498.0,
+      "mean": 2498,
+      "p95": 3460
+    },
+    "tokens": {
+      "calls": 5,
+      "input": 12332,
+      "output": 831,
+      "cached": 2048,
+      "total": 13163
+    },
+    "reviewTokens": {
+      "calls": 2,
+      "input": 4756,
+      "output": 114,
+      "cached": 2048,
+      "total": 4870
+    },
+    "interruptions": {
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "cached": 0,
+      "total": 0
+    },
+    "base": {
+      "correct": 2,
+      "executed": 2,
+      "wrongAnswers": 0,
+      "ms": {
+        "median": 5384,
+        "mean": 4996.7,
+        "p95": 5456
+      },
+      "status": {
+        "success": 2,
+        "error": 1
+      }
+    },
+    "reviewed": {
+      "correct": 2,
+      "executed": 2,
+      "wrongAnswers": 0,
+      "ms": {
+        "median": 6863,
+        "mean": 6640,
+        "p95": 8907
+      },
+      "status": {
+        "success": 2,
+        "error": 1
+      }
+    },
+    "groups": {
+      "Basic": {
+        "n": 1,
+        "base": 1,
+        "reviewed": 1
+      },
+      "Combined": {
+        "n": 2,
+        "base": 1,
+        "reviewed": 1
+      }
+    }
+  },
+  "drive": {
+    "n": 1,
+    "generated": 1,
+    "candidates": 1,
+    "verdicts": 1,
+    "rightReviewed": 1,
+    "wrongReviewed": 0,
+    "caught": 0,
+    "falseStops": 0,
+    "models": [
+      "gpt-4.1-mini-2025-04-14"
+    ],
+    "reviewMs": {
+      "median": 1332,
+      "mean": 1332,
+      "p95": 1332
+    },
+    "tokens": {
+      "calls": 2,
+      "input": 5090,
+      "output": 321,
+      "cached": 0,
+      "total": 5411
+    },
+    "reviewTokens": {
+      "calls": 1,
+      "input": 2470,
+      "output": 58,
+      "cached": 0,
+      "total": 2528
+    },
+    "interruptions": {
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "cached": 0,
+      "total": 0
+    },
+    "base": {
+      "correct": 1,
+      "executed": 1,
+      "wrongAnswers": 0,
+      "ms": {
+        "median": 4776,
+        "mean": 4776,
+        "p95": 4776
+      },
+      "status": {
+        "success": 1
+      }
+    },
+    "reviewed": {
+      "correct": 1,
+      "executed": 1,
+      "wrongAnswers": 0,
+      "ms": {
+        "median": 6059,
+        "mean": 6059,
+        "p95": 6059
+      },
+      "status": {
+        "success": 1
+      }
+    },
+    "groups": {
+      "Combined": {
+        "n": 1,
+        "base": 1,
+        "reviewed": 1
+      }
+    }
+  }
+}

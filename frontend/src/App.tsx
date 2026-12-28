@@ -1,3 +1,4 @@
+import { ResultsTable } from "./ResultsTable";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowDown,
@@ -19,22 +20,21 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import type { QueryResponse } from "../../backend/src/contracts";
-type Health = {
+export type Health = {
   mode: "demo" | "live";
   configured: boolean;
+  requiresAccessCode?: boolean;
   schemaName?: string;
   maxRows?: number;
   examples?: string[];
   specialExamples?: string[];
   message?: string;
 };
-const cellText = (value: unknown) =>
-  value === null
-    ? "null"
-    : typeof value === "object"
-      ? JSON.stringify(value)
-      : String(value);
-export default function App() {
+export type OfflineDemo = {
+  health: Health;
+  answer: (question: string) => QueryResponse;
+};
+export default function App({ offline }: { offline?: OfflineDemo }) {
   const [health, setHealth] = useState<Health | null>(null);
   const [healthError, setHealthError] = useState("");
   const [question, setQuestion] = useState("");
@@ -43,18 +43,29 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState("");
+  const accessRef = useRef<HTMLInputElement>(null);
+  const current = useRef<AbortController | null>(null);
+  const [slow, setSlow] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const resultRef = useRef<HTMLElement>(null);
-  const inFlight = useRef(false);
+
   async function checkHealth() {
     setHealthError("");
+    if (offline) {
+      setHealth(offline.health);
+      return;
+    }
     try {
-      const res = await fetch("/api/health");
+      const res = await fetch("/api/health", {
+        signal: AbortSignal.timeout(25000),
+      });
       const data = (await res.json()) as Health;
+      if (typeof data?.configured !== "boolean") throw Error();
       setHealth(data);
     } catch {
+      setHealth(null);
       setHealthError(
-        "Cannot reach the backend. Start both servers with npm run dev, then retry.",
+        "Couldn’t connect to search. Check your connection and try again.",
       );
     }
   }
@@ -62,27 +73,47 @@ export default function App() {
     void checkHealth();
   }, []);
   const demo = health?.mode === "demo";
+  const catalog = health?.mode === "live" && !!health.examples?.length;
   function choose(value: string) {
     setQuestion(value);
     inputRef.current?.focus();
   }
   async function ask(event: FormEvent) {
     event.preventDefault();
-    if (inFlight.current || !question.trim()) return;
-    inFlight.current = true;
+    if (current.current || !question.trim() || !health?.configured) return;
+    const controller = new AbortController();
+    current.current = controller;
+    const waiting = setTimeout(() => setSlow(true), 8000);
+    const timeout = setTimeout(() => controller.abort("timeout"), 100000);
+    setSlow(false);
     setBusy(true);
     setResponse(null);
     setCopied(false);
     setCopyError("");
     setSubmitted(question.trim());
     try {
+      if (offline) {
+        setResponse(offline.answer(question.trim()));
+        return;
+      }
       const res = await fetch("/api/query", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(health.requiresAccessCode
+            ? {
+                Authorization:
+                  "Bearer " + (accessRef.current?.value.trim() ?? ""),
+              }
+            : {}),
+        },
         body: JSON.stringify({ question: question.trim() }),
-        signal: AbortSignal.timeout(100000),
+        signal: controller.signal,
       });
       const data = (await res.json()) as QueryResponse;
+      if (!data?.status || typeof data.ok !== "boolean") throw Error();
+      if (data.error?.code === "ACCESS_CODE" && accessRef.current)
+        accessRef.current.value = "";
       setResponse(data);
     } catch {
       setResponse({
@@ -90,13 +121,28 @@ export default function App() {
         mode: health?.mode ?? "demo",
         status: "error",
         message:
-          "The server could not be reached or the request timed out. Check the backend and try again.",
+          controller.signal.reason === "stop"
+            ? "Search cancelled. Your question is still here."
+            : controller.signal.aborted
+              ? "Search timed out. Try a narrower question."
+              : "The connection was interrupted. Check your network before trying again.",
         elapsedMs: 0,
       });
     } finally {
-      inFlight.current = false;
+      clearTimeout(waiting);
+      clearTimeout(timeout);
+      current.current = null;
       setBusy(false);
-      setTimeout(() => resultRef.current?.focus(), 0);
+      requestAnimationFrame(() => {
+        const target = resultRef.current;
+        if (!target || current.current) return;
+        target.focus({ preventScroll: true });
+        if (
+          target.getBoundingClientRect().top > window.innerHeight * 0.55 ||
+          target.getBoundingClientRect().top < 0
+        )
+          target.scrollIntoView({ block: "start" });
+      });
     }
   }
   async function copyQuery() {
@@ -113,10 +159,23 @@ export default function App() {
     }
   }
   const query = response?.candidate?.cypher ?? response?.generation?.cypher;
+  const comparison =
+    catalog &&
+    response?.result?.rows.length === 2 &&
+    response.result.columns.includes("product") &&
+    /\b(compare|versus|vs)\b/i.test(submitted);
+  const reviewPassed =
+    response?.review?.verdict === "approved" &&
+    !response.review.issues.length &&
+    response.review.clarification === null;
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a href="/" className="brand" aria-label="GraphQuery home">
+        <a
+          href={offline ? "#" : "/"}
+          className="brand"
+          aria-label="GraphQuery home"
+        >
           <span className="brand-mark">
             <GitBranch size={23} />
           </span>
@@ -130,17 +189,37 @@ export default function App() {
           </a>
           <span className={`mode-badge ${demo ? "" : "live"}`}>
             <span className="status-dot" />
-            {health ? (demo ? "Demo Mode" : "Live Mode") : "Connecting"}
+            {healthError || health?.configured === false
+              ? "Unavailable"
+              : health
+                ? demo
+                  ? offline
+                    ? "Offline Demo"
+                    : "Demo Mode"
+                  : "Live Mode"
+                : "Connecting"}
           </span>
         </div>
       </header>
-      <main>
+      <main className={catalog ? "catalog" : undefined}>
         <section className="intro">
           <div>
             <h1>
-              Your questions. <span>Your graph.</span>
+              {catalog ? (
+                <>
+                  Find products <span>in plain English.</span>
+                </>
+              ) : (
+                <>
+                  Your questions. <span>Your graph.</span>
+                </>
+              )}
             </h1>
-            <p>Ask in plain English. Inspect the Cypher. Explore the answer.</p>
+            <p>
+              {catalog
+                ? "Search 1,000 synthetic listings by price, features, stock and customer reviews."
+                : "Ask in plain English. Inspect the Cypher. Explore the answer."}
+            </p>
           </div>
           <div className="intro-note">
             <ShieldCheck size={19} />
@@ -172,9 +251,13 @@ export default function App() {
           <div className="demo-banner">
             <FlaskConical size={18} />
             <p>
-              <strong>A little graph. A working demonstration.</strong> Explore
-              a fictional product catalog (prices in INR) with simulated AI
-              generation and review. No external services are called.
+              <strong>
+                {offline ? "Offline presentation." : "Try a sample search."}
+              </strong>{" "}
+              Choose a preset question to explore eight fictional products.
+              {offline
+                ? " The answers are saved examples. No connection is needed."
+                : " Generation, review and retrieval are simulated."}
             </p>
             <span className="sample-tag">Sample dataset</span>
           </div>
@@ -186,8 +269,23 @@ export default function App() {
                 <span className="icon-box">
                   <Sparkles size={18} />
                 </span>
-                <h2>Ask your graph</h2>
+                <h2>{catalog ? "Search the catalog" : "Ask your graph"}</h2>
               </div>
+              {health?.requiresAccessCode && (
+                <>
+                  <label htmlFor="access-code">Project access code</label>
+                  <input
+                    type="password"
+                    id="access-code"
+                    className="access-code"
+                    ref={accessRef}
+                    required
+                    disabled={busy}
+                    autoComplete="off"
+                    spellCheck={false}
+                  />
+                </>
+              )}
               <label htmlFor="question">Your question in English</label>
               <textarea
                 ref={inputRef}
@@ -195,6 +293,16 @@ export default function App() {
                 placeholder="e.g. Find in-stock headphones under INR 5000."
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
+                onKeyDown={(e) => {
+                  if (
+                    (e.metaKey || e.ctrlKey) &&
+                    e.key === "Enter" &&
+                    !e.nativeEvent.isComposing
+                  ) {
+                    e.preventDefault();
+                    e.currentTarget.form?.requestSubmit();
+                  }
+                }}
                 maxLength={1000}
                 required
                 rows={5}
@@ -203,7 +311,9 @@ export default function App() {
               />
               <div className="input-meta">
                 <span id="input-help">
-                  Be specific about what you want to find.
+                  {demo
+                    ? "Choose one of the example questions below."
+                    : "Questions go to OpenAI. Leave out private details."}
                 </span>
                 <span>{question.length}/1000</span>
               </div>
@@ -219,11 +329,31 @@ export default function App() {
                 {busy ? "Processing question…" : "Ask GraphQuery"}
                 {!busy && <ArrowRight size={18} />}
               </button>
+              {busy && (
+                <div className="wait-state">
+                  <span role="status">
+                    {slow
+                      ? "Still waiting for a response…"
+                      : "Search in progress"}
+                  </span>
+                  <button
+                    className="text-link"
+                    type="button"
+                    onClick={() => current.current?.abort("stop")}
+                  >
+                    Cancel search
+                  </button>
+                </div>
+              )}
             </form>
-            {demo && (
+            {(demo || catalog) && health && (
               <section className="examples">
                 <h3>Start with a question</h3>
-                <p>Pick an example, then ask GraphQuery.</p>
+                <p>
+                  {catalog
+                    ? "Try a search or edit the filters before asking."
+                    : "Pick an example, then ask GraphQuery."}
+                </p>
                 <div className="example-list">
                   {health.examples?.map((example, i) => (
                     <button
@@ -239,25 +369,27 @@ export default function App() {
                     </button>
                   ))}
                 </div>
-                <details className="demo-cases">
-                  <summary>
-                    Explore other outcomes <ChevronDown size={14} />
-                  </summary>
-                  {health.specialExamples?.map((example) => (
-                    <button
-                      disabled={busy}
-                      onClick={() => choose(example)}
-                      key={example}
-                    >
-                      {example}
-                      <ArrowRight size={14} />
-                    </button>
-                  ))}
-                  <p>
-                    Other questions return an honest unsupported response in
-                    demo mode.
-                  </p>
-                </details>
+                {demo && (
+                  <details className="demo-cases">
+                    <summary>
+                      Explore other outcomes <ChevronDown size={14} />
+                    </summary>
+                    {health.specialExamples?.map((example) => (
+                      <button
+                        disabled={busy}
+                        onClick={() => choose(example)}
+                        key={example}
+                      >
+                        {example}
+                        <ArrowRight size={14} />
+                      </button>
+                    ))}
+                    <p>
+                      Other questions return an honest unsupported response in
+                      demo mode.
+                    </p>
+                  </details>
+                )}
               </section>
             )}
             <div className="schema-note">
@@ -267,7 +399,9 @@ export default function App() {
                 <p>
                   {demo
                     ? "Product · Category · Feature · Review"
-                    : "Uses your server-configured graph schema"}
+                    : catalog
+                      ? "15 categories · 10,000 synthetic reviews"
+                      : "Uses your server-configured graph schema"}
                   <br />
                   Up to {health?.maxRows ?? 100} rows per query
                 </p>
@@ -285,7 +419,19 @@ export default function App() {
               <h2>
                 <Terminal size={18} /> Query workspace
               </h2>
-              <span>{response ? "Latest question" : "Ready when you are"}</span>
+              {response?.result && query ? (
+                <a className="text-link" href="#query-details">
+                  View Cypher <ArrowDown size={14} />
+                </a>
+              ) : (
+                <span>
+                  {busy
+                    ? "Searching…"
+                    : response
+                      ? "Latest question"
+                      : "Ready when you are"}
+                </span>
+              )}
             </div>
             {!response && !busy && (
               <div className="empty-workspace">
@@ -298,7 +444,11 @@ export default function App() {
                     <circle cx="110" cy="95" r="13" />
                   </svg>
                 </div>
-                <h3>There’s a story in your connections.</h3>
+                <h3>
+                  {catalog
+                    ? "What would you like to find?"
+                    : "There’s a story in your connections."}
+                </h3>
                 <p>
                   Ask a question to see its query, independent review, and
                   results in one place.
@@ -328,8 +478,154 @@ export default function App() {
                   <span>You asked</span>
                   <p>{submitted}</p>
                 </div>
+                {["error", "unsupported", "clarification_required"].includes(
+                  response.status,
+                ) && (
+                  <div
+                    className={`notice ${response.status === "error" ? "error" : "info"}`}
+                    role={response.status === "error" ? "alert" : "status"}
+                  >
+                    <CircleHelp size={20} />
+                    <div>
+                      <strong>
+                        {response.status === "clarification_required"
+                          ? "A little more detail, please"
+                          : response.status === "unsupported"
+                            ? catalog
+                              ? "Outside this catalog"
+                              : "Outside this demo or query scope"
+                            : "Query stopped"}
+                      </strong>
+                      <p>{response.message}</p>
+                      {response.error?.code === "ACCESS_CODE" ? (
+                        <button
+                          className="text-link"
+                          onClick={() => accessRef.current?.focus()}
+                        >
+                          Enter access code
+                        </button>
+                      ) : (
+                        <button
+                          className="text-link"
+                          onClick={() => choose(submitted)}
+                        >
+                          Edit your question <ArrowRight size={14} />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+                {response.result && (
+                  <section className="results" id="matches" tabIndex={-1}>
+                    <div className="results-heading">
+                      <div>
+                        <h3>
+                          <Layers3 size={17} />
+                          {demo
+                            ? "Sample results"
+                            : comparison
+                              ? "Product comparison"
+                              : "Database results"}
+                        </h3>
+                        <p>
+                          {response.rowCount}{" "}
+                          {response.rowCount === 1 ? "row" : "rows"} returned{" "}
+                          <span>·</span>{" "}
+                          {offline
+                            ? "Saved example"
+                            : response.elapsedMs + " ms"}
+                        </p>
+                      </div>
+                      <span className="result-state">
+                        <Check size={13} />{" "}
+                        {response.status === "empty"
+                          ? "No matches"
+                          : "Complete"}
+                      </span>
+                    </div>
+                    {response.result.rows.length ? (
+                      <ResultsTable
+                        result={response.result}
+                        catalog={catalog}
+                        comparison={!!comparison}
+                      />
+                    ) : (
+                      <div className="empty-results">
+                        <Database size={24} />
+                        <h4>No matching records</h4>
+                        <p>
+                          The query completed successfully, but no records
+                          matched your filters.
+                        </p>
+                      </div>
+                    )}
+                    <div className="results-foot">
+                      <span>
+                        {demo
+                          ? "Fictional data · deterministic fixtures"
+                          : "Results returned directly from Neo4j"}
+                      </span>
+                      <span>
+                        Limit {response.candidate?.limit}{" "}
+                        {response.candidate?.limit === 1 ? "row" : "rows"}
+                      </span>
+                    </div>
+                    {response.limitReached &&
+                      !(
+                        catalog &&
+                        response.result.columns.length === 1 &&
+                        ["total", "averageINR"].includes(
+                          response.result.columns[0],
+                        )
+                      ) && (
+                        <p className="limit-note">
+                          The query reached its row limit. More matches may
+                          exist.
+                        </p>
+                      )}
+                  </section>
+                )}
+                {response.review && (
+                  <section
+                    className={`review ${reviewPassed ? "approved" : "not-approved"}`}
+                  >
+                    <div className="review-icon">
+                      {reviewPassed ? (
+                        <ShieldCheck size={20} />
+                      ) : (
+                        <TriangleAlert size={20} />
+                      )}
+                    </div>
+                    <div>
+                      <h3>
+                        {reviewPassed
+                          ? demo
+                            ? "Simulated AI review passed"
+                            : "AI review passed"
+                          : response.review.verdict === "rejected"
+                            ? "Query not approved"
+                            : response.review.verdict ===
+                                "clarification_required"
+                              ? "Review needs clarification"
+                              : "Review incomplete"}
+                      </h3>
+                      <p>{response.review.explanation}</p>
+                      {response.review.issues.length > 0 && (
+                        <ul>
+                          {response.review.issues.map((issue) => (
+                            <li key={issue}>{issue}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </section>
+                )}
                 {query && (
-                  <section className="query-panel">
+                  <section
+                    className="query-panel"
+                    id="query-details"
+                    tabIndex={-1}
+                  >
                     <div className="code-heading">
                       <h3>
                         <Code2 size={16} /> Generated Cypher
@@ -378,139 +674,6 @@ export default function App() {
                       {JSON.stringify(response.candidate.parameters, null, 2)}
                     </pre>
                   </details>
-                )}
-                {response.review && (
-                  <section
-                    className={`review ${response.review.verdict === "approved" ? "approved" : "not-approved"}`}
-                  >
-                    <div className="review-icon">
-                      {response.review.verdict === "approved" ? (
-                        <ShieldCheck size={20} />
-                      ) : (
-                        <TriangleAlert size={20} />
-                      )}
-                    </div>
-                    <div>
-                      <h3>
-                        {response.review.verdict === "approved"
-                          ? demo
-                            ? "Simulated AI review passed"
-                            : "AI review passed"
-                          : response.review.verdict === "rejected"
-                            ? "Query not approved"
-                            : "Review needs clarification"}
-                      </h3>
-                      <p>{response.review.explanation}</p>
-                      {response.review.issues.length > 0 && (
-                        <ul>
-                          {response.review.issues.map((issue) => (
-                            <li key={issue}>{issue}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  </section>
-                )}
-                {["error", "unsupported", "clarification_required"].includes(
-                  response.status,
-                ) && (
-                  <div
-                    className={`notice ${response.status === "error" ? "error" : "info"}`}
-                    role={response.status === "error" ? "alert" : "status"}
-                  >
-                    <CircleHelp size={20} />
-                    <div>
-                      <strong>
-                        {response.status === "clarification_required"
-                          ? "A little more detail, please"
-                          : response.status === "unsupported"
-                            ? "Outside this demo or query scope"
-                            : "Query stopped"}
-                      </strong>
-                      <p>{response.message}</p>
-                    </div>
-                  </div>
-                )}
-                {response.result && (
-                  <section className="results">
-                    <div className="results-heading">
-                      <div>
-                        <h3>
-                          <Layers3 size={17} />
-                          {demo ? "Sample results" : "Database results"}
-                        </h3>
-                        <p>
-                          {response.rowCount}{" "}
-                          {response.rowCount === 1 ? "row" : "rows"} returned{" "}
-                          <span>·</span> {response.elapsedMs} ms
-                        </p>
-                      </div>
-                      <span className="result-state">
-                        <Check size={13} />{" "}
-                        {response.status === "empty"
-                          ? "No matches"
-                          : "Complete"}
-                      </span>
-                    </div>
-                    {response.result.rows.length ? (
-                      <div
-                        className="table-scroll"
-                        tabIndex={0}
-                        role="region"
-                        aria-label="Results table"
-                      >
-                        <table>
-                          <thead>
-                            <tr>
-                              <th scope="col" className="row-index">
-                                #
-                              </th>
-                              {response.result.columns.map((c) => (
-                                <th scope="col" key={c}>
-                                  {c}
-                                </th>
-                              ))}
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {response.result.rows.map((row, i) => (
-                              <tr key={i}>
-                                <td className="row-index">
-                                  {String(i + 1).padStart(2, "0")}
-                                </td>
-                                {row.map((value, j) => (
-                                  <td key={j}>{cellText(value)}</td>
-                                ))}
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    ) : (
-                      <div className="empty-results">
-                        <Database size={24} />
-                        <h4>No matching records</h4>
-                        <p>
-                          The query completed successfully, but no records
-                          matched your filters.
-                        </p>
-                      </div>
-                    )}
-                    <div className="results-foot">
-                      <span>
-                        {demo
-                          ? "Fictional data · deterministic fixtures"
-                          : "Results returned directly from Neo4j"}
-                      </span>
-                      <span>Limit: {response.candidate?.limit} rows</span>
-                    </div>
-                    {response.limitReached && (
-                      <p className="limit-note">
-                        The row limit was reached. More matches may exist; these
-                        results may be limited.
-                      </p>
-                    )}
-                  </section>
                 )}
               </div>
             )}

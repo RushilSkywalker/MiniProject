@@ -16,7 +16,16 @@ export async function runWorkflow(
   services: { generator: Generator; reviewer: Reviewer; database: Database },
   mode: "demo" | "live",
   maxRows: number,
+  signal?: AbortSignal,
 ): Promise<QueryResponse> {
+  function checkDeadline() {
+    if (signal?.aborted)
+      throw new AppError(
+        "REQUEST_TIMEOUT",
+        "Search stopped. Try again with a narrower question.",
+        504,
+      );
+  }
   const start = performance.now();
   const output: QueryResponse = {
     ok: false,
@@ -26,6 +35,7 @@ export async function runWorkflow(
     elapsedMs: 0,
   };
   try {
+    checkDeadline();
     const parsed = generationSchema.safeParse(
       await services.generator.generate(question, schema, maxRows),
     );
@@ -56,7 +66,7 @@ export async function runWorkflow(
         "MODEL_INVALID",
         "The generated query also asks for clarification. Nothing was executed.",
       );
-    const candidate = prepareCandidate(generated, schema, maxRows);
+    const candidate = prepareCandidate(generated, schema, maxRows, question);
     // Freeze the finalized candidate so adapters cannot mutate it after approval.
     Object.values(candidate.parameters).forEach((value) => {
       if (Array.isArray(value)) Object.freeze(value);
@@ -64,6 +74,7 @@ export async function runWorkflow(
     Object.freeze(candidate.parameters);
     Object.freeze(candidate);
     output.candidate = candidate;
+    checkDeadline();
     const review = reviewSchema.safeParse(
       await services.reviewer.review(question, schema, candidate),
     );
@@ -91,8 +102,11 @@ export async function runWorkflow(
         "MODEL_INVALID",
         "Reviewer approval contained unresolved issues. Nothing was executed.",
       );
+    checkDeadline();
     await services.database.explain(candidate);
+    checkDeadline();
     const result = await services.database.execute(candidate);
+    checkDeadline();
     if (result.rows.length > candidate.limit)
       throw new AppError("RESULT_LIMIT", "Result row limit exceeded.");
     output.result = result;

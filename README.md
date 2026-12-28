@@ -1,6 +1,32 @@
-# GraphQuery: Natural Language to Neo4j Cypher
+# GraphQuery: An LLM-Based Natural Language Interface for E-Commerce Product Search Using Neo4j
 
 A fifth-semester VTU mini project that searches an e-commerce product catalog through English questions. Inspect the generated Cypher, a separate AI review, and the actual query results. The code uses direct SDK calls and small service modules so its architecture can be explained in a viva.
+
+The [Phase 1 requirements](docs/PHASE_1_REQUIREMENTS.md) define the target catalog, search rules, examples and architecture. The [one-page project brief](output/pdf/GraphQuery_Phase_1_Brief.pdf) summarizes the proposal for faculty review. The current demo uses eight fictional products, preset questions and simulated services.
+
+The [Phase 2 dataset guide](docs/PHASE_2_DATASET.md) covers the separate [synthetic catalog](dataset/products.csv) of 1,000 products, 10,000 reviews and 15 categories. It includes a walkthrough, reproducible generation instructions and expected results for 18 searches. Run `python3 scripts/validate_dataset.py` and `python3 tests/test_dataset.py` to check the files offline.
+
+The [Phase 3 database guide](docs/PHASE_3_DATABASE.md) includes the [schema diagram](docs/diagrams/catalog-schema.svg), a [sample product graph](docs/diagrams/product-example.svg), import instructions and verification results. Run `python3 scripts/import_neo4j.py` for a credential-free dry run.
+
+The [Phase 4 integration guide](docs/PHASE_4_AURA.md) covers the verified Aura catalog, the local read-only copy, [graph screenshots](docs/aura-graph.html) and the classroom demonstration. All 19 reference queries passed against both databases. The Aura import account can write and cannot serve as the web application's reader.
+
+The [Phase 6 evaluation](docs/PHASE_6_EVALUATION.md) compares the same generated queries with and without an additional AI review. Both versions matched 85 of 100 expected outcomes. Review prevented one incorrect result. See the [three-page report](output/pdf/GraphQuery_Phase_6_Evaluation.pdf) and [per-question results](docs/phase6/questions.csv). Run `npm run evaluate:replay` with the local catalog running to check saved responses without API calls.
+
+The [Phase 7 readiness guide](docs/PHASE_7_READINESS.md) covers the updated interface, 20 new live questions, API costs and hosting checks. Run `npm run verify:local` with the local catalog running to replay all 20 cases without model calls.
+
+## Phase 8 · Present the project
+
+- Open the [public demo](https://miniproject-one-pink.vercel.app/) for the five preset searches.
+- Run `npm run present` on the configured project Mac for a temporary, code-protected HTTPS link to the live catalog. Open `.local-graphquery/access-code.txt` locally. The Mac must stay awake. Control+C ends sharing.
+- Run `npm run backup` and open `output/offline/GraphQuery.html` for the standalone demo. It works without a network, API key, database or local server.
+
+The [Phase 8 deployment guide](docs/PHASE_8_DEPLOYMENT.md) explains the limits, checks and recovery steps. Live searches use OpenAI credits. The two sample versions are free of model calls.
+
+## Live product search on the project Mac
+
+Run `npm run live` and open [GraphQuery](http://127.0.0.1:3001) after the read-only check passes. This starts the private Phase 4 catalog and serves the compiled site locally. The live workflow uses two OpenAI calls for a successful search and consumes API credits. Press Control+C to stop. The default demo configuration stays intact.
+
+The [Phase 5 guide](docs/PHASE_5_LIVE_SEARCH.md) includes a walkthrough, [desktop search](docs/screenshots/phase5-search.png), [mobile comparison](docs/screenshots/phase5-comparison.png), [results](docs/phase5-results.json) and troubleshooting. Run `npm run evaluate:live -- Q16` to test a single live question with the database running. Keep API keys in the local server environment.
 
 ## Quick start — no credentials needed
 
@@ -20,7 +46,7 @@ npm run build      # type checks + Vite frontend + compiled backend
 npm start          # serves the built UI and API at http://127.0.0.1:3001
 ```
 
-`npm install` is also supported; `npm ci` reproduces the committed lockfile. The development Vite proxy targets port 3001. If changing `PORT` for development, update the proxy in `vite.config.ts` too. Production uses the same Express origin. This project binds to localhost and has no authentication; it is intended for local demonstrations, not an unprotected public deployment.
+`npm install` is also supported; `npm ci` reproduces the committed lockfile. The development Vite proxy targets port 3001. If changing `PORT` for development, update the proxy in `vite.config.ts` too. Production uses the same Express origin. Express binds to localhost. The serverless handler requires an access code for live searches. Use the [hosting checklist](docs/PHASE_7_READINESS.md#hosting-options) for a private preview.
 
 ## Deploy the demo to Vercel
 
@@ -32,17 +58,18 @@ The repository includes `vercel.json` and serverless entry points in `api/`. Ver
 4. Use Node.js **22.x**. Set `APP_MODE=demo` in Vercel Environment Variables, with no API keys needed.
 5. Redeploy the latest commit. Check `/` and `/api/health` on the deployment URL, then submit a demo question. If a successful deployment still gives a platform 404, check that the custom/project domain is assigned to that deployment.
 
-For later live deployment, configure secrets in Vercel Environment Variables (never in frontend variables). Include the real schema JSON in the deployment and point `GRAPH_SCHEMA_PATH` to it; the ignored local `live-schema.json` is not automatically uploaded from Git. A different schema directory also needs a matching `includeFiles` setting. The function duration is configured for 120 seconds, subject to your Vercel plan. Memory-based request limiting is per function instance, not a shared global quota; use platform-level protection before exposing a paid live API publicly. Driver reuse is per warm function instance and serverless lifecycle is managed by Vercel.
+For later live deployment, first run the [hosted checks](docs/PHASE_7_READINESS.md#hosting-options) with a dedicated, reachable TLS reader and a unique access code. Configure private server settings in Vercel Environment Variables. Only the search account belongs on the server. Keep importer credentials local. The Phase 3 schema is included by the existing `backend/config/*.json` bundle rule. A different schema directory also needs a matching `includeFiles` setting. The function duration is configured for 120 seconds, subject to your Vercel plan. Memory-based request limiting is per function instance, so use platform-level protection before exposing a paid live API publicly. Driver reuse is per warm function instance and serverless lifecycle is managed by Vercel.
 
 Configuration references: [Vercel project configuration](https://vercel.com/docs/project-configuration/vercel-json) and [Node.js functions](https://vercel.com/docs/functions/runtimes/node-js). Local tests do not replace verification of an actual deployment.
 
 ## Stack and layout
 
-React 19 + Vite + Tailwind CSS 4; Node.js + Express 5; TypeScript; official OpenAI and Neo4j SDKs; Zod validation; Vitest + Supertest. Manrope fonts are bundled locally, with Lucide icons. No framework for agents, second database, or authentication system.
+React 19 + Vite + Tailwind CSS 4; Node.js + Express 5; TypeScript; official OpenAI and Neo4j SDKs; Zod validation; Vitest + Supertest. Manrope fonts are bundled locally, with Lucide icons. Hosted live mode uses a shared access code. There are no individual user accounts.
 
 | Location | Responsibility |
 | --- | --- |
 | `frontend/src/App.tsx` | Question form, examples, states, query, review, results |
+| `frontend/src/ResultsTable.tsx` | Product and review tables, comparisons, paging and display units |
 | `frontend/src/style.css` | Responsive UI and Tailwind integration |
 | `backend/src/config.ts` | Environment validation and live requirements |
 | `backend/src/services/schema.ts` | Validated, replaceable trusted schema |
@@ -55,7 +82,13 @@ React 19 + Vite + Tailwind CSS 4; Node.js + Express 5; TypeScript; official Open
 | `backend/src/demo/` | Fictional data and deterministic adapters |
 | `backend/src/app.ts` | API routes, rate limits, errors, static frontend |
 | `tests/` | Workflow, grammar, HTTP and mocked SDK tests |
-| `docs/PROJECT_REPORT.md` | Architecture, viva explanation, demonstration |
+| [Phase 1 requirements](docs/PHASE_1_REQUIREMENTS.md) | Objectives, scope, 15 categories and search acceptance criteria |
+| [Phase 2 dataset](docs/PHASE_2_DATASET.md) | CSV and JSON files, Python scripts, relationships and search tests |
+| [Phase 3 database](docs/PHASE_3_DATABASE.md) | Trusted schema, diagrams, local import, Cypher examples and validation |
+| [Phase 4 integration](docs/PHASE_4_AURA.md) | Cloud verification, permissions, read-only backend tests and recovery |
+| [Phase 5 live search](docs/PHASE_5_LIVE_SEARCH.md) | OpenAI translation, independent review, catalog checks and live results |
+| [Phase 6 evaluation](docs/PHASE_6_EVALUATION.md) | Paired evaluation, accuracy, error analysis, latency and retests |
+| [Project report](docs/PROJECT_REPORT.md) | Architecture, viva explanation, demonstration |
 
 ## Demo mode
 
@@ -79,13 +112,13 @@ Other outcomes, under **Explore other outcomes**:
 
 Every other question gets an unsupported response, not invented results. The demo supports the listed exact examples rather than general paraphrasing. The optional `backend/config/demo-seed.cypher` can load the same fictional product catalog into a **separate development database**. Run it manually only if desired. The app never seeds or modifies any database automatically.
 
-## Configure live mode later
+## Configure live mode
 
-1. Copy `.env.example` to `.env`.
+1. If `.env` is missing, copy `.env.example` to `.env`. Preserve existing local settings.
 2. Enter the OpenAI key, Neo4j URI, username, password, and database name.
-3. Create `backend/config/live-schema.json` describing the actual database, using the format below. Do **not** copy the demo schema unless your separate database really contains that sample graph.
+3. For the GraphQuery catalog, follow the [import and validation guide](docs/PHASE_3_DATABASE.md) and keep the supplied `backend/config/live-schema.json`. For a different database, prepare a matching schema in the format below and set its path explicitly.
 4. Set `GRAPH_SCHEMA_PATH` and the two model names. Both models must support the Responses API and Structured Outputs and be accessible to your account.
-5. Use a Neo4j account with database-enforced **read-only** permissions. Confirm permissions with the database administrator.
+5. Verify database-enforced **read-only** access using the [connected checks](docs/PHASE_4_AURA.md#4-repeat-the-checks). Remote URIs must use `neo4j+s` or `bolt+s`. Keep credentials in their separate fields.
 6. Set `APP_MODE=live` and restart. `/api/health` reports configuration readiness, **not** successful authentication, connectivity, or semantic schema accuracy. Submit a known question to verify the real integration.
 
 No frontend or orchestration changes are needed for a different domain. The supported grammar remains deliberately narrow; some questions will need clarification or be unsupported. A live failure **never** falls back to demo results.
@@ -96,8 +129,8 @@ No frontend or orchestration changes are needed for a different domain. The supp
 | --- | --- |
 | `APP_MODE` | `demo`; explicit `live` enables external services |
 | `OPENAI_API_KEY` | Required only in live; server secret |
-| `OPENAI_GENERATION_MODEL` | `gpt-4.1-mini`; generation model, configurable |
-| `OPENAI_VALIDATION_MODEL` | `gpt-4.1-mini`; independent review model, configurable |
+| `OPENAI_GENERATION_MODEL` | `gpt-6-luna`; generation model, configurable |
+| `OPENAI_VALIDATION_MODEL` | `gpt-6-luna`; independent review model, configurable |
 | `NEO4J_URI` | Required in live; e.g. your `neo4j+s://...` URI |
 | `NEO4J_USERNAME` | Required in live; read-only database user |
 | `NEO4J_PASSWORD` | Required in live; server secret |
@@ -105,10 +138,12 @@ No frontend or orchestration changes are needed for a different domain. The supp
 | `GRAPH_SCHEMA_PATH` | `backend/config/live-schema.json`; relative to repository root or absolute |
 | `MAX_RESULT_ROWS` | `100`; integer 1–1000 |
 | `NEO4J_QUERY_TIMEOUT_MS` | `10000`; integer 100–60000, applied to planning and execution separately |
+| `LIVE_CONCURRENCY` | Default 3 concurrent live requests per process, adjustable from 1 to 10 |
+| `LIVE_ACCESS_CODE` | Required for hosted live queries. Use a unique random code of 24–128 visible ASCII characters. Optional on localhost. |
 | `PORT` | `3001`; backend listening port |
 | `FRONTEND_ORIGIN` | `http://127.0.0.1:5173`; development CORS origin |
 
-Real `.env` files and the local live schema are ignored in Git. Never put credentials in `VITE_` variables, browser storage, source files, or API responses. Live requests send the English question, schema, and generated parameters to OpenAI; ensure these inputs are suitable for your intended use.
+Real `.env` and `.env.import` files are ignored in Git. The live schema contains only catalog definitions and belongs in the repository. Never put credentials in `VITE_` variables, browser storage, source files, or API responses. Live requests send the English question, schema, and generated parameters to OpenAI. Ensure these inputs are suitable for your intended use.
 
 ### Schema configuration format
 
@@ -139,12 +174,14 @@ Real `.env` files and the local live schema are ignored in Git. Never put creden
 }
 ```
 
+The supplied schema opts into the shopping rules with `"profile": "catalog"`. Omit this optional field for unrelated graphs.
+
 Identifiers must start with an ASCII letter and contain only letters, digits, and underscores. Node labels and relationship patterns must be unique; relationship endpoints must exist. Use `{}` for no properties. The format supports scalar string, number, and boolean properties in this first version. Relationships are directed; list each supported pattern with a useful description. Temporal database values can be displayed, but temporal filter construction is outside the initial grammar. No schema is inferred from the demo or from a model. Unknown/invalid configuration blocks live queries.
 
 ## Query pipeline and safety
 
 1. Validate an English question (1–1000 characters, no extra request fields).
-2. Load the trusted schema for the selected mode.
+2. Load the trusted schema for the selected mode. Live requests verify read-only database access before contacting the model.
 3. Make a Structured Outputs generation request.
 4. Validate its shape, typed parameters, identifiers and conservative query grammar. Bind the row limit to `min(requested, MAX_RESULT_ROWS)` **before** review.
 5. Make a fresh independent review request containing the original question, trusted schema, exact query and bound parameters. The generator's explanation is not included.
@@ -156,14 +193,14 @@ SDK automatic retries are disabled; a normal successful live query uses exactly 
 
 The safety service is a **full-consumption lexer and recursive-descent allowlist parser**, not a regex keyword blacklist. Its small language supports:
 
-- `MATCH` one labeled node or a connected chain of at most three fixed, directed, typed relationship hops; explicit labels and variables on every node.
+- `MATCH` one labeled node or a connected chain of at most three fixed, directed, typed relationships. Label each new node. The catalog also permits up to three one-hop branches from the same bound Product to distinct neighbor variables. Catalog results use scalar columns.
 - Optional `WHERE` comparisons between known properties and parameters, joined with `AND`/`OR`, optionally grouped with parentheses.
 - Comparisons `=`, `<>`, `<`, `<=`, `>`, `>=`, `IN`, `CONTAINS`, `STARTS WITH`, `ENDS WITH`.
 - `RETURN` variables, properties, or non-nested `count`, `sum`, `avg`, `min`, `max`, `toLower`, `toUpper`. `count(*)` and `count(DISTINCT variable)` are supported. Each expression needs a unique `AS` alias. `RETURN DISTINCT` is supported.
 - Optional `ORDER BY` returned aliases with `ASC`/`DESC`.
 - Mandatory final `LIMIT $parameter`, a dedicated positive integer parameter. Smaller requested limits are preserved; oversized limits are capped before review. The reviewer checks the original question's limit intent.
 
-No literal filter values, quoted identifiers, comments, write/admin clauses, arbitrary procedure calls, data loads, multiple statements, disconnected patterns, variable-length traversals, `WITH`, `UNION`, subqueries, arithmetic, `SKIP`, `OPTIONAL MATCH`, nested functions, or `collect`. Schema and parameter types are checked. Dynamic parameters are typed name/value entries converted to a safe map. LIMIT is never blindly appended. The UI reports when the limit is reached, which means additional matches **may** exist; it does not claim to know the full count.
+Catalog translation binds bare numeric and boolean constants in comparison or limit positions before independent review. The checked candidate uses parameters throughout. No quoted filter literals, quoted identifiers, comments, write/admin clauses, arbitrary procedure calls, data loads, multiple statements, disconnected patterns, variable-length traversals, `WITH`, `UNION`, subqueries, arithmetic, `SKIP`, `OPTIONAL MATCH`, nested functions, or `collect`. Schema and parameter types are checked. Dynamic parameters are typed name/value entries converted to a safe map. LIMIT is never blindly appended. The UI reports when the limit is reached, which means additional matches **may** exist; it does not claim to know the full count.
 
 **Defense in depth:** parser restrictions reduce the surface, but are not a substitute for database authorization. Driver read routing is a routing/access-mode hint; the database account must enforce read-only permissions. `LIMIT` caps returned rows, not graph traversal or aggregation cost; database timeouts remain necessary. AI review can make mistakes and **does not guarantee correctness**. `EXPLAIN` checks syntax and planning, not intended meaning or data accuracy. The graph could change between planning and retrieval.
 
@@ -258,20 +295,24 @@ A successful response contains these fields (elapsed time varies):
 }
 ```
 
-`generation` is the model output; `candidate` is the finalized query and bound parameters used for review/execution. HTTP 200 can also carry `empty`, `unsupported`, `clarification_required`, or `rejected`; only successful retrieval has `ok: true`. Errors contain `ok:false`, `mode`, `status:error`, `message`, `elapsedMs`, and `error:{code,message}`; pipeline errors retain available query/review evidence. No credentials or internal stack traces are returned. Input errors use 400, restrictions 422, rate limits 429, configuration 503, upstream failures 502, and timeouts 504. Limits: 20 requests per minute per client, 16 KB JSON body. No raw-Cypher execution route exists.
+`generation` is the model output; `candidate` is the finalized query and bound parameters used for review/execution. HTTP 200 can also carry `empty`, `unsupported`, `clarification_required`, or `rejected`; only successful retrieval has `ok: true`. Errors contain `ok:false`, `mode`, `status:error`, `message`, `elapsedMs`, and `error:{code,message}`; pipeline errors retain available query/review evidence. No credentials or internal stack traces are returned. Input errors use 400, missing or invalid access codes 401, disallowed origins 403, oversized requests 413, restrictions 422, request limits 429, configuration problems 503, upstream connection failures 502 and timeouts 504. Each process accepts up to 20 requests per observed client address per minute and JSON bodies up to 16 KB. No raw-Cypher execution route exists.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
 | Cannot reach backend | Run `npm run dev` from repository root; ensure ports 3001/5173 are free |
+| `ACCESS_CODE` | Enter the private tester code. Never enter the OpenAI key or database password. |
+| `BUSY` | Wait five seconds, then try again. |
 | Missing live configuration | Fill `.env`, set live schema path, restart backend |
 | Invalid schema | Match the documented format and identifiers; ensure file exists |
 | OpenAI authentication | Check server API key and project access |
-| OpenAI rate limit | Check quota/billing; wait before retrying |
+| OpenAI rate limit | Wait before retrying. For insufficient quota, check the project balance. |
+| Price, feature or stock check stopped a query | Restate the exact requirement, unit and price boundary. The failed translation was blocked. |
 | Model unavailable / incomplete | Verify model access and Structured Outputs support; simplify the question |
 | Query restricted | The requested structure is outside this intentionally small grammar |
 | Neo4j connection failure | Verify URI, database name, network reachability, credentials, permissions |
+| `DATABASE_ACCESS` | Check the catalog's access mode and the reader's effective privileges. Keep importer credentials separate. |
 | Planning/schema mismatch | Compare the configured schema with actual labels, properties and directions |
 | Query timeout | Narrow filters; inspect database indexing and workload |
 | Empty results | Query ran; verify the requested values actually exist |
@@ -282,7 +323,6 @@ A successful response contains these fields (elapsed time varies):
 
 Automated tests cover gate ordering; exact candidate identity; rejected/ambiguous/invalid outputs; unsafe syntax; missing/type-invalid parameters; limits; all demo examples and edge cases; API input/rate limiting; missing live configuration; no silent fallback; two separate mocked Responses requests; refusal/incomplete handling; mocked Neo4j planning and session closure; and serialization including large integers.
 
-**Live integrations are implemented but not verified against external services**, because credentials and the real schema were not supplied. Model/driver tests use mocks. Once configured, manually verify a known answer, a relationship traversal, an aggregate, empty results, a smaller limit, a rejected/ambiguous request, read-only permissions, and timeout behavior against the actual graph. Compare results with a manually checked query before claiming accuracy.
+**Local live checks passed.** Phase 5 tested OpenAI generation and review against the read-only local catalog. The [verification record](docs/VERIFICATION.md) separates those tests from earlier direct Aura checks. Phase 6 recorded the first 100-question comparison and separate targeted retests. Phase 7 matched all 20 new questions in a separate live run. Phase 8 adds a temporary protected link backed by the project Mac. An always-on Vercel live deployment would still need a reachable database reader.
 
 Implementation references: [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses), [Neo4j JavaScript transactions](https://neo4j.com/docs/javascript-manual/current/transactions/), and [Neo4j data types](https://neo4j.com/docs/javascript-manual/current/data-types/). The implementation uses `responses.parse` with `text.format: zodTextFormat(...)`.
-# MiniProject

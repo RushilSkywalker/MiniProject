@@ -1,0 +1,10 @@
+CREATE RANGE INDEX gq_product_name IF NOT EXISTS FOR (n:Product) ON (n.name);
+CREATE RANGE INDEX gq_product_price IF NOT EXISTS FOR (n:Product) ON (n.price);
+CREATE RANGE INDEX gq_product_rating IF NOT EXISTS FOR (n:Product) ON (n.rating);
+CREATE RANGE INDEX gq_product_reviewcount IF NOT EXISTS FOR (n:Product) ON (n.reviewCount);
+CREATE RANGE INDEX gq_product_discountpercent IF NOT EXISTS FOR (n:Product) ON (n.discountPercent);
+CREATE RANGE INDEX gq_category_name IF NOT EXISTS FOR (n:Category) ON (n.name);
+CREATE RANGE INDEX gq_brand_name IF NOT EXISTS FOR (n:Brand) ON (n.name);
+CREATE RANGE INDEX gq_feature_name IF NOT EXISTS FOR (n:Feature) ON (n.name);
+CREATE RANGE INDEX gq_feature_key_numbervalue IF NOT EXISTS FOR (n:Feature) ON (n.key, n.numberValue);
+CREATE RANGE INDEX gq_feature_key_textvalue IF NOT EXISTS FOR (n:Feature) ON (n.key, n.textValue);

@@ -9,5 +9,5 @@ export default defineConfig({
     strictPort: true,
     proxy: { "/api": "http://127.0.0.1:3001" },
   },
-  build: { outDir: "../dist/client", emptyOutDir: true },
+  build: { assetsInlineLimit: 0, outDir: "../dist/client", emptyOutDir: true },
 });

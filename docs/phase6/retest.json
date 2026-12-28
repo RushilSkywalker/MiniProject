@@ -1,0 +1,1978 @@
+{
+  "conditions": {
+    "sources": {
+      "evaluation/questions.json": "885dad1d27591fce3ed66f7ac9a7540898f4b51465528a69d063478e4896c59f",
+      "dataset/dataset.json": "5ad5f7fff9e9616b5931f2499f50764c625f3152ed0dae35dd86972af4b661b5",
+      "backend/config/live-schema.json": "dd5228b34db6783991ef3a0b9a51592e6868d74c7e87b2d2f717ba46007098ec",
+      "scripts/phase6/paired.ts": "28b83388ed94afa5a0612a094f52f837fdb5657f68aa715b2b483f09dc21bb1b",
+      "backend/src/services/catalog.ts": "edf556d299f10a38f79c0e24d03d722bca0480c47dd8da31774ac2d721421bc3",
+      "backend/src/services/generation.ts": "6a0f802b326269147b621dbe089683d6a6ffcb79ebcd91851a6a6793e0aae54c",
+      "backend/src/services/review.ts": "ade6058f208735feef7d1ca44633a814bf2d740d169da87b99a36dff3a1254fd",
+      "backend/src/services/openai.ts": "e2e729e1473014d02801a6d6408763eab88ae483a2328d8a19b27efa445a185e",
+      "backend/src/services/neo4j.ts": "457b9f5880531b8f5dc137ede33da7e7a5180a6da7dac493f488d4e647a20112",
+      "backend/src/services/workflow.ts": "3a1b4607ed854ed1d8bcdd90b3097aacae617b09bdcf7292aeeef196988f5413",
+      "backend/src/services/safety.ts": "5a1d7a2486aaeecf08f1a88f03ef02d20c7015bf6b24b20f767a9c7117b994cf"
+    },
+    "models": [
+      "gpt-4.1-mini",
+      "gpt-4.1-mini"
+    ],
+    "ids": [
+      "E004",
+      "E024",
+      "E042",
+      "E043",
+      "E044",
+      "E046",
+      "E048",
+      "E049",
+      "E050",
+      "E051",
+      "E052",
+      "E053",
+      "E054",
+      "E055",
+      "E076",
+      "E093",
+      "E098",
+      "E100"
+    ],
+    "parallel": 3
+  },
+  "started": "2026-12-28T16:03:13.949Z",
+  "records": [
+    {
+      "id": "E004",
+      "question": "What does Kitewell Bazaar sell?",
+      "group": "Basic",
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:SOLD_BY]->(s:Seller) WHERE s.name = $sellerName RETURN DISTINCT p.categoryName AS category ORDER BY category ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "sellerName",
+            "type": "string",
+            "value": "Kitewell Bazaar"
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "This query finds all distinct product categories sold by the seller named 'Kitewell Bazaar', showing what types of products they offer. It returns the categories in alphabetical order, limited to 100 results.",
+        "clarification": null
+      },
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:SOLD_BY]->(s:Seller) WHERE s.name = $sellerName RETURN DISTINCT p.categoryName AS category ORDER BY category ASC LIMIT $limit",
+        "parameters": {
+          "sellerName": "Kitewell Bazaar",
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "review": {
+        "explanation": "The query matches products sold by the seller named 'Kitewell Bazaar' and returns the distinct categories of those products, which correctly answers the question about what Kitewell Bazaar sells.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      },
+      "generationMs": 2652,
+      "reviewMs": 1665,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2400,
+          "output": 128,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2273,
+          "output": 54,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "success",
+        "score": "row count",
+        "ms": 2664,
+        "columns": [
+          "category"
+        ],
+        "answer": [
+          "Backpacks",
+          "Cameras",
+          "Computer accessories",
+          "Earbuds",
+          "Fitness equipment",
+          "Footwear",
+          "Headphones",
+          "Home appliances",
+          "Laptops",
+          "Smartphones",
+          "Smartwatches",
+          "Speakers",
+          "Tablets",
+          "Televisions"
+        ]
+      },
+      "reviewed": {
+        "status": "success",
+        "score": "row count",
+        "ms": 4325,
+        "columns": [
+          "category"
+        ],
+        "answer": [
+          "Backpacks",
+          "Cameras",
+          "Computer accessories",
+          "Earbuds",
+          "Fitness equipment",
+          "Footwear",
+          "Headphones",
+          "Home appliances",
+          "Laptops",
+          "Smartphones",
+          "Smartwatches",
+          "Speakers",
+          "Tablets",
+          "Televisions"
+        ]
+      }
+    },
+    {
+      "id": "E024",
+      "question": "Find laptops with no discount.",
+      "group": "Price",
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.discountPercent = $zero RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Laptops"
+          },
+          {
+            "name": "zero",
+            "type": "number",
+            "value": 0
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "This query finds laptops that have no discount by filtering products in the Laptops category with discountPercent equal to 0. It returns standard product details ordered by price ascending and then id ascending, limited to 100 results.",
+        "clarification": null
+      },
+      "candidate": {
+        "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.discountPercent = $zero RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Laptops",
+          "zero": 0,
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "review": {
+        "explanation": "The query correctly matches products in the 'Laptops' category with a discountPercent exactly equal to 0, which corresponds to laptops with no discount as requested.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      },
+      "generationMs": 4063,
+      "reviewMs": 1628,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2384,
+          "output": 171,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2289,
+          "output": 50,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "success",
+        "score": "match",
+        "ms": 4099,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0120",
+          "P0151",
+          "P0168",
+          "P0165",
+          "P0161",
+          "P0114",
+          "P0130",
+          "P0191",
+          "P0181",
+          "P0193"
+        ]
+      },
+      "reviewed": {
+        "status": "success",
+        "score": "match",
+        "ms": 5700,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0120",
+          "P0151",
+          "P0168",
+          "P0165",
+          "P0161",
+          "P0114",
+          "P0130",
+          "P0191",
+          "P0181",
+          "P0193"
+        ]
+      }
+    },
+    {
+      "id": "E042",
+      "question": "Find laptops with 16 GB RAM exactly, at least 512 GB storage and an SSD under ₹90k.",
+      "group": "Combined",
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.ramGB = $ramGB AND p.storageGB >= $storageGB AND p.price < $price LIMIT $limit RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Laptops"
+          },
+          {
+            "name": "ramGB",
+            "type": "number",
+            "value": 16
+          },
+          {
+            "name": "storageGB",
+            "type": "number",
+            "value": 512
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "value": 90000
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "This query finds laptops with exactly 16 GB RAM, at least 512 GB storage, and an SSD priced under ₹90,000. It returns standard product details ordered by price ascending, limited to 100 results.",
+        "clarification": null
+      },
+      "generationMs": 4106,
+      "reviewMs": 0,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2430,
+          "output": 214,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "error",
+        "score": "QUERY_RESTRICTED",
+        "ms": 4106,
+        "error": "QUERY_RESTRICTED"
+      },
+      "reviewed": {
+        "status": "error",
+        "score": "QUERY_RESTRICTED",
+        "ms": 4106,
+        "error": "QUERY_RESTRICTED"
+      }
+    },
+    {
+      "id": "E043",
+      "question": "List wireless headphones with at least 30 hours of battery life for up to ₹8,000.",
+      "group": "Combined",
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(fWireless:Feature), (p:Product)-[:HAS_FEATURE]->(fBattery:Feature) WHERE p.categoryName = $category AND fWireless.key = $wirelessKey AND fWireless.textValue = $wirelessValue AND fBattery.key = $batteryKey AND fBattery.numberValue >= $batteryMin AND p.price <= $maxPrice RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Headphones"
+          },
+          {
+            "name": "wirelessKey",
+            "type": "string",
+            "value": "wireless"
+          },
+          {
+            "name": "wirelessValue",
+            "type": "string",
+            "value": "Yes"
+          },
+          {
+            "name": "batteryKey",
+            "type": "string",
+            "value": "battery"
+          },
+          {
+            "name": "batteryMin",
+            "type": "number",
+            "value": 30
+          },
+          {
+            "name": "maxPrice",
+            "type": "number",
+            "value": 8000
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "This query lists wireless headphones priced up to ₹8,000 with at least 30 hours of battery life, showing key product details ordered by price ascending.",
+        "clarification": null
+      },
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(fWireless:Feature), (p:Product)-[:HAS_FEATURE]->(fBattery:Feature) WHERE p.categoryName = $category AND fWireless.key = $wirelessKey AND fWireless.textValue = $wirelessValue AND fBattery.key = $batteryKey AND fBattery.numberValue >= $batteryMin AND p.price <= $maxPrice RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Headphones",
+          "wirelessKey": "wireless",
+          "wirelessValue": "Yes",
+          "batteryKey": "battery",
+          "batteryMin": 30,
+          "maxPrice": 8000,
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "review": {
+        "explanation": "The query correctly matches wireless headphones (category Headphones with feature wireless = Yes) having battery life at least 30 hours (battery numberValue >= 30) and price up to ₹8,000 (p.price <= 8000), returning the required product fields ordered by price ascending and limited to 100 results.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      },
+      "generationMs": 4639,
+      "reviewMs": 2020,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2420,
+          "output": 277,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2427,
+          "output": 82,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "success",
+        "score": "match",
+        "ms": 4695,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0263",
+          "P0272",
+          "P0212",
+          "P0222",
+          "P0296",
+          "P0248",
+          "P0241",
+          "P0258",
+          "P0211",
+          "P0246",
+          "P0284",
+          "P0253",
+          "P0299",
+          "P0285",
+          "P0290",
+          "P0213",
+          "P0244"
+        ]
+      },
+      "reviewed": {
+        "status": "success",
+        "score": "match",
+        "ms": 6668,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0263",
+          "P0272",
+          "P0212",
+          "P0222",
+          "P0296",
+          "P0248",
+          "P0241",
+          "P0258",
+          "P0211",
+          "P0246",
+          "P0284",
+          "P0253",
+          "P0299",
+          "P0285",
+          "P0290",
+          "P0213",
+          "P0244"
+        ]
+      }
+    },
+    {
+      "id": "E044",
+      "question": "Show in-stock earbuds with noise cancellation and IPX7 water resistance.",
+      "group": "Combined",
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(n:Feature), (p:Product)-[:HAS_FEATURE]->(w:Feature) WHERE p.categoryName = $category AND p.inStock = $stock AND n.key = $noiseKey AND n.textValue = $noiseValue AND w.key = $waterKey AND w.textValue = $waterValue RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Earbuds"
+          },
+          {
+            "name": "stock",
+            "type": "boolean",
+            "value": true
+          },
+          {
+            "name": "noiseKey",
+            "type": "string",
+            "value": "noiseCancellation"
+          },
+          {
+            "name": "noiseValue",
+            "type": "string",
+            "value": "Yes"
+          },
+          {
+            "name": "waterKey",
+            "type": "string",
+            "value": "water"
+          },
+          {
+            "name": "waterValue",
+            "type": "string",
+            "value": "IPX7"
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "This query finds earbuds that are currently in stock and have both noise cancellation and IPX7 water resistance features. It returns product details ordered by price ascending.",
+        "clarification": null
+      },
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(n:Feature), (p:Product)-[:HAS_FEATURE]->(w:Feature) WHERE p.categoryName = $category AND p.inStock = $stock AND n.key = $noiseKey AND n.textValue = $noiseValue AND w.key = $waterKey AND w.textValue = $waterValue RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Earbuds",
+          "stock": true,
+          "noiseKey": "noiseCancellation",
+          "noiseValue": "Yes",
+          "waterKey": "water",
+          "waterValue": "IPX7",
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "review": {
+        "explanation": "The query correctly matches in-stock products in the Earbuds category with features noiseCancellation set to Yes and water set to IPX7, returning the required product fields ordered by price ascending and limited to 100 results.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      },
+      "generationMs": 5207,
+      "reviewMs": 2572,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2411,
+          "output": 267,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2374,
+          "output": 61,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "success",
+        "score": "match",
+        "ms": 5279,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0345",
+          "P0328",
+          "P0352",
+          "P0347",
+          "P0307",
+          "P0302",
+          "P0323",
+          "P0350",
+          "P0313",
+          "P0320",
+          "P0315"
+        ]
+      },
+      "reviewed": {
+        "status": "success",
+        "score": "match",
+        "ms": 7789,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0345",
+          "P0328",
+          "P0352",
+          "P0347",
+          "P0307",
+          "P0302",
+          "P0323",
+          "P0350",
+          "P0313",
+          "P0320",
+          "P0315"
+        ]
+      }
+    },
+    {
+      "id": "E046",
+      "question": "I want a 4K TV with at least a 55-inch screen and a refresh rate of 120 Hz or higher.",
+      "group": "Combined",
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(fScreen:Feature), (p:Product)-[:HAS_FEATURE]->(fRefresh:Feature) WHERE p.categoryName = $category AND fScreen.key = $screenKey AND fScreen.numberValue >= $minScreenSize AND fRefresh.key = $refreshKey AND fRefresh.numberValue >= $minRefresh AND EXISTS((p)-[:HAS_FEATURE]->(:Feature {key: $resolutionKey, textValue: $resolutionValue})) RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Televisions"
+          },
+          {
+            "name": "screenKey",
+            "type": "string",
+            "value": "screen"
+          },
+          {
+            "name": "minScreenSize",
+            "type": "number",
+            "value": 55
+          },
+          {
+            "name": "refreshKey",
+            "type": "string",
+            "value": "refresh"
+          },
+          {
+            "name": "minRefresh",
+            "type": "number",
+            "value": 120
+          },
+          {
+            "name": "resolutionKey",
+            "type": "string",
+            "value": "resolution"
+          },
+          {
+            "name": "resolutionValue",
+            "type": "string",
+            "value": "4K"
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "This query finds Televisions with a screen size of at least 55 inches, a refresh rate of at least 120 Hz, and a 4K resolution feature. It returns standard product details ordered by price ascending, limited to 100 results.",
+        "clarification": null
+      },
+      "generationMs": 4559,
+      "reviewMs": 0,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2421,
+          "output": 323,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "error",
+        "score": "QUERY_RESTRICTED",
+        "ms": 4559,
+        "error": "QUERY_RESTRICTED"
+      },
+      "reviewed": {
+        "status": "error",
+        "score": "QUERY_RESTRICTED",
+        "ms": 4559,
+        "error": "QUERY_RESTRICTED"
+      }
+    },
+    {
+      "id": "E048",
+      "question": "Which gaming accessories are gamepads for PC with a USB-C connector?",
+      "group": "Combined",
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(kind:Feature), (p:Product)-[:HAS_FEATURE]->(connector:Feature), (p:Product)-[:HAS_FEATURE]->(platform:Feature) WHERE p.categoryName = $category AND kind.key = $kindKey AND kind.textValue = $kindValue AND connector.key = $connectorKey AND connector.textValue = $connectorValue AND platform.key = $platformKey AND platform.textValue = $platformValue RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Gaming accessories"
+          },
+          {
+            "name": "kindKey",
+            "type": "string",
+            "value": "kind"
+          },
+          {
+            "name": "kindValue",
+            "type": "string",
+            "value": "Gamepad"
+          },
+          {
+            "name": "connectorKey",
+            "type": "string",
+            "value": "connector"
+          },
+          {
+            "name": "connectorValue",
+            "type": "string",
+            "value": "USB-C"
+          },
+          {
+            "name": "platformKey",
+            "type": "string",
+            "value": "platform"
+          },
+          {
+            "name": "platformValue",
+            "type": "string",
+            "value": "PC"
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "This query finds gaming accessories that are gamepads specifically designed for PC and have a USB-C connector. It filters products by category and three features: kind as Gamepad, connector as USB-C, and platform as PC, returning standard product details ordered by price.",
+        "clarification": null
+      },
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(kind:Feature), (p:Product)-[:HAS_FEATURE]->(connector:Feature), (p:Product)-[:HAS_FEATURE]->(platform:Feature) WHERE p.categoryName = $category AND kind.key = $kindKey AND kind.textValue = $kindValue AND connector.key = $connectorKey AND connector.textValue = $connectorValue AND platform.key = $platformKey AND platform.textValue = $platformValue RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Gaming accessories",
+          "kindKey": "kind",
+          "kindValue": "Gamepad",
+          "connectorKey": "connector",
+          "connectorValue": "USB-C",
+          "platformKey": "platform",
+          "platformValue": "PC",
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "review": {
+        "explanation": "The query correctly filters products in the 'Gaming accessories' category with features specifying kind as 'Gamepad', connector as 'USB-C', and platform as 'PC', matching the question's requirements.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      },
+      "generationMs": 5282,
+      "reviewMs": 2326,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2411,
+          "output": 323,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2419,
+          "output": 57,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "success",
+        "score": "match",
+        "ms": 5350,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0582"
+        ]
+      },
+      "reviewed": {
+        "status": "success",
+        "score": "match",
+        "ms": 7617,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0582"
+        ]
+      }
+    },
+    {
+      "id": "E049",
+      "question": "List wireless computer accessories in grey with a Bluetooth connector.",
+      "group": "Combined",
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(fWireless:Feature), (p:Product)-[:HAS_FEATURE]->(fConnector:Feature), (p:Product)-[:HAS_FEATURE]->(fColor:Feature) WHERE p.categoryName = $category AND fWireless.key = $wirelessKey AND fWireless.textValue = $wirelessValue AND fConnector.key = $connectorKey AND fConnector.textValue = $connectorValue AND fColor.key = $colorKey AND fColor.textValue = $colorValue RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Computer accessories"
+          },
+          {
+            "name": "wirelessKey",
+            "type": "string",
+            "value": "wireless"
+          },
+          {
+            "name": "wirelessValue",
+            "type": "string",
+            "value": "Yes"
+          },
+          {
+            "name": "connectorKey",
+            "type": "string",
+            "value": "connector"
+          },
+          {
+            "name": "connectorValue",
+            "type": "string",
+            "value": "Bluetooth"
+          },
+          {
+            "name": "colorKey",
+            "type": "string",
+            "value": "color"
+          },
+          {
+            "name": "colorValue",
+            "type": "string",
+            "value": "Grey"
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "This query lists wireless computer accessories that are grey in color and have a Bluetooth connector. It filters products by category 'Computer accessories' and ensures the features 'wireless' is 'Yes', 'connector' is 'Bluetooth', and 'color' is 'Grey'. Results include product details and are ordered by price ascending, limited to 100 entries.",
+        "clarification": null
+      },
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(fWireless:Feature), (p:Product)-[:HAS_FEATURE]->(fConnector:Feature), (p:Product)-[:HAS_FEATURE]->(fColor:Feature) WHERE p.categoryName = $category AND fWireless.key = $wirelessKey AND fWireless.textValue = $wirelessValue AND fConnector.key = $connectorKey AND fConnector.textValue = $connectorValue AND fColor.key = $colorKey AND fColor.textValue = $colorValue RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Computer accessories",
+          "wirelessKey": "wireless",
+          "wirelessValue": "Yes",
+          "connectorKey": "connector",
+          "connectorValue": "Bluetooth",
+          "colorKey": "color",
+          "colorValue": "Grey",
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "review": {
+        "explanation": "The query matches products in the 'Computer accessories' category that have features indicating they are wireless (wireless = Yes), have a Bluetooth connector (connector = Bluetooth), and are grey in color (color = Grey), returning the required product fields ordered by price ascending and limited to 100 results, which aligns with the question's constraints.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      },
+      "generationMs": 5403,
+      "reviewMs": 2526,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2413,
+          "output": 352,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2433,
+          "output": 85,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "success",
+        "score": "match",
+        "ms": 5442,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0651",
+          "P0626",
+          "P0682",
+          "P0633"
+        ]
+      },
+      "reviewed": {
+        "status": "success",
+        "score": "match",
+        "ms": 7943,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0651",
+          "P0626",
+          "P0682",
+          "P0633"
+        ]
+      }
+    },
+    {
+      "id": "E050",
+      "question": "Show tablets with stylus support, 8 GB RAM or more and at least 128 GB storage.",
+      "group": "Combined",
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(f:Feature) WHERE p.categoryName = $category AND f.key = $stylusKey AND f.textValue = $stylusValue AND p.ramGB >= $minRam AND p.storageGB >= $minStorage RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Tablets"
+          },
+          {
+            "name": "stylusKey",
+            "type": "string",
+            "value": "stylus"
+          },
+          {
+            "name": "stylusValue",
+            "type": "string",
+            "value": "Yes"
+          },
+          {
+            "name": "minRam",
+            "type": "number",
+            "value": 8
+          },
+          {
+            "name": "minStorage",
+            "type": "number",
+            "value": 128
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "This query finds tablets that support stylus input, have at least 8 GB RAM, and at least 128 GB storage. It returns standard product details ordered by price ascending.",
+        "clarification": null
+      },
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(f:Feature) WHERE p.categoryName = $category AND f.key = $stylusKey AND f.textValue = $stylusValue AND p.ramGB >= $minRam AND p.storageGB >= $minStorage RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Tablets",
+          "stylusKey": "stylus",
+          "stylusValue": "Yes",
+          "minRam": 8,
+          "minStorage": 128,
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "review": {
+        "explanation": "The query correctly matches products in the Tablets category with stylus support (feature stylus = Yes), and filters for RAM >= 8 GB and storage >= 128 GB using product properties, returning the required fields ordered by price ascending with a limit.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      },
+      "generationMs": 3955,
+      "reviewMs": 1800,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2425,
+          "output": 243,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2385,
+          "output": 68,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "success",
+        "score": "match",
+        "ms": 3980,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0729",
+          "P0726",
+          "P0714",
+          "P0738",
+          "P0717",
+          "P0735",
+          "P0702",
+          "P0705",
+          "P0696",
+          "P0708",
+          "P0720",
+          "P0690",
+          "P0711",
+          "P0693",
+          "P0723",
+          "P0687",
+          "P0699",
+          "P0732"
+        ]
+      },
+      "reviewed": {
+        "status": "success",
+        "score": "match",
+        "ms": 5767,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0729",
+          "P0726",
+          "P0714",
+          "P0738",
+          "P0717",
+          "P0735",
+          "P0702",
+          "P0705",
+          "P0696",
+          "P0708",
+          "P0720",
+          "P0690",
+          "P0711",
+          "P0693",
+          "P0723",
+          "P0687",
+          "P0699",
+          "P0732"
+        ]
+      }
+    },
+    {
+      "id": "E051",
+      "question": "Find portable Bluetooth speakers with at least 10 W output.",
+      "group": "Combined",
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(fPortable:Feature), (p:Product)-[:HAS_FEATURE]->(fBluetooth:Feature), (p:Product)-[:HAS_FEATURE]->(fOutput:Feature) WHERE p.categoryName = $category AND fPortable.key = $portableKey AND fPortable.textValue = $portableValue AND fBluetooth.key = $bluetoothKey AND fBluetooth.textValue = $bluetoothValue AND fOutput.key = $outputKey AND fOutput.numberValue >= $minOutput RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Speakers"
+          },
+          {
+            "name": "portableKey",
+            "type": "string",
+            "value": "portable"
+          },
+          {
+            "name": "portableValue",
+            "type": "string",
+            "value": "Yes"
+          },
+          {
+            "name": "bluetoothKey",
+            "type": "string",
+            "value": "bluetooth"
+          },
+          {
+            "name": "bluetoothValue",
+            "type": "string",
+            "value": "Yes"
+          },
+          {
+            "name": "outputKey",
+            "type": "string",
+            "value": "output"
+          },
+          {
+            "name": "minOutput",
+            "type": "number",
+            "value": 10
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "This query finds products in the Speakers category that are portable and have Bluetooth, with an output power of at least 10 watts. It returns standard product details ordered by price ascending.",
+        "clarification": null
+      },
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(fPortable:Feature), (p:Product)-[:HAS_FEATURE]->(fBluetooth:Feature), (p:Product)-[:HAS_FEATURE]->(fOutput:Feature) WHERE p.categoryName = $category AND fPortable.key = $portableKey AND fPortable.textValue = $portableValue AND fBluetooth.key = $bluetoothKey AND fBluetooth.textValue = $bluetoothValue AND fOutput.key = $outputKey AND fOutput.numberValue >= $minOutput RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Speakers",
+          "portableKey": "portable",
+          "portableValue": "Yes",
+          "bluetoothKey": "bluetooth",
+          "bluetoothValue": "Yes",
+          "outputKey": "output",
+          "minOutput": 10,
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "review": {
+        "explanation": "The query matches Products in the Speakers category that have features portable=Yes, bluetooth=Yes, and output with numberValue >= 10, correctly reflecting the request for portable Bluetooth speakers with at least 10 W output.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      },
+      "generationMs": 5947,
+      "reviewMs": 1711,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2416,
+          "output": 319,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2436,
+          "output": 62,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "success",
+        "score": "match",
+        "ms": 5994,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0783",
+          "P0771",
+          "P0746",
+          "P0747",
+          "P0755",
+          "P0791",
+          "P0750",
+          "P0786",
+          "P0792",
+          "P0759",
+          "P0794",
+          "P0762",
+          "P0795",
+          "P0773",
+          "P0765",
+          "P0770",
+          "P0752",
+          "P0779",
+          "P0789",
+          "P0753",
+          "P0768",
+          "P0776",
+          "P0777",
+          "P0758",
+          "P0788",
+          "P0749",
+          "P0782",
+          "P0785",
+          "P0774"
+        ]
+      },
+      "reviewed": {
+        "status": "success",
+        "score": "match",
+        "ms": 7670,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0783",
+          "P0771",
+          "P0746",
+          "P0747",
+          "P0755",
+          "P0791",
+          "P0750",
+          "P0786",
+          "P0792",
+          "P0759",
+          "P0794",
+          "P0762",
+          "P0795",
+          "P0773",
+          "P0765",
+          "P0770",
+          "P0752",
+          "P0779",
+          "P0789",
+          "P0753",
+          "P0768",
+          "P0776",
+          "P0777",
+          "P0758",
+          "P0788",
+          "P0749",
+          "P0782",
+          "P0785",
+          "P0774"
+        ]
+      }
+    },
+    {
+      "id": "E052",
+      "question": "Find air fryers in home appliances with at least 4 L capacity and under 2000 W power consumption.",
+      "group": "Combined",
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(fKind:Feature), (p:Product)-[:HAS_FEATURE]->(fPower:Feature) WHERE p.categoryName = $category AND fKind.key = $kindKey AND fKind.textValue = $kindValue AND fPower.key = $powerKey AND fPower.numberValue < $maxPower AND p.capacityL >= $minCapacity RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Home appliances"
+          },
+          {
+            "name": "kindKey",
+            "type": "string",
+            "value": "kind"
+          },
+          {
+            "name": "kindValue",
+            "type": "string",
+            "value": "Air fryer"
+          },
+          {
+            "name": "powerKey",
+            "type": "string",
+            "value": "power"
+          },
+          {
+            "name": "maxPower",
+            "type": "number",
+            "value": 2000
+          },
+          {
+            "name": "minCapacity",
+            "type": "number",
+            "value": 4
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "This query finds air fryer products in the Home appliances category with a capacity of at least 4 liters and power consumption under 2000 watts. It returns standard product details ordered by price ascending, limited to 100 results.",
+        "clarification": null
+      },
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(fKind:Feature), (p:Product)-[:HAS_FEATURE]->(fPower:Feature) WHERE p.categoryName = $category AND fKind.key = $kindKey AND fKind.textValue = $kindValue AND fPower.key = $powerKey AND fPower.numberValue < $maxPower AND p.capacityL >= $minCapacity RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Home appliances",
+          "kindKey": "kind",
+          "kindValue": "Air fryer",
+          "powerKey": "power",
+          "maxPower": 2000,
+          "minCapacity": 4,
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "review": {
+        "explanation": "The query correctly filters products in the 'Home appliances' category with a feature 'kind' equal to 'Air fryer', capacityL at least 4 liters, and a 'power' feature less than 2000 W, matching the question's requirements for capacity and power consumption bounds and product type.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      },
+      "generationMs": 5122,
+      "reviewMs": 1514,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2435,
+          "output": 287,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2423,
+          "output": 79,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "success",
+        "score": "match",
+        "ms": 5174,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0833",
+          "P0858",
+          "P0817",
+          "P0813",
+          "P0797",
+          "P0853",
+          "P0815",
+          "P0806",
+          "P0804",
+          "P0831",
+          "P0844",
+          "P0849",
+          "P0822",
+          "P0860",
+          "P0840",
+          "P0808"
+        ]
+      },
+      "reviewed": {
+        "status": "success",
+        "score": "match",
+        "ms": 6648,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0833",
+          "P0858",
+          "P0817",
+          "P0813",
+          "P0797",
+          "P0853",
+          "P0815",
+          "P0806",
+          "P0804",
+          "P0831",
+          "P0844",
+          "P0849",
+          "P0822",
+          "P0860",
+          "P0840",
+          "P0808"
+        ]
+      }
+    },
+    {
+      "id": "E053",
+      "question": "Which footwear is for running, UK size 8 and under ₹6k?",
+      "group": "Combined",
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(fSize:Feature), (p:Product)-[:HAS_FEATURE]->(fActivity:Feature) WHERE p.categoryName = $category AND fSize.key = $sizeKey AND fSize.numberValue = $sizeValue AND fActivity.key = $activityKey AND fActivity.textValue = $activityValue AND p.price < $priceLimit RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Footwear"
+          },
+          {
+            "name": "sizeKey",
+            "type": "string",
+            "value": "size"
+          },
+          {
+            "name": "sizeValue",
+            "type": "number",
+            "value": 8
+          },
+          {
+            "name": "activityKey",
+            "type": "string",
+            "value": "activity"
+          },
+          {
+            "name": "activityValue",
+            "type": "string",
+            "value": "Running"
+          },
+          {
+            "name": "priceLimit",
+            "type": "number",
+            "value": 6000
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "This query finds footwear products designed for running activity with UK size 8 and priced strictly under ₹6000. It returns product details ordered by price ascending, limited to 100 results.",
+        "clarification": null
+      },
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(fSize:Feature), (p:Product)-[:HAS_FEATURE]->(fActivity:Feature) WHERE p.categoryName = $category AND fSize.key = $sizeKey AND fSize.numberValue = $sizeValue AND fActivity.key = $activityKey AND fActivity.textValue = $activityValue AND p.price < $priceLimit RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Footwear",
+          "sizeKey": "size",
+          "sizeValue": 8,
+          "activityKey": "activity",
+          "activityValue": "Running",
+          "priceLimit": 6000,
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "review": {
+        "explanation": "The query correctly matches Footwear products with a size feature of UK size 8, an activity feature of Running, and a price strictly under ₹6000, exactly reflecting the question's constraints.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      },
+      "generationMs": 5129,
+      "reviewMs": 1514,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2412,
+          "output": 277,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2412,
+          "output": 57,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "success",
+        "score": "match",
+        "ms": 5164,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0879",
+          "P0872"
+        ]
+      },
+      "reviewed": {
+        "status": "success",
+        "score": "match",
+        "ms": 6651,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0879",
+          "P0872"
+        ]
+      }
+    },
+    {
+      "id": "E054",
+      "question": "I need a waterproof backpack of at least 22 litres with a laptop compartment of 15.6 inches or bigger.",
+      "group": "Combined",
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(f1:Feature), (p:Product)-[:HAS_FEATURE]->(f2:Feature) WHERE p.categoryName = $category AND p.capacityL >= $minCapacity AND f1.key = $keyWaterproof AND f1.textValue = $valueYes AND f2.key = $keyCompartment AND f2.numberValue >= $minCompartment RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Backpacks"
+          },
+          {
+            "name": "minCapacity",
+            "type": "number",
+            "value": 22
+          },
+          {
+            "name": "keyWaterproof",
+            "type": "string",
+            "value": "waterproof"
+          },
+          {
+            "name": "valueYes",
+            "type": "string",
+            "value": "Yes"
+          },
+          {
+            "name": "keyCompartment",
+            "type": "string",
+            "value": "compartment"
+          },
+          {
+            "name": "minCompartment",
+            "type": "number",
+            "value": 15.6
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "This query finds backpacks that are waterproof and have a capacity of at least 22 litres, with a laptop compartment size of 15.6 inches or larger. It returns product details ordered by price ascending.",
+        "clarification": null
+      },
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(f1:Feature), (p:Product)-[:HAS_FEATURE]->(f2:Feature) WHERE p.categoryName = $category AND p.capacityL >= $minCapacity AND f1.key = $keyWaterproof AND f1.textValue = $valueYes AND f2.key = $keyCompartment AND f2.numberValue >= $minCompartment RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Backpacks",
+          "minCapacity": 22,
+          "keyWaterproof": "waterproof",
+          "valueYes": "Yes",
+          "keyCompartment": "compartment",
+          "minCompartment": 15.6,
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "review": {
+        "explanation": "The query correctly matches products in the Backpacks category with capacityL at least 22 litres, having a waterproof feature with textValue 'Yes', and a laptop compartment feature with numberValue at least 15.6 inches, returning the required product fields ordered by price ascending.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      },
+      "generationMs": 5049,
+      "reviewMs": 2536,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2413,
+          "output": 292,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2409,
+          "output": 73,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "success",
+        "score": "match",
+        "ms": 5104,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0918",
+          "P0915",
+          "P0948",
+          "P0954",
+          "P0912",
+          "P0951",
+          "P0936"
+        ]
+      },
+      "reviewed": {
+        "status": "success",
+        "score": "match",
+        "ms": 7595,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0918",
+          "P0915",
+          "P0948",
+          "P0954",
+          "P0912",
+          "P0951",
+          "P0936"
+        ]
+      }
+    },
+    {
+      "id": "E055",
+      "question": "Find kettlebells in fitness equipment weighing at least 8 kg and costing under ₹5k.",
+      "group": "Combined",
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(w:Feature), (p:Product)-[:HAS_FEATURE]->(k:Feature) WHERE p.categoryName = $category AND w.key = $weightKey AND w.numberValue >= $minWeight AND k.key = $kindKey AND k.textValue = $kindValue AND p.price < $maxPrice RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Fitness equipment"
+          },
+          {
+            "name": "weightKey",
+            "type": "string",
+            "value": "weight"
+          },
+          {
+            "name": "minWeight",
+            "type": "number",
+            "value": 8
+          },
+          {
+            "name": "kindKey",
+            "type": "string",
+            "value": "kind"
+          },
+          {
+            "name": "kindValue",
+            "type": "string",
+            "value": "Kettlebell"
+          },
+          {
+            "name": "maxPrice",
+            "type": "number",
+            "value": 5000
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "This query finds kettlebells in the Fitness equipment category that weigh at least 8 kg and cost less than ₹5,000. It returns product details including price, rating, review count, and stock status, ordered by price ascending.",
+        "clarification": null
+      },
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(w:Feature), (p:Product)-[:HAS_FEATURE]->(k:Feature) WHERE p.categoryName = $category AND w.key = $weightKey AND w.numberValue >= $minWeight AND k.key = $kindKey AND k.textValue = $kindValue AND p.price < $maxPrice RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Fitness equipment",
+          "weightKey": "weight",
+          "minWeight": 8,
+          "kindKey": "kind",
+          "kindValue": "Kettlebell",
+          "maxPrice": 5000,
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "review": {
+        "explanation": "The query correctly filters products in the 'Fitness equipment' category with a 'kind' feature exactly 'Kettlebell', a 'weight' feature of at least 8 kg, and a price strictly less than 5000 INR, matching the question's requirements.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      },
+      "generationMs": 5605,
+      "reviewMs": 2788,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2427,
+          "output": 286,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2424,
+          "output": 72,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "success",
+        "score": "match",
+        "ms": 5658,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0989",
+          "P0960",
+          "P0987",
+          "P0994",
+          "P0976",
+          "P0998",
+          "P0958"
+        ]
+      },
+      "reviewed": {
+        "status": "success",
+        "score": "match",
+        "ms": 8403,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0989",
+          "P0960",
+          "P0987",
+          "P0994",
+          "P0976",
+          "P0998",
+          "P0958"
+        ]
+      }
+    },
+    {
+      "id": "E076",
+      "question": "Rank the top 5 laptops by number of reviews, most first.",
+      "group": "Ranking",
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product) WHERE p.categoryName = $category RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY reviewCount DESC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Laptops"
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 5
+          }
+        ],
+        "explanation": "This query finds laptops and ranks the top 5 by number of reviews in descending order, breaking ties by product ID ascending. It returns key product details including price, rating, review count, and stock status.",
+        "clarification": null
+      },
+      "candidate": {
+        "cypher": "MATCH (p:Product) WHERE p.categoryName = $category RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY reviewCount DESC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Laptops",
+          "limit": 5
+        },
+        "limit": 5
+      },
+      "review": {
+        "explanation": "The query correctly matches products in the 'Laptops' category and orders them by reviewCount descending and id ascending, returning the top 5 as requested, without adding unnecessary filters or incorrect operators.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      },
+      "generationMs": 3622,
+      "reviewMs": 1997,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2389,
+          "output": 150,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2282,
+          "output": 57,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "success",
+        "score": "match",
+        "ms": 3632,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0112",
+          "P0111",
+          "P0114",
+          "P0113",
+          "P0134"
+        ]
+      },
+      "reviewed": {
+        "status": "success",
+        "score": "match",
+        "ms": 5628,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0112",
+          "P0111",
+          "P0114",
+          "P0113",
+          "P0134"
+        ]
+      }
+    },
+    {
+      "id": "E093",
+      "question": "Can you find something cheap for me?",
+      "group": "Ambiguous",
+      "generation": {
+        "status": "clarification_required",
+        "cypher": null,
+        "parameters": [],
+        "explanation": "The request for something cheap does not specify a category or a price limit. To provide a meaningful answer, please specify a product category or a maximum price.",
+        "clarification": "Could you please specify the product category or the maximum price you consider cheap?"
+      },
+      "generationMs": 1700,
+      "reviewMs": 0,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2383,
+          "output": 69,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "clarification_required",
+        "score": "match",
+        "ms": 1700
+      },
+      "reviewed": {
+        "status": "clarification_required",
+        "score": "match",
+        "ms": 1700
+      }
+    },
+    {
+      "id": "E098",
+      "question": "Show the return policy for every seller of backpacks.",
+      "group": "Unsupported",
+      "generation": {
+        "status": "unsupported",
+        "cypher": null,
+        "parameters": [],
+        "explanation": "The schema does not include any property or relationship that provides return policy information for sellers or products. Therefore, it is not possible to retrieve return policy details from the given data.",
+        "clarification": null
+      },
+      "generationMs": 3436,
+      "reviewMs": 0,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2402,
+          "output": 57,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "unsupported",
+        "score": "match",
+        "ms": 3436
+      },
+      "reviewed": {
+        "status": "unsupported",
+        "score": "match",
+        "ms": 3436
+      }
+    },
+    {
+      "id": "E100",
+      "question": "Which tablets come with free installation at home?",
+      "group": "Unsupported",
+      "generation": {
+        "status": "unsupported",
+        "cypher": null,
+        "parameters": [],
+        "explanation": "The question asks for tablets with free installation at home, but the schema and requirements specify that return policies, refunds, installation and shipping costs are unavailable. Therefore, this query is unsupported.",
+        "clarification": null
+      },
+      "generationMs": 1685,
+      "reviewMs": 0,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2383,
+          "output": 59,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "unsupported",
+        "score": "match",
+        "ms": 1685
+      },
+      "reviewed": {
+        "status": "unsupported",
+        "score": "match",
+        "ms": 1685
+      }
+    }
+  ],
+  "interruptions": [],
+  "finished": "2026-12-28T16:03:49.790Z"
+}

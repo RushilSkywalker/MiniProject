@@ -1,3 +1,4 @@
+import type { GraphSchema } from "../contracts.js";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { z } from "zod";
@@ -14,6 +15,7 @@ const properties = z.record(
 export const graphSchemaValidator = z
   .object({
     name: z.string().min(1),
+    profile: z.literal("catalog").optional(),
     nodes: z
       .array(
         z
@@ -69,4 +71,31 @@ export function loadSchema(config: Config) {
       503,
     );
   }
+}
+
+// Compact, lossless schema description for both model requests. The parser
+// still validates the proposal against the full typed schema.
+export function modelSchema(schema: GraphSchema) {
+  const fields = (properties: Record<string, string>) =>
+    Object.entries(properties)
+      .map(([key, type]) => key + ":" + type)
+      .join(", ");
+  return [
+    schema.name,
+    ...schema.nodes.map(
+      (n) => n.label + " (" + fields(n.properties) + "). " + n.description,
+    ),
+    ...schema.relationships.map(
+      (r) =>
+        r.from +
+        "-[" +
+        r.type +
+        " " +
+        fields(r.properties) +
+        "]->" +
+        r.to +
+        ". " +
+        r.description,
+    ),
+  ].join("\n");
 }

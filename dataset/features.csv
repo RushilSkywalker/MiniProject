@@ -1,0 +1,235 @@
+id,key,name,numberValue,textValue,unit
+F001,ram,8 GB RAM,8,,GB
+F002,storage,256 GB storage,256,,GB
+F003,fiveG,5G,,Yes,
+F004,screen,6.7 in screen,6.7,,in
+F005,panel,AMOLED display,,AMOLED,
+F006,ram,6 GB RAM,6,,GB
+F007,storage,128 GB storage,128,,GB
+F008,screen,6.5 in screen,6.5,,in
+F009,fiveG,4G only,,No,
+F010,panel,LCD display,,LCD,
+F011,ram,12 GB RAM,12,,GB
+F012,storage,512 GB storage,512,,GB
+F013,panel,OLED display,,OLED,
+F014,ram,4 GB RAM,4,,GB
+F015,screen,6 in screen,6,,in
+F016,screen,6.1 in screen,6.1,,in
+F017,storage,64 GB storage,64,,GB
+F018,ram,16 GB RAM,16,,GB
+F019,drive,SSD,,SSD,
+F020,processor,Vale 7 processor,,Vale 7,
+F021,screen,14 in screen,14,,in
+F022,storage,1024 GB storage,1024,,GB
+F023,processor,Vale 5 processor,,Vale 5,
+F024,screen,15 in screen,15,,in
+F025,processor,Finch 3 processor,,Finch 3,
+F026,screen,13 in screen,13,,in
+F027,ram,32 GB RAM,32,,GB
+F028,screen,15.6 in screen,15.6,,in
+F029,ram,64 GB RAM,64,,GB
+F030,processor,Finch 7 processor,,Finch 7,
+F031,processor,Vale 3 processor,,Vale 3,
+F032,screen,17 in screen,17,,in
+F033,drive,HDD,,HDD,
+F034,processor,Finch 5 processor,,Finch 5,
+F035,processor,Vale 9 processor,,Vale 9,
+F036,screen,16 in screen,16,,in
+F037,storage,2048 GB storage,2048,,GB
+F038,fit,On-ear fit,,On-ear,
+F039,wireless,Wireless,,Yes,
+F040,noiseCancellation,Noise cancellation,,Yes,
+F041,battery,40 h battery life,40,,h
+F042,connector,Bluetooth connection,,Bluetooth,
+F043,fit,Over-ear fit,,Over-ear,
+F044,noiseCancellation,No noise cancellation,,No,
+F045,battery,30 h battery life,30,,h
+F046,battery,60 h battery life,60,,h
+F047,battery,24 h battery life,24,,h
+F048,battery,20 h battery life,20,,h
+F049,wireless,Wired,,No,
+F050,connector,3.5 mm connection,,3.5 mm,
+F051,battery,50 h battery life,50,,h
+F052,fit,In-ear fit,,In-ear,
+F053,battery,4 h battery life,4,,h
+F054,water,IPX4 water resistance,,IPX4,
+F055,battery,8 h battery life,8,,h
+F056,water,IPX7 water resistance,,IPX7,
+F057,battery,5 h battery life,5,,h
+F058,water,IPX6 water resistance,,IPX6,
+F059,battery,6 h battery life,6,,h
+F060,water,IPX5 water resistance,,IPX5,
+F061,battery,7 h battery life,7,,h
+F062,battery,9 h battery life,9,,h
+F063,gps,GPS,,Yes,
+F064,heartRate,Heart-rate monitoring,,Yes,
+F065,battery,72 h battery life,72,,h
+F066,screen,1.8 in screen,1.8,,in
+F067,battery,168 h battery life,168,,h
+F068,screen,2 in screen,2,,in
+F069,battery,96 h battery life,96,,h
+F070,screen,1.4 in screen,1.4,,in
+F071,battery,120 h battery life,120,,h
+F072,screen,1.6 in screen,1.6,,in
+F073,battery,240 h battery life,240,,h
+F074,water,IPX8 water resistance,,IPX8,
+F075,gps,No GPS,,No,
+F076,battery,48 h battery life,48,,h
+F077,screen,32 in screen,32,,in
+F078,resolution,HD resolution,,HD,
+F079,panel,LED display,,LED,
+F080,refresh,60 Hz refresh rate,60,,Hz
+F081,screen,50 in screen,50,,in
+F082,resolution,4K resolution,,4K,
+F083,refresh,120 Hz refresh rate,120,,Hz
+F084,screen,55 in screen,55,,in
+F085,panel,QLED display,,QLED,
+F086,refresh,144 Hz refresh rate,144,,Hz
+F087,screen,65 in screen,65,,in
+F088,screen,75 in screen,75,,in
+F089,screen,40 in screen,40,,in
+F090,screen,43 in screen,43,,in
+F091,resolution,Full HD resolution,,Full HD,
+F092,refresh,90 Hz refresh rate,90,,Hz
+F093,sensor,1-inch sensor,,1-inch,
+F094,megapixels,20 MP resolution,20,,MP
+F095,video,4K video,,4K,
+F096,sensor,APS-C sensor,,APS-C,
+F097,megapixels,26 MP resolution,26,,MP
+F098,sensor,Full frame sensor,,Full frame,
+F099,megapixels,33 MP resolution,33,,MP
+F100,sensor,Micro Four Thirds sensor,,Micro Four Thirds,
+F101,megapixels,24 MP resolution,24,,MP
+F102,video,6K video,,6K,
+F103,megapixels,16 MP resolution,16,,MP
+F104,megapixels,45 MP resolution,45,,MP
+F105,video,Full HD video,,Full HD,
+F106,kind,Gamepad,,Gamepad,
+F107,platform,PC compatibility,,PC,
+F108,color,Black colour,,Black,
+F109,kind,Flight stick,,Flight stick,
+F110,connector,USB-A connection,,USB-A,
+F111,color,White colour,,White,
+F112,platform,Mobile compatibility,,Mobile,
+F113,color,Maroon colour,,Maroon,
+F114,platform,Console compatibility,,Console,
+F115,connector,USB-C connection,,USB-C,
+F116,color,Olive colour,,Olive,
+F117,color,Grey colour,,Grey,
+F118,color,Navy colour,,Navy,
+F119,kind,Racing wheel,,Racing wheel,
+F120,kind,Arcade stick,,Arcade stick,
+F121,kind,Number pad,,Number pad,
+F122,kind,Trackball,,Trackball,
+F123,kind,Webcam,,Webcam,
+F124,kind,Mouse,,Mouse,
+F125,kind,USB hub,,USB hub,
+F126,kind,Keyboard,,Keyboard,
+F127,kind,Dock,,Dock,
+F128,connector,USB receiver connection,,USB receiver,
+F129,screen,9 in screen,9,,in
+F130,stylus,Stylus support,,Yes,
+F131,screen,11 in screen,11,,in
+F132,screen,10 in screen,10,,in
+F133,stylus,No stylus support,,No,
+F134,screen,12.9 in screen,12.9,,in
+F135,screen,8 in screen,8,,in
+F136,screen,10.5 in screen,10.5,,in
+F137,output,5 W output,5,,W
+F138,bluetooth,Bluetooth audio,,Yes,
+F139,portable,Portable,,Yes,
+F140,battery,12 h battery life,12,,h
+F141,output,100 W output,100,,W
+F142,portable,Stationary,,No,
+F143,output,40 W output,40,,W
+F144,output,10 W output,10,,W
+F145,battery,10 h battery life,10,,h
+F146,output,15 W output,15,,W
+F147,output,60 W output,60,,W
+F148,bluetooth,No Bluetooth audio,,No,
+F149,battery,16 h battery life,16,,h
+F150,output,20 W output,20,,W
+F151,output,80 W output,80,,W
+F152,output,120 W output,120,,W
+F153,kind,Electric kettle,,Electric kettle,
+F154,capacity,2 L capacity,2,,L
+F155,power,1000 W power consumption,1000,,W
+F156,kind,Air fryer,,Air fryer,
+F157,capacity,6 L capacity,6,,L
+F158,power,1800 W power consumption,1800,,W
+F159,kind,Microwave,,Microwave,
+F160,capacity,23 L capacity,23,,L
+F161,power,1100 W power consumption,1100,,W
+F162,capacity,3 L capacity,3,,L
+F163,power,1400 W power consumption,1400,,W
+F164,capacity,20 L capacity,20,,L
+F165,power,1300 W power consumption,1300,,W
+F166,power,1200 W power consumption,1200,,W
+F167,capacity,1.7 L capacity,1.7,,L
+F168,power,1500 W power consumption,1500,,W
+F169,capacity,1.5 L capacity,1.5,,L
+F170,power,1600 W power consumption,1600,,W
+F171,capacity,5 L capacity,5,,L
+F172,capacity,17 L capacity,17,,L
+F173,capacity,1 L capacity,1,,L
+F174,capacity,4 L capacity,4,,L
+F175,capacity,32 L capacity,32,,L
+F176,capacity,28 L capacity,28,,L
+F177,kind,Trainers,,Trainers,
+F178,size,UK size 11,11,,UK
+F179,activity,Gym activity,,Gym,
+F180,material,Knit material,,Knit,
+F181,kind,Boots,,Boots,
+F182,size,UK size 5,5,,UK
+F183,activity,Hiking activity,,Hiking,
+F184,material,Leather material,,Leather,
+F185,size,UK size 12,12,,UK
+F186,activity,Walking activity,,Walking,
+F187,material,Mesh material,,Mesh,
+F188,size,UK size 6,6,,UK
+F189,size,UK size 7,7,,UK
+F190,material,Synthetic material,,Synthetic,
+F191,activity,Running activity,,Running,
+F192,size,UK size 4,4,,UK
+F193,size,UK size 9,9,,UK
+F194,size,UK size 8,8,,UK
+F195,size,UK size 10,10,,UK
+F196,compartment,13 in laptop compartment,13,,in
+F197,waterproof,Non-waterproof,,No,
+F198,material,Canvas material,,Canvas,
+F199,capacity,40 L capacity,40,,L
+F200,compartment,17 in laptop compartment,17,,in
+F201,waterproof,Waterproof,,Yes,
+F202,material,Nylon material,,Nylon,
+F203,capacity,22 L capacity,22,,L
+F204,material,Polyester material,,Polyester,
+F205,capacity,18 L capacity,18,,L
+F206,compartment,14 in laptop compartment,14,,in
+F207,capacity,26 L capacity,26,,L
+F208,capacity,30 L capacity,30,,L
+F209,compartment,15.6 in laptop compartment,15.6,,in
+F210,capacity,15 L capacity,15,,L
+F211,capacity,24 L capacity,24,,L
+F212,compartment,16 in laptop compartment,16,,in
+F213,capacity,35 L capacity,35,,L
+F214,kind,Dumbbell,,Dumbbell,
+F215,weight,5 kg weight,5,,kg
+F216,material,Rubber-coated steel material,,Rubber-coated steel,
+F217,kind,Resistance band,,Resistance band,
+F218,resistance,Heavy resistance,,Heavy,
+F219,material,Latex material,,Latex,
+F220,kind,Kettlebell,,Kettlebell,
+F221,weight,8 kg weight,8,,kg
+F222,material,Iron material,,Iron,
+F223,resistance,Light resistance,,Light,
+F224,weight,12 kg weight,12,,kg
+F225,weight,10 kg weight,10,,kg
+F226,weight,1 kg weight,1,,kg
+F227,material,Fabric material,,Fabric,
+F228,weight,4 kg weight,4,,kg
+F229,resistance,Extra heavy resistance,,Extra heavy,
+F230,weight,6 kg weight,6,,kg
+F231,weight,12.5 kg weight,12.5,,kg
+F232,resistance,Medium resistance,,Medium,
+F233,weight,20 kg weight,20,,kg
+F234,weight,2 kg weight,2,,kg

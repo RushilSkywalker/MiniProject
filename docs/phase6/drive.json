@@ -1,0 +1,179 @@
+{
+  "conditions": {
+    "sources": {
+      "evaluation/questions.json": "885dad1d27591fce3ed66f7ac9a7540898f4b51465528a69d063478e4896c59f",
+      "dataset/dataset.json": "5ad5f7fff9e9616b5931f2499f50764c625f3152ed0dae35dd86972af4b661b5",
+      "backend/config/live-schema.json": "dd5228b34db6783991ef3a0b9a51592e6868d74c7e87b2d2f717ba46007098ec",
+      "scripts/phase6/paired.ts": "28b83388ed94afa5a0612a094f52f837fdb5657f68aa715b2b483f09dc21bb1b",
+      "backend/src/services/catalog.ts": "229118afec383eabdac3c8e97b946f5f5fc6b5b64932f20361909729d31a0e19",
+      "backend/src/services/generation.ts": "9b808f7213dc3058fe6eb4f68167d04c1e51185d23b8c7dfb31a54dd6c87708c",
+      "backend/src/services/review.ts": "ade6058f208735feef7d1ca44633a814bf2d740d169da87b99a36dff3a1254fd",
+      "backend/src/services/openai.ts": "e2e729e1473014d02801a6d6408763eab88ae483a2328d8a19b27efa445a185e",
+      "backend/src/services/neo4j.ts": "457b9f5880531b8f5dc137ede33da7e7a5180a6da7dac493f488d4e647a20112",
+      "backend/src/services/workflow.ts": "3a1b4607ed854ed1d8bcdd90b3097aacae617b09bdcf7292aeeef196988f5413",
+      "backend/src/services/safety.ts": "5a1d7a2486aaeecf08f1a88f03ef02d20c7015bf6b24b20f767a9c7117b994cf"
+    },
+    "models": [
+      "gpt-4.1-mini",
+      "gpt-4.1-mini"
+    ],
+    "ids": [
+      "E042"
+    ],
+    "parallel": 3
+  },
+  "started": "2026-12-28T16:04:44.283Z",
+  "records": [
+    {
+      "id": "E042",
+      "question": "Find laptops with 16 GB RAM exactly, at least 512 GB storage and an SSD under ₹90k.",
+      "group": "Combined",
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(f:Feature) WHERE p.categoryName = $category AND p.ramGB = $ramGB AND p.storageGB >= $storageGB AND f.key = $driveKey AND f.textValue = $driveType AND p.price < $maxPrice RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Laptops"
+          },
+          {
+            "name": "ramGB",
+            "type": "number",
+            "value": 16
+          },
+          {
+            "name": "storageGB",
+            "type": "number",
+            "value": 512
+          },
+          {
+            "name": "driveKey",
+            "type": "string",
+            "value": "drive"
+          },
+          {
+            "name": "driveType",
+            "type": "string",
+            "value": "SSD"
+          },
+          {
+            "name": "maxPrice",
+            "type": "number",
+            "value": 90000
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "This query finds laptops with exactly 16 GB RAM, at least 512 GB storage, an SSD drive, and priced under ₹90,000. It returns standard product details ordered by price ascending.",
+        "clarification": null
+      },
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(f:Feature) WHERE p.categoryName = $category AND p.ramGB = $ramGB AND p.storageGB >= $storageGB AND f.key = $driveKey AND f.textValue = $driveType AND p.price < $maxPrice RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Laptops",
+          "ramGB": 16,
+          "storageGB": 512,
+          "driveKey": "drive",
+          "driveType": "SSD",
+          "maxPrice": 90000,
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "review": {
+        "explanation": "The query correctly matches laptops with exactly 16 GB RAM, at least 512 GB storage, an SSD drive feature, and a price under ₹90k, aligning with all requested filters and operators.",
+        "verdict": "approved",
+        "issues": [],
+        "clarification": null
+      },
+      "generationMs": 4716,
+      "reviewMs": 1332,
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2620,
+          "output": 263,
+          "cached": 0
+        },
+        {
+          "stage": "cypher_review",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "input": 2470,
+          "output": 58,
+          "cached": 0
+        }
+      ],
+      "base": {
+        "status": "success",
+        "score": "match",
+        "ms": 4776,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0118",
+          "P0161",
+          "P0115",
+          "P0197",
+          "P0149",
+          "P0111",
+          "P0147",
+          "P0128",
+          "P0152",
+          "P0125",
+          "P0114",
+          "P0112",
+          "P0130",
+          "P0143",
+          "P0205",
+          "P0210",
+          "P0191"
+        ]
+      },
+      "reviewed": {
+        "status": "success",
+        "score": "match",
+        "ms": 6059,
+        "columns": [
+          "id",
+          "product",
+          "priceINR",
+          "stars",
+          "reviewCount",
+          "inStock"
+        ],
+        "answer": [
+          "P0118",
+          "P0161",
+          "P0115",
+          "P0197",
+          "P0149",
+          "P0111",
+          "P0147",
+          "P0128",
+          "P0152",
+          "P0125",
+          "P0114",
+          "P0112",
+          "P0130",
+          "P0143",
+          "P0205",
+          "P0210",
+          "P0191"
+        ]
+      }
+    }
+  ],
+  "interruptions": [],
+  "finished": "2026-12-28T16:04:50.417Z"
+}

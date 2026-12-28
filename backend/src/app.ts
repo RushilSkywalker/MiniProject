@@ -1,28 +1,87 @@
 import express from "express";
+import { timingSafeEqual } from "node:crypto";
 import cors from "cors";
-import { rateLimit } from "express-rate-limit";
+import { ipKeyGenerator, rateLimit } from "express-rate-limit";
+import { isIP } from "node:net";
+import { readFileSync } from "node:fs";
+import { brotliCompressSync } from "node:zlib";
 import { resolve } from "node:path";
 import { z } from "zod";
 import type { Driver } from "neo4j-driver";
 import { assertLiveConfig, type Config } from "./config.js";
-import { publicError } from "./errors.js";
+import { AppError, publicError } from "./errors.js";
 import { loadSchema } from "./services/schema.js";
 import { demoAdapters } from "./demo/adapters.js";
 import { examples, specialExamples } from "./demo/fixtures.js";
-import { createOpenAI } from "./services/openai.js";
+import { createOpenAI, type UsageObserver } from "./services/openai.js";
+import { catalogExamples } from "./services/catalog.js";
 import { liveGenerator } from "./services/generation.js";
 import { liveReviewer } from "./services/review.js";
-import { createDriver, neo4jDatabase } from "./services/neo4j.js";
+import {
+  createDriver,
+  neo4jDatabase,
+  requireReadOnlyAccess,
+} from "./services/neo4j.js";
 import { runWorkflow } from "./services/workflow.js";
+import { presentationPage } from "./presentation.js";
 const requestSchema = z
-  .object({ question: z.string().trim().min(1).max(1000) })
+  .object({
+    question: z
+      .string()
+      .trim()
+      .min(1)
+      .max(1000)
+      .refine((q) => !/[\p{Cc}]/u.test(q.replace(/[\r\n\t]/g, ""))),
+  })
   .strict();
-export function createApp(config: Config) {
+export function createApp(
+  config: Config,
+  onUsage?: UsageObserver,
+  { hosted = false, presentation = false, cloudflare = false } = {},
+) {
+  const live = config.APP_MODE === "live";
+  if (presentation) {
+    if (
+      !live ||
+      hosted ||
+      !config.LIVE_ACCESS_CODE ||
+      !/^bolt:\/\/127\.0\.0\.1:\d+$/.test(config.NEO4J_URI)
+    )
+      throw new Error(
+        "A presentation needs a project access code and the local live catalog.",
+      );
+    assertLiveConfig(config);
+  }
+  const restricted =
+    live && (hosted || presentation || !!config.LIVE_ACCESS_CODE);
+  let searchesLeft = 40;
+  let client: ReturnType<typeof createOpenAI> | undefined;
+  let cachedSchema: ReturnType<typeof loadSchema> | undefined;
+  let active = 0;
   const app = express();
   let driver: Driver | undefined;
   app.disable("x-powered-by");
-  app.use(cors({ origin: config.FRONTEND_ORIGIN }));
-  app.use(express.json({ limit: "16kb" }));
+  app.use((_req, res, next) => {
+    res.set("X-Content-Type-Options", "nosniff");
+    res.set("Referrer-Policy", "no-referrer");
+    res.set(
+      "Content-Security-Policy",
+      "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'",
+    );
+    next();
+  });
+  if (!hosted && !presentation)
+    app.use(cors({ origin: config.FRONTEND_ORIGIN }));
+  if (presentation)
+    app.use((_req, res, next) => {
+      res.set("X-Robots-Tag", "noindex, nofollow");
+      res.set("Cache-Control", "no-store");
+      next();
+    });
+  app.use("/api", (_req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+  });
   const errorBody = (code: string, message: string) => ({
     ok: false,
     mode: config.APP_MODE,
@@ -36,6 +95,19 @@ export function createApp(config: Config) {
     rateLimit({
       windowMs: 60000,
       limit: 20,
+      keyGenerator: (req) => {
+        // Only trust the proxy belonging to the selected deployment target.
+        const visitor = hosted
+          ? req.get("x-vercel-forwarded-for")
+          : presentation && cloudflare
+            ? req.get("cf-connecting-ip")
+            : undefined;
+        return ipKeyGenerator(
+          visitor && isIP(visitor)
+            ? visitor
+            : (req.socket.remoteAddress ?? "127.0.0.1"),
+        );
+      },
       standardHeaders: "draft-8",
       legacyHeaders: false,
       handler: (_req, res) => {
@@ -50,9 +122,51 @@ export function createApp(config: Config) {
       },
     }),
   );
+  app.use(
+    "/api/query",
+    (req, res, next) => {
+      // Browser cross-site requests are unnecessary. Production also requires
+      // the private tester code, regardless of the Origin header.
+      const origin = req.get("origin");
+      if (
+        origin &&
+        origin !== "https://" + req.get("host") &&
+        (hosted ||
+          presentation ||
+          (origin !== config.FRONTEND_ORIGIN &&
+            origin !== "http://" + req.get("host")))
+      ) {
+        res
+          .status(403)
+          .json(errorBody("ORIGIN", "Use the search form on this site."));
+        return;
+      }
+      if (restricted) {
+        const incoming = Buffer.from(req.get("authorization") ?? "");
+        const expected = Buffer.from("Bearer " + config.LIVE_ACCESS_CODE);
+        if (
+          !config.LIVE_ACCESS_CODE ||
+          incoming.length !== expected.length ||
+          !timingSafeEqual(incoming, expected)
+        ) {
+          res
+            .status(401)
+            .json(
+              errorBody(
+                "ACCESS_CODE",
+                "Enter the project access code and try again.",
+              ),
+            );
+          return;
+        }
+      }
+      next();
+    },
+    express.json({ limit: "16kb", inflate: false }),
+  );
   function ready() {
-    if (config.APP_MODE === "live") assertLiveConfig(config);
-    return loadSchema(config);
+    if (live) assertLiveConfig(config, hosted);
+    return (cachedSchema ??= loadSchema(config));
   }
   app.get("/api/health", (_req, res) => {
     try {
@@ -61,10 +175,16 @@ export function createApp(config: Config) {
         ok: true,
         mode: config.APP_MODE,
         configured: true,
+        requiresAccessCode: restricted,
         connectivity: "not_checked",
         schemaName: schema.name,
         maxRows: config.MAX_RESULT_ROWS,
-        examples: config.APP_MODE === "demo" ? examples : [],
+        examples:
+          config.APP_MODE === "demo"
+            ? examples
+            : schema.profile === "catalog"
+              ? catalogExamples
+              : [],
         specialExamples: config.APP_MODE === "demo" ? specialExamples : [],
       });
     } catch (error) {
@@ -87,16 +207,63 @@ export function createApp(config: Config) {
         );
       return;
     }
+    if (presentation && searchesLeft === 0) {
+      res
+        .status(429)
+        .json(
+          errorBody(
+            "SESSION_LIMIT",
+            "This presentation has used all 40 searches. Ask the presenter to start a new session.",
+          ),
+        );
+      return;
+    }
+    if (live && active >= config.LIVE_CONCURRENCY) {
+      res
+        .set("Retry-After", "5")
+        .status(429)
+        .json(
+          errorBody(
+            "BUSY",
+            "All search slots are in use. Try again in a few seconds.",
+          ),
+        );
+      return;
+    }
+    // Reserve before the first await. An aborted request may still have incurred usage.
+    if (presentation) searchesLeft--;
+    if (live) active++;
+    const abort = new AbortController();
+    const cancel = () => abort.abort();
+    const deadline = setTimeout(cancel, 85000);
+    res.once("close", cancel);
     try {
       const schema = ready();
       let services;
       if (config.APP_MODE === "demo") services = demoAdapters();
       else {
-        const client = createOpenAI(config.OPENAI_API_KEY);
         driver ??= createDriver(config);
+        await requireReadOnlyAccess(driver, config);
+        if (abort.signal.aborted)
+          throw new AppError(
+            "REQUEST_TIMEOUT",
+            "The database took too long to respond.",
+            504,
+          );
+        client ??= createOpenAI(config.OPENAI_API_KEY);
         services = {
-          generator: liveGenerator(client, config.OPENAI_GENERATION_MODEL),
-          reviewer: liveReviewer(client, config.OPENAI_VALIDATION_MODEL),
+          generator: liveGenerator(
+            client,
+            config.OPENAI_GENERATION_MODEL,
+            onUsage,
+            abort.signal,
+          ),
+          reviewer: liveReviewer(
+            client,
+            config.OPENAI_VALIDATION_MODEL,
+            onUsage,
+            abort.signal,
+          ),
           database: neo4jDatabase(driver, config),
         };
       }
@@ -106,6 +273,7 @@ export function createApp(config: Config) {
         services,
         config.APP_MODE,
         config.MAX_RESULT_ROWS,
+        abort.signal,
       );
       const status = response.error
         ? /TIMEOUT/.test(response.error.code)
@@ -114,19 +282,65 @@ export function createApp(config: Config) {
                 response.error.code,
               )
             ? 502
-            : /RATE_LIMIT/.test(response.error.code)
+            : /RATE_LIMIT|QUOTA/.test(response.error.code)
               ? 429
               : 422
         : 200;
-      res.status(status).json(response);
+      if (!res.destroyed) res.status(status).json(response);
     } catch (error) {
       const safe = publicError(error);
-      res.status(safe.httpStatus).json(errorBody(safe.code, safe.message));
+      if (!res.destroyed)
+        res.status(safe.httpStatus).json(errorBody(safe.code, safe.message));
+    } finally {
+      res.off("close", cancel);
+      clearTimeout(deadline);
+      if (live) active--;
     }
   });
   app.use("/api", (_req, res) => {
     res.status(404).json(errorBody("NOT_FOUND", "API endpoint not found."));
   });
+  if (presentation) {
+    let page: ReturnType<typeof presentationPage> | undefined;
+    app.get("/", async (_req, res, next) => {
+      const version = await (page ??= presentationPage());
+      if (!version) return next();
+      res
+        .set("Content-Security-Policy", version.policy)
+        .type("html")
+        .send(version.html);
+    });
+    // Only compress public, content-hashed UI assets. No private responses.
+    const compressed = new Map<string, Buffer>();
+    app.get(
+      /^\/assets\/(index-[A-Za-z0-9_-]+\.(?:js|css))$/,
+      (req, res, next) => {
+        if (
+          !req.get("accept-encoding") ||
+          req.acceptsEncodings("br", "identity") !== "br"
+        )
+          return next();
+        const name = req.params[0];
+        let data = compressed.get(name);
+        if (!data) {
+          try {
+            data = brotliCompressSync(
+              readFileSync(resolve("dist/client/assets", name)),
+            );
+            compressed.set(name, data);
+          } catch {
+            return next();
+          }
+        }
+        res
+          .vary("Accept-Encoding")
+          .set("Content-Encoding", "br")
+          .set("Cache-Control", "public, max-age=7200, immutable")
+          .type(name.endsWith(".css") ? "css" : "js")
+          .send(data);
+      },
+    );
+  }
   app.use(express.static(resolve("dist/client")));
   app.get("/", (_req, res) => {
     res.sendFile(resolve("dist/client/index.html"));

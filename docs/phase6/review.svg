@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 214" role="img" aria-labelledby="t d">
+<title id="t">Reviewer decisions</title><desc id="d">Share of each type of candidate that the reviewer stopped The reviewer approved the other 85 candidates, including 7 wrong answers.</desc>
+<rect width="720" height="214" fill="#f6f9fb" rx="12"/>
+<g font-family="Arial, sans-serif">
+<text x="24" y="34" font-size="22" font-weight="700" fill="#112a41" text-anchor="start">Reviewer decisions</text>
+<text x="24" y="59" font-size="16" font-weight="500" fill="#607080" text-anchor="start">Share of each type of candidate that the reviewer stopped</text>
+<text x="24" y="99" font-size="16" font-weight="500" fill="#25466b" text-anchor="start">Wrong answers caught</text>
+<rect x="226" y="84" width="360" height="18" rx="4" fill="#e2eaf1"/>
+<rect x="226" y="84" width="45.00" height="18" rx="4" fill="#087565"/>
+<text x="694" y="99" font-size="17" font-weight="700" fill="#087565" text-anchor="end">1 of 8</text>
+<text x="24" y="139" font-size="16" font-weight="500" fill="#25466b" text-anchor="start">Correct answers blocked</text>
+<rect x="226" y="124" width="360" height="18" rx="4" fill="#e2eaf1"/>
+<rect x="226" y="124" width="0.00" height="18" rx="4" fill="#b04c21"/>
+<text x="694" y="139" font-size="17" font-weight="700" fill="#b04c21" text-anchor="end">0 of 78</text>
+<text x="24" y="195" font-size="15" font-weight="500" fill="#607080" text-anchor="start">The reviewer approved the other 85 candidates, including 7 wrong answers.</text>
+</g></svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 334" role="img" aria-labelledby="t d">
+<title id="t">Where the 15 misses occurred</title><desc id="d">Count of missed questions in each group with at least one error Bars show counts on a 0 to 10 scale. Reviews, comparisons, rankings and aggregates had no misses.</desc>
+<rect width="720" height="334" fill="#f6f9fb" rx="12"/>
+<g font-family="Arial, sans-serif">
+<text x="24" y="34" font-size="22" font-weight="700" fill="#112a41" text-anchor="start">Where the 15 misses occurred</text>
+<text x="24" y="59" font-size="16" font-weight="500" fill="#607080" text-anchor="start">Count of missed questions in each group with at least one error</text>
+<text x="24" y="99" font-size="16" font-weight="500" fill="#25466b" text-anchor="start">Combined filters</text>
+<rect x="226" y="84" width="360" height="18" rx="4" fill="#e2eaf1"/>
+<rect x="226" y="84" width="360.00" height="18" rx="4" fill="#b04c21"/>
+<text x="694" y="99" font-size="17" font-weight="700" fill="#b04c21" text-anchor="end">10 of 20</text>
+<text x="24" y="139" font-size="16" font-weight="500" fill="#25466b" text-anchor="start">Unsupported</text>
+<rect x="226" y="124" width="360" height="18" rx="4" fill="#e2eaf1"/>
+<rect x="226" y="124" width="72.00" height="18" rx="4" fill="#b04c21"/>
+<text x="694" y="139" font-size="17" font-weight="700" fill="#b04c21" text-anchor="end">2 of 5</text>
+<text x="24" y="179" font-size="16" font-weight="500" fill="#25466b" text-anchor="start">Basic searches</text>
+<rect x="226" y="164" width="360" height="18" rx="4" fill="#e2eaf1"/>
+<rect x="226" y="164" width="36.00" height="18" rx="4" fill="#b04c21"/>
+<text x="694" y="179" font-size="17" font-weight="700" fill="#b04c21" text-anchor="end">1 of 10</text>
+<text x="24" y="219" font-size="16" font-weight="500" fill="#25466b" text-anchor="start">Prices and discounts</text>
+<rect x="226" y="204" width="360" height="18" rx="4" fill="#e2eaf1"/>
+<rect x="226" y="204" width="36.00" height="18" rx="4" fill="#b04c21"/>
+<text x="694" y="219" font-size="17" font-weight="700" fill="#b04c21" text-anchor="end">1 of 15</text>
+<text x="24" y="259" font-size="16" font-weight="500" fill="#25466b" text-anchor="start">Ambiguous</text>
+<rect x="226" y="244" width="360" height="18" rx="4" fill="#e2eaf1"/>
+<rect x="226" y="244" width="36.00" height="18" rx="4" fill="#b04c21"/>
+<text x="694" y="259" font-size="17" font-weight="700" fill="#b04c21" text-anchor="end">1 of 5</text>
+<text x="24" y="315" font-size="15" font-weight="500" fill="#607080" text-anchor="start">Bars show counts on a 0 to 10 scale. Reviews, comparisons, rankings and aggregates had no misses.</text>
+</g></svg>

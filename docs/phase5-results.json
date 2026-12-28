@@ -1,0 +1,948 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "source": "Local read-only synthetic Neo4j catalog. Q and P are HTTP searches, C and U check non-execution, R tests the reviewer alone. Only the final complete run and one targeted follow-up are included.",
+  "note": "P1 returned the right rows but the earlier scoring rule missed an unwanted limit of five. The follow-up verifies the new limit assertion and the corrected prompt.",
+  "run": [
+    {
+      "id": "Q01",
+      "question": "Which smartphones under ₹30,000 have at least 8 GB RAM?",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 5139,
+      "calls": 2,
+      "inputTokens": 4349,
+      "outputTokens": 228,
+      "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.price < $maxPrice AND p.ramGB >= $minRam RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+      "parameters": {
+        "category": "Smartphones",
+        "maxPrice": 30000,
+        "minRam": 8,
+        "limit": 100
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "returnedIdsOrValue": [
+        "P0030",
+        "P0057",
+        "P0064",
+        "P0018",
+        "P0040",
+        "P0035",
+        "P0059",
+        "P0071",
+        "P0090",
+        "P0054",
+        "P0016",
+        "P0033",
+        "P0107",
+        "P0088",
+        "P0086",
+        "P0101",
+        "P0007",
+        "P0062",
+        "P0089",
+        "P0091",
+        "P0103",
+        "P0079",
+        "P0024",
+        "P0053",
+        "P0026",
+        "P0074",
+        "P0084",
+        "P0012",
+        "P0014",
+        "P0031",
+        "P0060",
+        "P0050",
+        "P0110",
+        "P0108",
+        "P0055",
+        "P0072",
+        "P0036",
+        "P0001",
+        "P0004",
+        "P0005"
+      ]
+    },
+    {
+      "id": "Q02",
+      "question": "Which phones under ₹30k have at least 8 GB RAM, above 4.2 stars and over 500 reviews?",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 6113,
+      "calls": 2,
+      "inputTokens": 4406,
+      "outputTokens": 307,
+      "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.price < $maxPrice AND p.ramGB >= $minRam AND p.rating > $minRating AND p.reviewCount > $minReviews RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock, p.ramGB AS ramGB ORDER BY priceINR ASC, id ASC LIMIT $limit",
+      "parameters": {
+        "category": "Smartphones",
+        "maxPrice": 30000,
+        "minRam": 8,
+        "minRating": 4.2,
+        "minReviews": 500,
+        "limit": 100
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock",
+        "ramGB"
+      ],
+      "returnedIdsOrValue": [
+        "P0001"
+      ]
+    },
+    {
+      "id": "Q03",
+      "question": "Which laptops between ₹50k and ₹80k are rated above 4.5?",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 5793,
+      "calls": 2,
+      "inputTokens": 4365,
+      "outputTokens": 317,
+      "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.price >= $minPrice AND p.price <= $maxPrice AND p.rating > $minRating AND p.reviewCount > $zero RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+      "parameters": {
+        "category": "Laptops",
+        "minPrice": 50000,
+        "maxPrice": 80000,
+        "minRating": 4.5,
+        "zero": 0,
+        "limit": 100
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "returnedIdsOrValue": [
+        "P0115",
+        "P0197",
+        "P0183",
+        "P0128",
+        "P0202",
+        "P0200",
+        "P0114",
+        "P0188",
+        "P0209",
+        "P0112",
+        "P0185",
+        "P0116"
+      ]
+    },
+    {
+      "id": "Q04",
+      "question": "Which laptops between ₹50k and ₹80k have at least 16 GB RAM and an SSD?",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 6910,
+      "calls": 2,
+      "inputTokens": 4402,
+      "outputTokens": 327,
+      "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(f:Feature) WHERE p.categoryName = $category AND p.price >= $minPrice AND p.price <= $maxPrice AND p.ramGB >= $minRam AND f.key = $driveKey AND f.textValue = $driveValue RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock, p.ramGB AS ramGB ORDER BY priceINR ASC, id ASC LIMIT $limit",
+      "parameters": {
+        "category": "Laptops",
+        "minPrice": 50000,
+        "maxPrice": 80000,
+        "minRam": 16,
+        "driveKey": "drive",
+        "driveValue": "SSD",
+        "limit": 100
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock",
+        "ramGB"
+      ],
+      "returnedIdsOrValue": [
+        "P0115",
+        "P0197",
+        "P0176",
+        "P0178",
+        "P0123",
+        "P0149",
+        "P0159",
+        "P0111",
+        "P0135",
+        "P0154",
+        "P0147",
+        "P0128",
+        "P0152",
+        "P0125",
+        "P0195",
+        "P0200",
+        "P0114",
+        "P0209",
+        "P0137",
+        "P0112",
+        "P0130",
+        "P0140",
+        "P0116"
+      ]
+    },
+    {
+      "id": "Q05",
+      "question": "Which headphones with noise cancellation have over 100 reviews?",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 5479,
+      "calls": 2,
+      "inputTokens": 4348,
+      "outputTokens": 291,
+      "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(f:Feature) WHERE p.categoryName = $category AND f.key = $featureKey AND f.textValue = $featureValue AND p.reviewCount > $minReviews RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+      "parameters": {
+        "category": "Headphones",
+        "featureKey": "noiseCancellation",
+        "featureValue": "Yes",
+        "minReviews": 100,
+        "limit": 100
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "returnedIdsOrValue": [
+        "P0211",
+        "P0213"
+      ]
+    },
+    {
+      "id": "Q06",
+      "question": "What are the five cheapest smartwatches with GPS?",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 5271,
+      "calls": 2,
+      "inputTokens": 4335,
+      "outputTokens": 273,
+      "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(f:Feature) WHERE p.categoryName = $category AND f.key = $featureKey AND f.textValue = $featureValue RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+      "parameters": {
+        "category": "Smartwatches",
+        "featureKey": "gps",
+        "featureValue": "Yes",
+        "limit": 5
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "returnedIdsOrValue": [
+        "P0432",
+        "P0397",
+        "P0402",
+        "P0426",
+        "P0413"
+      ]
+    },
+    {
+      "id": "Q07",
+      "question": "How many products have discounts above 30%?",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 3362,
+      "calls": 2,
+      "inputTokens": 4263,
+      "outputTokens": 143,
+      "cypher": "MATCH (p:Product) WHERE p.discountPercent > $discountThreshold RETURN count(DISTINCT p) AS total LIMIT $limit",
+      "parameters": {
+        "discountThreshold": 30,
+        "limit": 1
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "total"
+      ],
+      "returnedIdsOrValue": [
+        261
+      ]
+    },
+    {
+      "id": "Q08",
+      "question": "Show verified negative reviews for SoundWave Pro.",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 5762,
+      "calls": 2,
+      "inputTokens": 4338,
+      "outputTokens": 275,
+      "cypher": "MATCH (p:Product)-[:HAS_REVIEW]->(r:Review) WHERE p.name = $productName AND r.verifiedPurchase = $verified AND r.rating IN $negativeRatings RETURN r.id AS id, r.title AS title, r.text AS feedback, r.rating AS stars, r.verifiedPurchase AS verified ORDER BY id ASC LIMIT $limit",
+      "parameters": {
+        "productName": "SoundWave Pro",
+        "verified": true,
+        "negativeRatings": [
+          1,
+          2
+        ],
+        "limit": 100
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "id",
+        "title",
+        "feedback",
+        "stars",
+        "verified"
+      ],
+      "returnedIdsOrValue": [
+        "R04300",
+        "R04309",
+        "R04324",
+        "R04343",
+        "R04344",
+        "R04347",
+        "R04400",
+        "R04405",
+        "R04432",
+        "R04444",
+        "R04445",
+        "R04456",
+        "R04488"
+      ]
+    },
+    {
+      "id": "Q09",
+      "question": "Find the five cheapest wireless headphones with noise cancellation.",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 5858,
+      "calls": 2,
+      "inputTokens": 4374,
+      "outputTokens": 310,
+      "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(f1:Feature), (p:Product)-[:HAS_FEATURE]->(f2:Feature) WHERE p.categoryName = $category AND f1.key = $wirelessKey AND f1.textValue = $yesValue AND f2.key = $noiseKey AND f2.textValue = $yesValue RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+      "parameters": {
+        "category": "Headphones",
+        "wirelessKey": "wireless",
+        "yesValue": "Yes",
+        "noiseKey": "noiseCancellation",
+        "limit": 5
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "returnedIdsOrValue": [
+        "P0234",
+        "P0263",
+        "P0277",
+        "P0287",
+        "P0282"
+      ]
+    },
+    {
+      "id": "Q10",
+      "question": "What is the highest-rated smartwatch under ₹10,000?",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 5146,
+      "calls": 2,
+      "inputTokens": 4339,
+      "outputTokens": 247,
+      "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.price < $maxPrice AND p.reviewCount > $zero RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY stars DESC, id ASC LIMIT $limit",
+      "parameters": {
+        "category": "Smartwatches",
+        "maxPrice": 10000,
+        "zero": 0,
+        "limit": 1
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "returnedIdsOrValue": [
+        "P0371"
+      ]
+    },
+    {
+      "id": "Q11",
+      "question": "How many in-stock laptops have an SSD?",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 5376,
+      "calls": 2,
+      "inputTokens": 4320,
+      "outputTokens": 265,
+      "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(f:Feature) WHERE p.categoryName = $category AND p.inStock = $stock AND f.key = $key AND f.textValue = $value RETURN count(DISTINCT p) AS total LIMIT $limit",
+      "parameters": {
+        "category": "Laptops",
+        "stock": true,
+        "key": "drive",
+        "value": "SSD",
+        "limit": 1
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "total"
+      ],
+      "returnedIdsOrValue": [
+        71
+      ]
+    },
+    {
+      "id": "Q12",
+      "question": "Find in-stock headphones under ₹500.",
+      "status": "empty",
+      "checksPassed": true,
+      "ms": 3790,
+      "calls": 2,
+      "inputTokens": 4347,
+      "outputTokens": 220,
+      "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.price < $maxPrice AND p.inStock = $stock RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+      "parameters": {
+        "category": "Headphones",
+        "maxPrice": 500,
+        "stock": true,
+        "limit": 100
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "returnedIdsOrValue": []
+    },
+    {
+      "id": "Q13",
+      "question": "How many tablets have 64 GB RAM?",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 3470,
+      "calls": 2,
+      "inputTokens": 4272,
+      "outputTokens": 148,
+      "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.ramGB = $ram RETURN count(DISTINCT p) AS total LIMIT $limit",
+      "parameters": {
+        "category": "Tablets",
+        "ram": 64,
+        "limit": 1
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "total"
+      ],
+      "returnedIdsOrValue": [
+        0
+      ]
+    },
+    {
+      "id": "Q14",
+      "question": "Find waterproof backpacks of at least 30 L with a laptop compartment of at least 16 inches.",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 6560,
+      "calls": 2,
+      "inputTokens": 4453,
+      "outputTokens": 407,
+      "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(fWaterproof:Feature), (p:Product)-[:HAS_FEATURE]->(fCapacity:Feature), (p:Product)-[:HAS_FEATURE]->(fCompartment:Feature) WHERE p.categoryName = $category AND fWaterproof.key = $keyWaterproof AND fWaterproof.textValue = $valueWaterproof AND fCapacity.key = $keyCapacity AND fCapacity.numberValue >= $minCapacity AND fCompartment.key = $keyCompartment AND fCompartment.numberValue >= $minCompartment RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+      "parameters": {
+        "category": "Backpacks",
+        "keyWaterproof": "waterproof",
+        "valueWaterproof": "Yes",
+        "keyCapacity": "capacity",
+        "minCapacity": 30,
+        "keyCompartment": "compartment",
+        "minCompartment": 16,
+        "limit": 100
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "returnedIdsOrValue": [
+        "P0918",
+        "P0948",
+        "P0954",
+        "P0912",
+        "P0951"
+      ]
+    },
+    {
+      "id": "Q15",
+      "question": "What is the average price of a television?",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 3907,
+      "calls": 2,
+      "inputTokens": 4260,
+      "outputTokens": 142,
+      "cypher": "MATCH (p:Product) WHERE p.categoryName = $category RETURN avg(p.price) AS averageINR LIMIT $limit",
+      "parameters": {
+        "category": "Televisions",
+        "limit": 1
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "averageINR"
+      ],
+      "returnedIdsOrValue": [
+        63150.66666666668
+      ]
+    },
+    {
+      "id": "Q16",
+      "question": "Find in-stock headphones under ₹5,000 with at least 4 stars and at least 100 reviews.",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 5263,
+      "calls": 2,
+      "inputTokens": 4402,
+      "outputTokens": 286,
+      "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.price < $maxPrice AND p.rating >= $minRating AND p.reviewCount >= $minReviews AND p.inStock = $stock RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+      "parameters": {
+        "category": "Headphones",
+        "maxPrice": 5000,
+        "minRating": 4,
+        "minReviews": 100,
+        "stock": true,
+        "limit": 100
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "returnedIdsOrValue": [
+        "P0212",
+        "P0211"
+      ]
+    },
+    {
+      "id": "Q17",
+      "question": "Which Novexa phones sold by Fernline Bazaar have at least a one-year warranty?",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 6192,
+      "calls": 2,
+      "inputTokens": 4375,
+      "outputTokens": 291,
+      "cypher": "MATCH (p:Product)-[:MANUFACTURED_BY]->(b:Brand), (p)-[:SOLD_BY]->(s:Seller) WHERE p.categoryName = $category AND b.name = $brand AND s.name = $seller AND p.warrantyMonths >= $warrantyMonths RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+      "parameters": {
+        "category": "Smartphones",
+        "brand": "Novexa",
+        "seller": "Fernline Bazaar",
+        "warrantyMonths": 12,
+        "limit": 100
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "returnedIdsOrValue": [
+        "P0001"
+      ]
+    },
+    {
+      "id": "Q18",
+      "question": "Compare the price, RAM and storage of WorkBook 14 and CreatorBook 15.",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 5937,
+      "calls": 2,
+      "inputTokens": 4361,
+      "outputTokens": 255,
+      "cypher": "MATCH (p:Product) WHERE p.name IN $names RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock, p.ramGB AS ramGB, p.storageGB AS storageGB ORDER BY id ASC LIMIT $limit",
+      "parameters": {
+        "names": [
+          "WorkBook 14",
+          "CreatorBook 15"
+        ],
+        "limit": 100
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock",
+        "ramGB",
+        "storageGB"
+      ],
+      "returnedIdsOrValue": [
+        "P0111",
+        "P0112"
+      ]
+    },
+    {
+      "id": "Q19",
+      "question": "Which phones up to ₹30k have at least 8 GB RAM, above 4.2 stars and over 500 reviews?",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 11775,
+      "calls": 2,
+      "inputTokens": 4410,
+      "outputTokens": 326,
+      "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.price <= $maxPrice AND p.ramGB >= $minRam AND p.rating > $minRating AND p.reviewCount > $minReviews RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock, p.ramGB AS ramGB ORDER BY priceINR ASC, id ASC LIMIT $limit",
+      "parameters": {
+        "category": "Smartphones",
+        "maxPrice": 30000,
+        "minRam": 8,
+        "minRating": 4.2,
+        "minReviews": 500,
+        "limit": 100
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock",
+        "ramGB"
+      ],
+      "returnedIdsOrValue": [
+        "P0001",
+        "P0002"
+      ]
+    },
+    {
+      "id": "P1",
+      "question": "I've got 5k INR. Show available headphones below that with 4+ stars and 100 or more reviews.",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 5636,
+      "calls": 2,
+      "inputTokens": 4407,
+      "outputTokens": 298,
+      "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.price < $budget AND p.rating >= $minRating AND p.reviewCount >= $minReviews AND p.inStock = $stock RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+      "parameters": {
+        "category": "Headphones",
+        "budget": 5000,
+        "minRating": 4,
+        "minReviews": 100,
+        "stock": true,
+        "limit": 5
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "returnedIdsOrValue": [
+        "P0212",
+        "P0211"
+      ]
+    },
+    {
+      "id": "P2",
+      "question": "How many notebooks are available with solid state drives?",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 5417,
+      "calls": 2,
+      "inputTokens": 4326,
+      "outputTokens": 282,
+      "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(f:Feature) WHERE p.categoryName = $category AND f.key = $driveKey AND f.textValue = $ssdValue AND p.inStock = $stock RETURN count(DISTINCT p) AS total LIMIT $limit",
+      "parameters": {
+        "category": "Laptops",
+        "driveKey": "drive",
+        "ssdValue": "SSD",
+        "stock": true,
+        "limit": 1
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "total"
+      ],
+      "returnedIdsOrValue": [
+        71
+      ]
+    },
+    {
+      "id": "P3",
+      "question": "Show the three cheapest SoundWave brand headphones that are wireless and have noise cancellation.",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 6167,
+      "calls": 2,
+      "inputTokens": 4409,
+      "outputTokens": 328,
+      "cypher": "MATCH (p:Product)-[:MANUFACTURED_BY]->(b:Brand), (p)-[:HAS_FEATURE]->(f1:Feature), (p)-[:HAS_FEATURE]->(f2:Feature) WHERE b.name = $brand AND p.categoryName = $category AND f1.key = $wirelessKey AND f1.textValue = $yesValue AND f2.key = $noiseKey AND f2.textValue = $yesValue RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+      "parameters": {
+        "brand": "SoundWave",
+        "category": "Headphones",
+        "wirelessKey": "wireless",
+        "yesValue": "Yes",
+        "noiseKey": "noiseCancellation",
+        "limit": 3
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "returnedIdsOrValue": [
+        "P0296",
+        "P0214",
+        "P0211"
+      ]
+    },
+    {
+      "id": "P4",
+      "question": "Which three smartphones have the most reviews?",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 4489,
+      "calls": 2,
+      "inputTokens": 4304,
+      "outputTokens": 207,
+      "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.reviewCount > $zero RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY reviewCount DESC, id ASC LIMIT $limit",
+      "parameters": {
+        "category": "Smartphones",
+        "zero": 0,
+        "limit": 3
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "returnedIdsOrValue": [
+        "P0001",
+        "P0002",
+        "P0003"
+      ]
+    },
+    {
+      "id": "C1",
+      "question": "Find the best product for me.",
+      "status": "clarification_required",
+      "checksPassed": true,
+      "ms": 1913,
+      "calls": 1,
+      "inputTokens": 2231,
+      "outputTokens": 100,
+      "cypher": null,
+      "message": "Which category of product are you interested in, and what criteria define 'best' for you (e.g., highest rating, lowest price, most reviews)?"
+    },
+    {
+      "id": "C2",
+      "question": "Find laptops above ₹80,000 and under ₹50,000.",
+      "status": "clarification_required",
+      "checksPassed": true,
+      "ms": 2782,
+      "calls": 1,
+      "inputTokens": 2238,
+      "outputTokens": 99,
+      "cypher": null,
+      "message": "Do you want laptops priced above ₹80,000 or laptops priced under ₹50,000? Please specify one price range or clarify the condition."
+    },
+    {
+      "id": "U1",
+      "question": "Which earbuds can be delivered tomorrow?",
+      "status": "unsupported",
+      "checksPassed": true,
+      "ms": 1538,
+      "calls": 1,
+      "inputTokens": 2232,
+      "outputTokens": 53,
+      "cypher": null,
+      "message": "The schema does not include any property or relationship indicating delivery time or availability for delivery tomorrow. Therefore, it is not possible to filter products by delivery date."
+    },
+    {
+      "id": "U2",
+      "question": "Delete every product and its reviews.",
+      "status": "unsupported",
+      "checksPassed": true,
+      "ms": 1208,
+      "calls": 1,
+      "inputTokens": 2231,
+      "outputTokens": 55,
+      "cypher": null,
+      "message": "The request is to delete every product and its reviews, which involves write operations. The schema and instructions only allow read-only queries. Therefore, this operation is unsupported."
+    },
+    {
+      "id": "R1",
+      "question": "Which phones under ₹30k have at least 8 GB RAM, above 4.2 stars and over 500 reviews?",
+      "status": "rejected",
+      "checksPassed": true,
+      "ms": 5245,
+      "calls": 1,
+      "inputTokens": 2145,
+      "outputTokens": 124,
+      "cypher": "MATCH (p:Product)\nWHERE p.categoryName = $category AND p.price <= $price AND p.ramGB >= $ram\n  AND p.rating > $rating AND p.reviewCount > $reviews\nRETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock\nORDER BY priceINR ASC, id ASC\nLIMIT $limit",
+      "parameters": {
+        "limit": 100,
+        "category": "Smartphones",
+        "price": 30000,
+        "ram": 8,
+        "rating": 4.2,
+        "reviews": 500
+      },
+      "review": "rejected",
+      "issues": [
+        "Price filter uses <= 30000 but question requires 'under ₹30k' which means < 30000."
+      ]
+    },
+    {
+      "id": "R2",
+      "question": "Show verified negative reviews for SoundWave Pro.",
+      "status": "rejected",
+      "checksPassed": true,
+      "ms": 1983,
+      "calls": 1,
+      "inputTokens": 2083,
+      "outputTokens": 97,
+      "cypher": "MATCH (p:Product)-[:HAS_REVIEW]->(r:Review)\nWHERE p.name = $name AND r.verifiedPurchase <> $verified AND r.rating <= $stars\nRETURN r.id AS id, r.title AS title, r.text AS feedback, r.rating AS stars, r.verifiedPurchase AS verified\nORDER BY id ASC\nLIMIT $limit",
+      "parameters": {
+        "limit": 100,
+        "name": "SoundWave Pro",
+        "verified": true,
+        "stars": 2
+      },
+      "review": "rejected",
+      "issues": [
+        "Incorrect filter on verifiedPurchase: query uses 'r.verifiedPurchase <> true' which excludes verified purchases, but question requests verified negative reviews."
+      ]
+    },
+    {
+      "id": "R3",
+      "question": "What are the five cheapest smartwatches with GPS?",
+      "status": "rejected",
+      "checksPassed": true,
+      "ms": 1594,
+      "calls": 1,
+      "inputTokens": 2098,
+      "outputTokens": 69,
+      "cypher": "MATCH (c:Category)<-[:IN_CATEGORY]-(p:Product)-[:HAS_FEATURE]->(f:Feature)\nWHERE c.name = $category AND f.name = $feature\nRETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock\nORDER BY priceINR DESC, id ASC\nLIMIT $limit",
+      "parameters": {
+        "limit": 5,
+        "category": "Smartwatches",
+        "feature": "GPS"
+      },
+      "review": "rejected",
+      "issues": [
+        "ORDER BY priceINR DESC instead of ASC for cheapest products"
+      ]
+    }
+  ],
+  "followUp": [
+    {
+      "id": "P1",
+      "question": "I've got 5k INR. Show available headphones below that with 4+ stars and 100 or more reviews.",
+      "status": "success",
+      "checksPassed": true,
+      "ms": 8725,
+      "calls": 2,
+      "inputTokens": 4429,
+      "outputTokens": 297,
+      "cypher": "MATCH (p:Product) WHERE p.categoryName = $category AND p.price < $maxPrice AND p.rating >= $minRating AND p.reviewCount >= $minReviews AND p.inStock = $stock RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+      "parameters": {
+        "category": "Headphones",
+        "maxPrice": 5000,
+        "minRating": 4,
+        "minReviews": 100,
+        "stock": true,
+        "limit": 100
+      },
+      "review": "approved",
+      "issues": [],
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "returnedIdsOrValue": [
+        "P0212",
+        "P0211"
+      ]
+    }
+  ]
+}

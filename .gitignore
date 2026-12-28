@@ -6,6 +6,13 @@ dist/
 coverage/
 *.log
 .impeccable/review/
-backend/config/live-schema.json
+.venv/
+.local-neo4j/
+output/live-tests/
 
 .vercel/
+__pycache__/
+
+# Local sharing executable, tester code and ephemeral session state
+.local-graphquery/
+output/offline/

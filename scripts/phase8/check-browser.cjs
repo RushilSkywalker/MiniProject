@@ -1,0 +1,163 @@
+// Network disabled for the file backup. Hosted demo checks use five preset questions.
+// A live presentation check must be explicitly selected and uses two paid searches.
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { resolve } = require("node:path");
+const { pathToFileURL } = require("node:url");
+const mode = process.argv[2] || "offline";
+const offline = mode === "offline",
+  live = mode === "live";
+assert(offline || live || mode === "demo");
+const origin = offline
+  ? pathToFileURL(resolve("output/offline/GraphQuery.html")).href
+  : live
+    ? JSON.parse(readFileSync(".local-graphquery/presentation.json", "utf8"))
+        .url
+    : "https://miniproject-one-pink.vercel.app";
+if (live)
+  assert(
+    /^https:\/\/[a-z0-9-]+\.(?:trycloudflare\.com|(?:app\.)?lhr\.life)$/.test(
+      origin,
+    ),
+  );
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.BROWSER_PATH,
+    headless: true,
+  });
+  try {
+    for (const width of [1366, 375]) {
+      const context = await browser.newContext({
+        viewport: { width, height: 820 },
+        offline,
+        reducedMotion: "reduce",
+      });
+      const page = await context.newPage();
+      const issues = [],
+        requests = [];
+      page.setDefaultTimeout(live ? 95000 : 10000);
+      page.on("pageerror", () => issues.push("Page error"));
+      page.on("console", (m) => {
+        if (
+          m.type() === "error" &&
+          /Content Security Policy|Refused to/.test(m.text())
+        )
+          issues.push("Browser blocked a resource");
+      });
+      page.on("request", (r) => {
+        if (!r.url().startsWith("http")) return;
+        const u = new URL(r.url());
+        if (
+          live &&
+          u.origin === "https://miniproject-one-pink.vercel.app" &&
+          u.pathname.startsWith("/assets/") &&
+          r.method() === "GET" &&
+          !r.headers().authorization
+        )
+          return;
+        requests.push(u.origin);
+      });
+      const clock = Date.now();
+      await page.goto(origin, {
+        waitUntil: "domcontentloaded",
+        timeout: 150000,
+      });
+      const checkWidth = async () =>
+        assert(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+      const ask = page.locator(".ask-button"),
+        examples = page.locator(".example-list button");
+      await examples.first().waitFor({ timeout: 40000 });
+      assert.equal(await examples.count(), 5);
+      console.log("Page ready", width, Date.now() - clock, "ms");
+      await checkWidth();
+      if (live) {
+        assert(await page.locator("#access-code").isVisible());
+        const code = readFileSync(
+          ".local-graphquery/access-code.txt",
+          "utf8",
+        ).trim();
+        const address = new URL(page.url());
+        assert.equal(address.origin, origin);
+        await page.locator("#access-code").fill(code);
+      } else if (offline) await page.getByText("Offline Demo").waitFor();
+      for (const i of live ? [0] : [0, 1, 2, 3, 4]) {
+        await examples.nth(i).click();
+        const changed = offline
+          ? null
+          : page.waitForResponse(
+              (r) =>
+                r.url() === origin + "/api/query" &&
+                r.request().method() === "POST",
+            );
+        await ask.click();
+        if (changed) {
+          const response = await changed;
+          assert.equal(response.status(), 200);
+          const data = await response.json();
+          assert.equal(data.status, "success");
+          assert.equal(data.review.verdict, "approved");
+          assert.equal(data.mode, live ? "live" : "demo");
+          if (live) {
+            const { columns, rows } = data.result;
+            assert.deepEqual(
+              rows.map((row) => [
+                row[columns.indexOf("product")],
+                row[columns.indexOf("priceINR")],
+              ]),
+              [
+                ["BeatLite Air", 2499],
+                ["SoundWave Pro", 4499],
+              ],
+            );
+            console.log("Real HTTP search", data.elapsedMs, "ms");
+          }
+        }
+        await page.locator("table").waitFor();
+        assert.equal(
+          await page.locator("tbody tr").count(),
+          [2, 2, 2, 2, 4][i],
+        );
+        await page.locator("pre code").waitFor();
+        await checkWidth();
+      }
+      if (offline) {
+        await page.getByText("Explore other outcomes").click();
+        const specials = page.locator("aside details button");
+        assert.equal(await specials.count(), 3);
+        for (let i = 0; i < 3; i++) {
+          await specials.nth(i).click();
+          await ask.click();
+          await page
+            .getByText(
+              [
+                "No matching records",
+                "A little more detail, please",
+                "Query not approved",
+              ][i],
+              { exact: true },
+            )
+            .waitFor();
+          assert.equal(await page.locator("table").count(), 0);
+          await checkWidth();
+        }
+        await page.locator("textarea").fill("Unlisted product");
+        await ask.click();
+        await page.getByText("Outside this demo or query scope").waitFor();
+        assert.equal(requests.length, 0);
+      } else assert(requests.every((o) => o === origin));
+      assert.deepEqual(issues, []);
+      console.log(mode, width, "passed");
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(live ? e.message.split("\n")[0] : e.stack.slice(0, 420));
+  process.exitCode = 1;
+});

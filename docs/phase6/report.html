@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GraphQuery | Phase 6 evaluation</title>
+<style>
+@page {size: A4; margin: 0}
+* {box-sizing: border-box}
+body {font: 15px/1.42 Arial, sans-serif; color:#193750; margin:0; background:#e7eff2; print-color-adjust:exact; -webkit-print-color-adjust:exact}
+main {max-width:210mm; margin:auto}
+article {margin:18px 0; background:white; padding:14mm 15mm 12mm; min-height:297mm; display:flex;flex-direction:column;break-after:page}
+article:last-child{break-after:auto}
+header,footer {display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+header{border-top:4px solid #087565;padding-top:12px;font-size:13px;font-weight:700;color:#087565;text-transform:uppercase;letter-spacing:1.1px}
+header strong {color:#102b41;text-transform:none;font-size:19px;letter-spacing:-.4px}
+footer {margin-top:auto;padding-top:12px;border-top:1px solid #c5d4dd;color:#53697c;font-size:12px}
+h1,h2,h3,p{margin:0}
+h1 {font-size:36px;line-height:1.14;letter-spacing:-1.35px;color:#0e293f;margin:20px 0 11px}
+h2{font-size:20px;margin:14px 0 4px;letter-spacing:-.4px}
+p {margin-bottom:11px}
+.lead{font-size:17.5px;line-height:1.4;color:#304e66}
+figure {margin:8px 0 3px}
+img {width:100%;display:block}
+small {display:block;color:#566d7f;font-size:13px;line-height:1.48}
+aside{border-left:4px solid #087565;padding:10px 15px;background:#edf7f4;margin:12px 0;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{padding:7px 6px;border-bottom:1px solid #dae4ec;text-align:right;font-variant-numeric:tabular-nums}
+th{color:#506477;font-size:13px}
+td:first-child,th:first-child{text-align:left}
+tr:last-child td{border-bottom:none}
+em{font-style:normal;color:#06695d;font-weight:bold}
+@media print {article{margin:0;height:297mm} main {margin:0}}
+@media screen and (max-width:740px){article{padding:6vw;min-height:auto;margin:0 0 15px}footer{margin-top:20px}h1{font-size:29px}table,td,th{font-size:12px}header{font-size:11px}}
+</style>
+</head><body><main>
+<article>
+<header><strong>GraphQuery</strong><span>Phase 6 &nbsp; / &nbsp; Evaluation</span></header>
+<h1>Did a second AI review improve<br>product search?</h1>
+<p class="lead">Both versions answered 85 of 100 questions correctly. Review stopped one incorrect answer and asked for clarification. It left the total number of correct answers unchanged.</p>
+<figure><img src="accuracy.svg" alt="Both versions scored 85 out of 100, including seven correct early stops."></figure>
+<h2>What changed for a shopper?</h2>
+<p>Without review, eight searches returned incorrect results. With review, seven did. The reviewer asked the shopper to clarify an already explicit request for portable Bluetooth speakers. That prevented an incorrect listing but left the question unanswered.</p>
+<figure><img src="latency.svg" alt="The median time rose from 3.18 to 4.70 seconds. The 95th percentile rose from 4.94 to 6.53 seconds."></figure>
+<aside><strong>Trade-off.</strong> The median workflow took about 1.53 seconds longer with review. The 86 review calls used 184,812 additional tokens.</aside>
+<small>GPT-4.1 mini handled both roles in separate requests. Neo4j ran locally in read-only mode.</small>
+<footer><span>VTU mini project &nbsp; / &nbsp; E-commerce product search</span><span>01 &nbsp; / &nbsp; 03</span></footer>
+</article>
+<article>
+<header><strong>GraphQuery</strong><span>Phase 6 &nbsp; / &nbsp; Findings</span></header>
+<h1>Combined filters caused most misses</h1>
+<p class="lead">Ten of 20 multi-filter questions failed. For example, a search for 4K TVs put the resolution on the screen-size feature and returned no products. The catalog had 22 matches.</p>
+<figure><img src="errors.svg" alt="Combined filters accounted for ten failures, unsupported requests for two and three other groups for one each."></figure>
+<h2>Which errors reached the reviewer?</h2>
+<p>The model proposed 93 queries. Local checks stopped seven before review because of unsupported syntax, invalid fields or a changed price boundary. The reviewer saw 86 queries, including eight that gave incorrect answers in the comparison run.</p>
+<figure><img src="review.svg" alt="The reviewer caught one of eight incorrect answers and blocked none of the 78 correct ones."></figure>
+<aside><strong>Detection rate &nbsp; 12.5%.</strong> Review caught one of eight eligible errors. The false rejection rate was 0 of 78. Only eight incorrect answers reached review, so these rates have limited precision.</aside>
+<small>A correct early stop must match the expected decision. A valid empty search counts as an answer.</small>
+<footer><span>Original run &nbsp; / &nbsp; 100 synthetic shopping questions</span><span>02 &nbsp; / &nbsp; 03</span></footer>
+</article>
+<article>
+<header><strong>GraphQuery</strong><span>Phase 6 &nbsp; / &nbsp; Method</span></header>
+<h1>How we checked the answers</h1>
+<p class="lead">We prepared 100 new questions and calculated the expected answers from the CSV files using SQLite before the first live run. The model never received the answer key.</p>
+<h2>One translation, two checks</h2>
+<p>Both versions used the same query, parameters, syntax checks, row cap and read-only Neo4j database. The second version required approval from a fresh model request. We compared ordered product or review IDs, required fields, counts, averages and early decisions.</p>
+<table>
+<thead><tr><th>Original measurement</th><th>Without review</th><th>With review</th></tr></thead>
+<tbody>
+<tr><td>Correct outcomes</td><td>85 / 100</td><td>85 / 100</td></tr>
+<tr><td>Database reads completed</td><td>86 / 86 attempted</td><td>85 / 85 attempted</td></tr>
+<tr><td>Correct database answers</td><td>78 / 86</td><td>78 / 85</td></tr>
+<tr><td>Incorrect answers returned</td><td>8</td><td>7</td></tr>
+<tr><td>Mean workflow time</td><td>3.42 s</td><td>4.80 s</td></tr>
+<tr><td>Model calls per version</td><td>100</td><td>186</td></tr>
+<tr><td>Tokens per version</td><td>241,967</td><td>426,779</td></tr>
+</tbody></table>
+<small>Both versions shared the first 100 calls. Timing includes generation, checks and any database read, with up to three concurrent questions. It excludes browser rendering and initial access verification.</small>
+<h2>What we changed after scoring</h2>
+<p>We clarified how the model should handle product types, multiple features, prices, seller inventory and unsupported requests. We also added checks for incompatible feature values and improved the display of capacity in litres.</p>
+<aside><strong>Targeted retests.</strong> We retested the 15 original misses and three queries whose results hid potential translation problems. The successive rounds passed 15 of 18, 2 of 3 and 1 of 1. These tests used questions we had already studied.</aside>
+<p><strong>Limitations.</strong> The original result remains <em>85/100</em>. A new set of unseen questions would be needed to estimate accuracy after the fixes. Both roles used the same model and could share the same mistakes.</p>
+<small>Source files in docs/phase6 include original.json, questions.csv, metrics.json and three separate retest logs. The independent answer key is in evaluation/questions.json.</small>
+<footer><span>GraphQuery &nbsp; / &nbsp; Read-only catalog of 1,000 products</span><span>03 &nbsp; / &nbsp; 03</span></footer>
+</article>
+</main></body></html>

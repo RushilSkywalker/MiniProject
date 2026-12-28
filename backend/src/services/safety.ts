@@ -5,7 +5,15 @@ import type {
   ParameterValue,
 } from "../contracts.js";
 import { AppError } from "../errors.js";
-export const RESTRICTIONS = `Only this grammar is supported: MATCH one labeled node or a single connected chain of at most 3 directed, typed relationships; optional WHERE property comparisons against parameters joined by AND/OR (parentheses allowed); RETURN expressions AS uniqueAlias; optional ORDER BY returned aliases ASC/DESC; mandatory LIMIT $parameter. Every node must have an explicit label and variable. Relationship variables are optional. Expressions are node/relationship variables, known properties, or count (including count(*) and count(DISTINCT variable)), sum, avg, min, max, toLower, toUpper. No nested functions. Only scalar string/number/boolean parameters or homogeneous string/number arrays (IN). No literals, comments, quoted identifiers, maps, subqueries, UNION, WITH, OPTIONAL MATCH, procedures, writes, loads, variable-length paths, arithmetic, SKIP, or multiple patterns/statements. Use =, <>, <, <=, >, >=, IN, CONTAINS, STARTS WITH, ENDS WITH. Respect smaller requested limits. Only request data the schema can answer; otherwise clarify or return unsupported.`;
+import { checkCatalogFilters, type CatalogFilter } from "./catalog.js";
+
+export function queryGrammar(schema: GraphSchema) {
+  const pattern =
+    schema.profile === "catalog"
+      ? "one connected path or a star around a single Product, with at most 3 directed, typed relationships and only scalar output columns"
+      : "a single connected chain of at most 3 directed, typed relationships";
+  return `MATCH one labeled node or ${pattern}. Every node must have a variable and label. Optional WHERE compares properties with parameters using =, <>, <, <=, >, >=, IN, CONTAINS, STARTS WITH, ENDS WITH, parentheses, AND/OR. RETURN each expression AS a unique alias. ORDER BY returned aliases only. End with LIMIT $limit. Functions allowed: count (including DISTINCT), sum, avg, min, max, toLower, toUpper. No nested functions. Bind all values as typed parameters, including booleans and limits. Numbers are numeric. IN takes stringList or numberList. No literals, comments, quoted identifiers, inline maps, subqueries, UNION, WITH, OPTIONAL MATCH, procedures, writes, loads, variable-length paths, arithmetic, SKIP, disconnected patterns or multiple statements. Honor smaller requested limits.`;
+}
 type Type =
   | "string"
   | "number"
@@ -13,7 +21,11 @@ type Type =
   | "stringList"
   | "numberList"
   | "entity";
-type Token = { value: string; kind: "id" | "param" | "symbol" };
+type Token = {
+  value: string;
+  kind: "id" | "param" | "symbol" | "number";
+  start: number;
+};
 const fail = (message: string): never => {
   throw new AppError("QUERY_RESTRICTED", message);
 };
@@ -30,14 +42,22 @@ function tokenize(source: string): Token[] {
     const parameter = /^\$[A-Za-z][A-Za-z0-9_]*/.exec(rest);
     const identifier = /^[A-Za-z][A-Za-z0-9_]*/.exec(rest);
     const symbol = /^(->|<-|<=|>=|<>|[()\[\]:.,*=<>-])/.exec(rest);
-    const match = parameter ?? identifier ?? symbol;
+    const numeric = /^(?:0|[1-9]\d*)(?:\.\d+)?\b/.exec(rest);
+    const match = parameter ?? identifier ?? symbol ?? numeric;
     if (!match)
       fail(
         "Unsupported Cypher token. Literals, comments, and extra statements are not allowed.",
       );
     tokens.push({
       value: match![0],
-      kind: parameter ? "param" : identifier ? "id" : "symbol",
+      kind: parameter
+        ? "param"
+        : identifier
+          ? "id"
+          : numeric
+            ? "number"
+            : "symbol",
+      start: i,
     });
     i += match![0].length;
   }
@@ -47,6 +67,7 @@ export function prepareCandidate(
   generation: Generation,
   schema: GraphSchema,
   maxRows: number,
+  question?: string,
 ): Candidate {
   if (!generation.cypher || generation.cypher.length > 8000)
     fail("A query of at most 8,000 characters is required.");
@@ -112,8 +133,41 @@ export function prepareCandidate(
     return t.value;
   };
   const used = new Set<string>();
+  const edits: { offset: number; length: number; text: string }[] = [];
   const parameter = () => {
     const t = tokens[pos++];
+    // Lift bare model-generated scalars ONLY where the parser expects a value.
+    // Never bind missing named parameters, quoted text, or arbitrary expressions.
+    if (
+      schema.profile === "catalog" &&
+      t &&
+      (t.kind === "number" ||
+        (t.kind === "id" && /^(true|false)$/i.test(t.value)))
+    ) {
+      const v =
+        t.kind === "number"
+          ? Number(t.value)
+          : t.value.toLowerCase() === "true";
+      if (
+        typeof v === "number" &&
+        (!Number.isFinite(v) ||
+          (Number.isInteger(v) && !Number.isSafeInteger(v)))
+      )
+        fail("Invalid numeric constant.");
+      if (Object.keys(params).length >= 30) fail("Too many parameters.");
+      let i = edits.length;
+      while (
+        Object.hasOwn(params, "bound" + i) ||
+        generation.cypher!.includes("$bound" + i)
+      )
+        i++;
+      const name = "bound" + i;
+      params[name] = v;
+      types[name] = typeof v === "number" ? "number" : "boolean";
+      used.add(name);
+      edits.push({ offset: t.start, length: t.value.length, text: "$" + name });
+      return name;
+    }
     if (!t || t.kind !== "param")
       return fail("Filter values and LIMIT must use parameters.");
     const name = t.value.slice(1);
@@ -140,12 +194,38 @@ export function prepareCandidate(
     const prev = variables.get(name);
     if (prev && prev.label !== label) fail("Variable label mismatch.");
     variables.set(name, { properties: found!.properties, label });
-    return label;
+    return { name, label };
   };
   expect("MATCH");
-  let from = node();
+  const root = node();
+  let hasProduct = root.label === "Product";
+  let from = root.label;
   let hops = 0;
-  while (peek() === "-" || peek() === "<-") {
+  let branches = false;
+  while (peek() === "-" || peek() === "<-" || peek() === ",") {
+    if (take(",")) {
+      // Permit only one-hop spokes anchored to the existing product.
+      if (
+        schema.profile !== "catalog" ||
+        root.label !== "Product" ||
+        !hops ||
+        (!branches && hops !== 1) ||
+        from === "Product"
+      )
+        fail("Only connected product branches are supported.");
+      // Cypher also permits (p) when p was already bound as (p:Product).
+      if (tokens[pos + 2]?.value === ")") {
+        expect("(");
+        if (id() !== root.name) fail("Unknown product variable.");
+        expect(")");
+      } else if (node().name !== root.name)
+        fail("Each branch must start at the same labeled product.");
+      if (peek() !== "-")
+        fail("Each branch must start at the same labeled product.");
+      branches = true;
+      from = root.label;
+    } else if (branches)
+      fail("Each product branch must contain exactly one relationship.");
     if (++hops > 3) fail("At most three relationship hops are supported.");
     const backwards = take("<-");
     if (!backwards) expect("-");
@@ -155,7 +235,15 @@ export function prepareCandidate(
     const type = id();
     expect("]");
     expect(backwards ? "-" : "->");
-    const to = node();
+    const previousSize = variables.size;
+    const target = node();
+    const to = target.label;
+    if (
+      schema.profile === "catalog" &&
+      (variables.size === previousSize || (hasProduct && to === "Product"))
+    )
+      fail("Use distinct neighbors for a single listing.");
+    if (to === "Product") hasProduct = true;
     const rel = schema.relationships.find(
       (r) =>
         r.type === type &&
@@ -181,13 +269,23 @@ export function prepareCandidate(
       return fail(`Unknown property: ${key}.`);
     return variable.properties[key];
   };
-  const predicate = (depth = 0): void => {
+  // Keep a bounded set of AND paths. Required predicates must hold on
+  // every OR alternative, with Cypher's AND-before-OR precedence.
+  type Paths = CatalogFilter[][];
+  let filterPaths: Paths = [[]];
+  const bounded = (paths: Paths) => {
+    if (paths.length > 32) fail("Simplify the alternatives in this search.");
+    return paths;
+  };
+  const predicate = (depth = 0): Paths => {
     if (depth > 12) fail("Filter nesting is too deep.");
     if (take("(")) {
-      booleanExpression(depth + 1);
+      const nested = booleanExpression(depth + 1);
       expect(")");
-      return;
+      return nested;
     }
+    const variable = tokens[pos]?.value;
+    const key = tokens[pos + 2]?.value;
     const type = property();
     let operator = tokens[pos++]?.value.toUpperCase();
     if (operator === "STARTS" || operator === "ENDS") {
@@ -218,12 +316,39 @@ export function prepareCandidate(
       type !== "string"
     )
       fail("Text comparison requires a string property.");
+    return schema.profile === "catalog"
+      ? [
+          [
+            {
+              label: variables.get(variable)?.label,
+              variable,
+              key,
+              operator: operator!,
+              value: params[name],
+            },
+          ],
+        ]
+      : [[]];
   };
-  const booleanExpression = (depth = 0) => {
-    predicate(depth);
-    while (take("AND") || take("OR")) predicate(depth);
+  const andExpression = (depth: number): Paths => {
+    let conjunction = predicate(depth);
+    while (take("AND")) {
+      const right = predicate(depth);
+      if (right.length * conjunction.length > 32)
+        fail("Simplify the alternatives in this search.");
+      conjunction = conjunction.flatMap((left) =>
+        right.map((group) => [...left, ...group]),
+      );
+    }
+    return conjunction;
   };
-  if (take("WHERE")) booleanExpression();
+  const booleanExpression = (depth = 0): Paths => {
+    let alternatives = andExpression(depth);
+    while (take("OR"))
+      alternatives = bounded([...alternatives, ...andExpression(depth)]);
+    return alternatives;
+  };
+  if (take("WHERE")) filterPaths = booleanExpression();
   expect("RETURN");
   take("DISTINCT");
   const expression = (): Type => {
@@ -266,7 +391,8 @@ export function prepareCandidate(
   };
   const aliases = new Set<string>();
   do {
-    expression();
+    if (expression() === "entity" && schema.profile === "catalog")
+      fail("Select individual catalog properties for the results table.");
     expect("AS");
     const alias = id();
     if (aliases.has(alias)) fail("Duplicate return alias.");
@@ -285,6 +411,7 @@ export function prepareCandidate(
   if (pos !== tokens.length)
     fail("Additional clauses or statements are not supported.");
   if (
+    tokens.at(-1)?.kind === "param" &&
     tokens.filter((t) => t.kind === "param" && t.value === `$${limitName}`)
       .length !== 1
   )
@@ -299,8 +426,16 @@ export function prepareCandidate(
   for (const name of Object.keys(params))
     if (!used.has(name)) fail(`Unused parameter: ${name}.`);
   params[limitName] = Math.min(requested as number, maxRows);
+  if (schema.profile === "catalog") {
+    const all = filterPaths.flat();
+    for (const branch of filterPaths)
+      checkCatalogFilters(branch, question, all);
+  }
+  let cypher = generation.cypher!;
+  for (const { offset, length, text } of edits.reverse())
+    cypher = cypher.slice(0, offset) + text + cypher.slice(offset + length);
   return {
-    cypher: generation.cypher!,
+    cypher,
     parameters: params,
     limit: params[limitName] as number,
   };

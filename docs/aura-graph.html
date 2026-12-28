@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GraphQuery | Phase 4 Aura results</title>
+<style>
+body { margin: 0; padding: 24px; background: #dce7e0; }
+svg { display: block; max-width: 1600px; width: 100%; margin: 0 auto; font-family: Arial, Helvetica, sans-serif; white-space: pre; }
+svg + svg { margin-top: 24px; }
+@page { size: landscape; margin: 8mm; }
+@media print {
+  body { padding: 0; background: white; print-color-adjust: exact; }
+  svg + svg { margin: 0; break-before: page; }
+}
+</style>
+</head>
+<body>
+<!-- Static results of database/aura_report.cypher. No credentials or online access needed. -->
+
+<svg id="catalog" role="img" aria-labelledby="catalog-title" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+<title id="catalog-title">How the catalog connects</title>
+<defs><marker id="arrow1" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path fill="#298161" d="M0 0 8 4 0 8Z"/></marker></defs>
+<rect width="1600" height="900" fill="#f8fbf8"/>
+<rect x="58" y="36" width="36" height="36" rx="9" fill="#196448"/>
+<path d="M69 46 L84 54 L69 62Z" stroke="white" fill="none" stroke-width="2"/>
+<g fill="white"><circle cx="69" cy="46" r="3"/><circle cx="84" cy="54" r="3"/><circle cx="69" cy="62" r="3"/></g>
+<text x="109" y="62" text-anchor="start" font-size="25" font-weight="700" fill="#15352b">GraphQuery</text>
+<text x="1542" y="61" text-anchor="end" font-size="18" font-weight="700" fill="#196448">PHASE 4    /    GRAPH INVENTORY</text>
+
+<path d="M58 92H1542" fill="none" stroke="#c5d8cd" stroke-width="1.5" />
+<text x="58" y="153" text-anchor="start" font-size="43" font-weight="700" fill="#15352b">How the catalog connects</text>
+<text x="58" y="199" text-anchor="start" font-size="26" font-weight="400" fill="#466357">11,329 nodes and 17,338 directed relationships link products to five kinds of records.</text>
+
+<path d="M58 823H1542" fill="none" stroke="#c5d8cd" stroke-width="1.5" />
+<text x="58" y="868" text-anchor="start" font-size="20" font-weight="400" fill="#466357">Each arrow shows the number of links. Several products can share one feature.</text>
+<text x="1542" y="868" text-anchor="end" font-size="19" font-weight="700" fill="#196448">Neo4j Aura    /    Synthetic catalog    ·    01</text>
+<rect x="58" y="342" width="394" height="354" rx="24" fill="#196448" stroke="#196448" stroke-width="1.5"/>
+<text x="94" y="397" text-anchor="start" font-size="30" font-weight="700" fill="#ffffff">Product</text>
+<text x="90" y="484" text-anchor="start" font-size="78" font-weight="700" fill="#ffffff">1,000</text>
+<path d="M94 521H416" fill="none" stroke="#56a07e" stroke-width="1.5" />
+<text x="94" y="576" text-anchor="start" font-size="30" font-weight="700" fill="#ffffff">894</text>
+<text x="180" y="574" text-anchor="start" font-size="23" font-weight="400" fill="#d0efdc">in stock</text>
+<text x="94" y="636" text-anchor="start" font-size="30" font-weight="700" fill="#ffffff">15</text>
+<text x="180" y="634" text-anchor="start" font-size="23" font-weight="400" fill="#d0efdc">without ratings</text>
+<path d="M452 435 C555 435 505 288 636 288 H1114" fill="none" stroke="#298161" stroke-width="2.25" marker-end="url(#arrow1)"/>
+<rect x="635" y="262" width="398" height="52" rx="0" fill="#f8fbf8" stroke="#f8fbf8" stroke-width="1.5"/>
+<text x="644" y="295" text-anchor="start" font-size="21" font-weight="700" fill="#196448">IN_CATEGORY</text>
+<text x="1023" y="295" text-anchor="end" font-size="23" font-weight="700" fill="#15352b">1,000</text>
+<rect x="1120" y="244" width="422" height="88" rx="16" fill="#ffffff" stroke="#c5d8cd" stroke-width="1.5"/>
+<text x="1150" y="297" text-anchor="start" font-size="25" font-weight="700" fill="#15352b">Category</text>
+<text x="1510" y="299" text-anchor="end" font-size="32" font-weight="700" fill="#15352b">15</text>
+<path d="M452 477 C555 477 505 404 636 404 H1114" fill="none" stroke="#298161" stroke-width="2.25" marker-end="url(#arrow1)"/>
+<rect x="635" y="378" width="398" height="52" rx="0" fill="#f8fbf8" stroke="#f8fbf8" stroke-width="1.5"/>
+<text x="644" y="411" text-anchor="start" font-size="21" font-weight="700" fill="#196448">MANUFACTURED_BY</text>
+<text x="1023" y="411" text-anchor="end" font-size="23" font-weight="700" fill="#15352b">1,000</text>
+<rect x="1120" y="360" width="422" height="88" rx="16" fill="#ffffff" stroke="#c5d8cd" stroke-width="1.5"/>
+<text x="1150" y="413" text-anchor="start" font-size="25" font-weight="700" fill="#15352b">Brand</text>
+<text x="1510" y="415" text-anchor="end" font-size="32" font-weight="700" fill="#15352b">50</text>
+<path d="M452 519 C555 519 505 520 636 520 H1114" fill="none" stroke="#298161" stroke-width="2.25" marker-end="url(#arrow1)"/>
+<rect x="635" y="494" width="398" height="52" rx="0" fill="#f8fbf8" stroke="#f8fbf8" stroke-width="1.5"/>
+<text x="644" y="527" text-anchor="start" font-size="21" font-weight="700" fill="#196448">SOLD_BY</text>
+<text x="1023" y="527" text-anchor="end" font-size="23" font-weight="700" fill="#15352b">1,000</text>
+<rect x="1120" y="476" width="422" height="88" rx="16" fill="#ffffff" stroke="#c5d8cd" stroke-width="1.5"/>
+<text x="1150" y="529" text-anchor="start" font-size="25" font-weight="700" fill="#15352b">Seller</text>
+<text x="1510" y="531" text-anchor="end" font-size="32" font-weight="700" fill="#15352b">30</text>
+<path d="M452 561 C555 561 505 636 636 636 H1114" fill="none" stroke="#298161" stroke-width="2.25" marker-end="url(#arrow1)"/>
+<rect x="635" y="610" width="398" height="52" rx="0" fill="#f8fbf8" stroke="#f8fbf8" stroke-width="1.5"/>
+<text x="644" y="643" text-anchor="start" font-size="21" font-weight="700" fill="#196448">HAS_FEATURE</text>
+<text x="1023" y="643" text-anchor="end" font-size="23" font-weight="700" fill="#15352b">4,338</text>
+<rect x="1120" y="592" width="422" height="88" rx="16" fill="#e7f4eb" stroke="#c5d8cd" stroke-width="1.5"/>
+<text x="1150" y="645" text-anchor="start" font-size="25" font-weight="700" fill="#15352b">Feature</text>
+<text x="1510" y="647" text-anchor="end" font-size="32" font-weight="700" fill="#15352b">234</text>
+<path d="M452 603 C555 603 505 752 636 752 H1114" fill="none" stroke="#298161" stroke-width="2.25" marker-end="url(#arrow1)"/>
+<rect x="635" y="726" width="398" height="52" rx="0" fill="#f8fbf8" stroke="#f8fbf8" stroke-width="1.5"/>
+<text x="644" y="759" text-anchor="start" font-size="21" font-weight="700" fill="#196448">HAS_REVIEW</text>
+<text x="1023" y="759" text-anchor="end" font-size="23" font-weight="700" fill="#15352b">10,000</text>
+<rect x="1120" y="708" width="422" height="88" rx="16" fill="#e7f4eb" stroke="#c5d8cd" stroke-width="1.5"/>
+<text x="1150" y="761" text-anchor="start" font-size="25" font-weight="700" fill="#15352b">Review</text>
+<text x="1510" y="763" text-anchor="end" font-size="32" font-weight="700" fill="#15352b">10,000</text>
+</svg>
+
+<svg id="reviews" role="img" aria-labelledby="reviews-title" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+<title id="reviews-title">What sits behind a 4.6-star rating?</title>
+<defs><marker id="arrow2" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path fill="#298161" d="M0 0 8 4 0 8Z"/></marker></defs>
+<rect width="1600" height="900" fill="#f8fbf8"/>
+<rect x="58" y="36" width="36" height="36" rx="9" fill="#196448"/>
+<path d="M69 46 L84 54 L69 62Z" stroke="white" fill="none" stroke-width="2"/>
+<g fill="white"><circle cx="69" cy="46" r="3"/><circle cx="84" cy="54" r="3"/><circle cx="69" cy="62" r="3"/></g>
+<text x="109" y="62" text-anchor="start" font-size="25" font-weight="700" fill="#15352b">GraphQuery</text>
+<text x="1542" y="61" text-anchor="end" font-size="18" font-weight="700" fill="#196448">PHASE 4    /    PRODUCT DETAIL</text>
+
+<path d="M58 92H1542" fill="none" stroke="#c5d8cd" stroke-width="1.5" />
+<text x="58" y="153" text-anchor="start" font-size="43" font-weight="700" fill="#15352b">What sits behind a 4.6-star rating?</text>
+<text x="58" y="199" text-anchor="start" font-size="26" font-weight="400" fill="#466357">SoundWave Pro has 240 reviews. 15 give it one or two stars, including 13 from verified buyers.</text>
+
+<path d="M58 823H1542" fill="none" stroke="#c5d8cd" stroke-width="1.5" />
+<text x="58" y="868" text-anchor="start" font-size="20" font-weight="400" fill="#466357">The stored rating is the mean of all reviews, rounded to one decimal place.</text>
+<text x="1542" y="868" text-anchor="end" font-size="19" font-weight="700" fill="#196448">Neo4j Aura    /    Synthetic catalog    ·    02</text>
+<path d="M620 441.5 C544 441.5 565 282 473 282" fill="none" stroke="#298161" stroke-width="2.25" marker-end="url(#arrow2)"/>
+<rect x="58" y="237" width="409" height="90" rx="16" fill="#ffffff" stroke="#c5d8cd" stroke-width="1.5"/>
+<text x="82" y="272" text-anchor="start" font-size="17" font-weight="700" fill="#196448">IN_CATEGORY</text>
+<text x="82" y="305" text-anchor="start" font-size="24" font-weight="700" fill="#15352b">Headphones</text>
+<path d="M620 486.5 C544 486.5 565 389 473 389" fill="none" stroke="#298161" stroke-width="2.25" marker-end="url(#arrow2)"/>
+<rect x="58" y="344" width="409" height="90" rx="16" fill="#ffffff" stroke="#c5d8cd" stroke-width="1.5"/>
+<text x="82" y="379" text-anchor="start" font-size="17" font-weight="700" fill="#196448">MANUFACTURED_BY</text>
+<text x="82" y="412" text-anchor="start" font-size="24" font-weight="700" fill="#15352b">SoundWave</text>
+<path d="M620 531.5 C544 531.5 565 496 473 496" fill="none" stroke="#298161" stroke-width="2.25" marker-end="url(#arrow2)"/>
+<rect x="58" y="451" width="409" height="90" rx="16" fill="#ffffff" stroke="#c5d8cd" stroke-width="1.5"/>
+<text x="82" y="486" text-anchor="start" font-size="17" font-weight="700" fill="#196448">SOLD_BY</text>
+<text x="82" y="519" text-anchor="start" font-size="24" font-weight="700" fill="#15352b">Sunridge Market</text>
+<path d="M620 576.5 C544 576.5 565 687 473 687" fill="none" stroke="#298161" stroke-width="2.25" marker-end="url(#arrow2)"/>
+<rect x="58" y="574" width="409" height="226" rx="16" fill="#ffffff" stroke="#c5d8cd" stroke-width="1.5"/>
+<text x="82" y="610" text-anchor="start" font-size="17" font-weight="700" fill="#196448">HAS_FEATURE</text>
+<text x="82" y="646" text-anchor="start" font-size="22" font-weight="400" fill="#15352b">On-ear fit</text>
+<text x="82" y="679" text-anchor="start" font-size="22" font-weight="400" fill="#15352b">Wireless</text>
+<text x="82" y="712" text-anchor="start" font-size="22" font-weight="400" fill="#15352b">Noise cancellation</text>
+<text x="82" y="745" text-anchor="start" font-size="22" font-weight="400" fill="#15352b">40 h battery life</text>
+<text x="82" y="778" text-anchor="start" font-size="22" font-weight="400" fill="#15352b">Bluetooth connection</text>
+<rect x="620" y="388" width="352" height="242" rx="20" fill="#196448" stroke="#196448" stroke-width="1.5"/>
+<text x="646" y="434" text-anchor="start" font-size="18" font-weight="700" fill="#d0efdc">PRODUCT    /    P0211</text>
+<text x="646" y="490" text-anchor="start" font-size="33" font-weight="700" fill="#ffffff">SoundWave Pro</text>
+<text x="646" y="539" text-anchor="start" font-size="24" font-weight="400" fill="#ffffff">₹4,499   ·   In stock</text>
+<text x="646" y="591" text-anchor="start" font-size="24" font-weight="700" fill="#d0efdc">4.6 out of 5 stars</text>
+<path d="M972 509H1092" fill="none" stroke="#298161" stroke-width="2.25" marker-end="url(#arrow2)"/>
+<rect x="1098" y="237" width="444" height="563" rx="16" fill="#ffffff" stroke="#c5d8cd" stroke-width="1.5"/>
+<text x="1126" y="278" text-anchor="start" font-size="17" font-weight="700" fill="#196448">HAS_REVIEW</text>
+<text x="1126" y="323" text-anchor="start" font-size="28" font-weight="700" fill="#15352b">240 customer reviews</text>
+<text x="1126" y="378" text-anchor="start" font-size="21" font-weight="400" fill="#466357">5 stars</text>
+<rect x="1210" y="362" width="235" height="15" rx="4" fill="#e8efea" stroke="#e8efea" stroke-width="1.5"/>
+<rect x="1210" y="362" width="187" height="15" rx="3" fill="#196448" stroke="#196448" stroke-width="1.5"/>
+<text x="1512" y="378" text-anchor="end" font-size="23" font-weight="700" fill="#15352b">191</text>
+<text x="1126" y="428" text-anchor="start" font-size="21" font-weight="400" fill="#466357">4 stars</text>
+<rect x="1210" y="412" width="235" height="15" rx="4" fill="#e8efea" stroke="#e8efea" stroke-width="1.5"/>
+<rect x="1210" y="412" width="22" height="15" rx="3" fill="#196448" stroke="#196448" stroke-width="1.5"/>
+<text x="1512" y="428" text-anchor="end" font-size="23" font-weight="700" fill="#15352b">22</text>
+<text x="1126" y="478" text-anchor="start" font-size="21" font-weight="400" fill="#466357">3 stars</text>
+<rect x="1210" y="462" width="235" height="15" rx="4" fill="#e8efea" stroke="#e8efea" stroke-width="1.5"/>
+<rect x="1210" y="462" width="12" height="15" rx="3" fill="#196448" stroke="#196448" stroke-width="1.5"/>
+<text x="1512" y="478" text-anchor="end" font-size="23" font-weight="700" fill="#15352b">12</text>
+<text x="1126" y="528" text-anchor="start" font-size="21" font-weight="400" fill="#466357">2 stars</text>
+<rect x="1210" y="512" width="235" height="15" rx="4" fill="#e8efea" stroke="#e8efea" stroke-width="1.5"/>
+<rect x="1210" y="512" width="10" height="15" rx="3" fill="#b25c28" stroke="#b25c28" stroke-width="1.5"/>
+<text x="1512" y="528" text-anchor="end" font-size="23" font-weight="700" fill="#15352b">10</text>
+<text x="1126" y="578" text-anchor="start" font-size="21" font-weight="400" fill="#466357">1 star</text>
+<rect x="1210" y="562" width="235" height="15" rx="4" fill="#e8efea" stroke="#e8efea" stroke-width="1.5"/>
+<rect x="1210" y="562" width="5" height="15" rx="3" fill="#b25c28" stroke="#b25c28" stroke-width="1.5"/>
+<text x="1512" y="578" text-anchor="end" font-size="23" font-weight="700" fill="#15352b">5</text>
+<path d="M1126 610H1512" fill="none" stroke="#c5d8cd" stroke-width="1.5" />
+<text x="1126" y="655" text-anchor="start" font-size="22" font-weight="700" fill="#98481e">13 verified negative reviews</text>
+<text x="1126" y="694" text-anchor="start" font-size="19" font-weight="700" fill="#466357">1 star</text>
+<text x="1210" y="694" text-anchor="start" font-size="20" font-weight="400" fill="#15352b">“Too many issues”</text>
+<text x="1126" y="730" text-anchor="start" font-size="19" font-weight="700" fill="#466357">2 stars</text>
+<text x="1210" y="730" text-anchor="start" font-size="20" font-weight="400" fill="#15352b">“Needs improvement”</text>
+<text x="1126" y="766" text-anchor="start" font-size="19" font-weight="700" fill="#466357">2 stars</text>
+<text x="1210" y="766" text-anchor="start" font-size="20" font-weight="400" fill="#15352b">“Poor value”</text>
+</svg>
+</body>
+</html>
