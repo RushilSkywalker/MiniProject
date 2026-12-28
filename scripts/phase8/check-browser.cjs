@@ -1,5 +1,5 @@
 // Offline uses no network. The production and live (temporary presentation)
-// options each make two real searches using the matching private code.
+// options each make two real searches. Only the temporary link uses a code.
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
@@ -76,12 +76,12 @@ if (mode === "live")
       assert.equal(await examples.count(), 5);
       console.log("Page ready", width, Date.now() - clock, "ms");
       await checkWidth();
-      if (live) {
+      if (production) {
+        assert.equal(await page.locator("#access-code").count(), 0);
+      } else if (live) {
         assert(await page.locator("#access-code").isVisible());
         const code = readFileSync(
-          production
-            ? ".local-graphquery/production-access-code.txt"
-            : ".local-graphquery/access-code.txt",
+          ".local-graphquery/access-code.txt",
           "utf8",
         ).trim();
         const address = new URL(page.url());
@@ -108,6 +108,10 @@ if (mode === "live")
         await ask.click();
         if (changed) {
           const response = await changed;
+          if (production) {
+            assert.equal(response.request().headers().authorization, undefined);
+            assert.equal(response.headers().ratelimit, undefined);
+          }
           assert.equal(response.status(), 200);
           const data = await response.json();
           assert.equal(data.status, "success");

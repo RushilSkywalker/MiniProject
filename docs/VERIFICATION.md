@@ -1,6 +1,12 @@
 # Verification record
 
-## Phase 8 hosted live deployment
+## Public search and daily quota
+
+- The public catalog uses one shared Redis counter per UTC day. Tests simulate 100 accepted reservations from one address and verify that the next request from a different address reaches the global limit. Invalid requests and disallowed origins do not reserve slots.
+- Against an isolated key on the free Redis service, three requests competed for the last slot. One reservation succeeded and two returned `DAILY_LIMIT`. The count stopped at 100. The test key was removed.
+- Run `node scripts/phase8/check-browser.cjs production` to check two browser sizes, the absence of the access field and authorization header, and live results. This spends two daily slots and uses model credits.
+
+## Earlier code-protected Phase 8 deployment
 
 - The independent build verified 1,000 products and 10,000 linked reviews in a read-only Neo4j database. The embedded adapter replayed 120 saved cases including 108 database reads. It rejected a write plan and an unknown label. All 189 application tests, including the three connected tests, and 33 Python tests passed.
 - On the [production domain](https://miniproject-one-pink.vercel.app/), the health endpoint reported live mode and required an access code. An unauthenticated query returned HTTP 401. A valid code with an empty payload returned HTTP 400.

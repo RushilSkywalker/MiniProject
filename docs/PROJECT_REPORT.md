@@ -46,7 +46,7 @@ Ten of the 15 misses involved combined filters. Following prompt and validation 
 
 ## Phase 7 improvements
 
-We moved product results above the technical details, added ten-row pages and let shoppers hide identical specifications when comparing two products. Users can cancel a search or edit an unclear question. The backend checks recognized filters across query alternatives, limits simultaneous requests and asks for a private access code in hosted live mode.
+We moved product results above the technical details, added ten-row pages and let shoppers hide identical specifications when comparing two products. Users can cancel a search or edit an unclear question. The backend checks recognized filters across query alternatives and limits simultaneous requests.
 
 We shortened the model instructions and switched both calls to GPT-6 Luna. We prepared 20 new questions using answers computed from the synthetic CSV files. The live workflow matched all 20 on the first attempt, including one empty result, one clarification and one unsupported request. The median local HTTP response time was 5.00 seconds. This smaller test used different questions and a different model from Phase 6. We report the experiments separately. See the [test evidence and deployment checks](PHASE_7_READINESS.md).
 
@@ -54,15 +54,15 @@ We shortened the model instructions and switched both calls to GPT-6 Luna. We pr
 
 The [hosted application](https://miniproject-one-pink.vercel.app/) accepts new questions in English. At deployment, the build checks the synthetic catalog and creates a Neo4j Community database containing 1,000 products and 10,000 reviews. The server opens this copy in read-only mode. It runs the approved Cypher query using embedded Neo4j without exposing any database ports. Each deployment captures a fixed catalog, so a catalog update requires a new deployment. The project computer can be switched off.
 
-A project code protects the search API. A private Vercel Blob counter reserves up to 40 searches per UTC day across all visitors before model calls. The free hosting plan has usage limits, and OpenAI requests use separate API credits. The desktop browser test found only BeatLite Air for a budget below ₹4,000. At the phone width a ₹5,000 threshold also included SoundWave Pro. The [deployment guide](PHASE_8_DEPLOYMENT.md) covers access, repeatable checks and the classroom backup.
+The public search API requires no access code and applies no IP or device quota. An atomic Redis counter reserves up to 100 searches per UTC day across all visitors before model calls. A single visitor can use the entire daily allowance. The free hosting plan has usage limits, and OpenAI requests use separate API credits. The desktop browser test found only BeatLite Air for a budget below ₹4,000. At the phone width a ₹5,000 threshold also included SoundWave Pro. The [deployment guide](PHASE_8_DEPLOYMENT.md) covers access, repeatable checks and the classroom backup.
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    U[React question form] --> A[Express API: input validation and rate limit]
+    U[React question form] --> A[Express API: input and capacity checks]
     A --> S[Mode-specific schema service]
-    S -->|Hosted live| K{Code valid and daily slot reserved?}
+    S -->|Hosted live| K{Daily search slot reserved?}
     K -->|Yes| L{Read-only access verified?}
     K -->|No| E
     S -->|Local live| L

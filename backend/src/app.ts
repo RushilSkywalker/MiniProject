@@ -25,7 +25,7 @@ import {
 import { runWorkflow } from "./services/workflow.js";
 import { presentationPage } from "./presentation.js";
 import { embeddedCatalog } from "./services/embedded.js";
-import { reserveSearch } from "./services/budget.js";
+import { dailyLimit, reserveSearch } from "./services/budget.js";
 const requestSchema = z
   .object({
     question: z
@@ -58,8 +58,10 @@ export function createApp(
       );
     assertLiveConfig(config);
   }
+  // Only the hosted snapshot reserves from the shared daily allowance.
+  // Keep access controls on private connections to other databases.
   const restricted =
-    live && (hosted || presentation || !!config.LIVE_ACCESS_CODE);
+    live && !embedded && (hosted || presentation || !!config.LIVE_ACCESS_CODE);
   let searchesLeft = 40;
   let client: ReturnType<typeof createOpenAI> | undefined;
   let cachedSchema: ReturnType<typeof loadSchema> | undefined;
@@ -96,43 +98,43 @@ export function createApp(
     error: { code, message },
     elapsedMs: 0,
   });
-  app.use(
-    "/api/query",
-    rateLimit({
-      windowMs: 60000,
-      limit: 20,
-      keyGenerator: (req) => {
-        // Only trust the proxy belonging to the selected deployment target.
-        const visitor = hosted
-          ? req.get("x-vercel-forwarded-for")
-          : presentation && cloudflare
-            ? req.get("cf-connecting-ip")
-            : undefined;
-        return ipKeyGenerator(
-          visitor && isIP(visitor)
-            ? visitor
-            : (req.socket.remoteAddress ?? "127.0.0.1"),
-        );
-      },
-      standardHeaders: "draft-8",
-      legacyHeaders: false,
-      handler: (_req, res) => {
-        res
-          .status(429)
-          .json(
-            errorBody(
-              "RATE_LIMIT",
-              "Too many requests. Wait a minute and try again.",
-            ),
+  if (!embedded)
+    app.use(
+      "/api/query",
+      rateLimit({
+        windowMs: 60000,
+        limit: 20,
+        keyGenerator: (req) => {
+          // Only trust the proxy belonging to the selected deployment target.
+          const visitor = hosted
+            ? req.get("x-vercel-forwarded-for")
+            : presentation && cloudflare
+              ? req.get("cf-connecting-ip")
+              : undefined;
+          return ipKeyGenerator(
+            visitor && isIP(visitor)
+              ? visitor
+              : (req.socket.remoteAddress ?? "127.0.0.1"),
           );
-      },
-    }),
-  );
+        },
+        standardHeaders: "draft-8",
+        legacyHeaders: false,
+        handler: (_req, res) => {
+          res
+            .status(429)
+            .json(
+              errorBody(
+                "RATE_LIMIT",
+                "Too many requests. Wait a minute and try again.",
+              ),
+            );
+        },
+      }),
+    );
   app.use(
     "/api/query",
     (req, res, next) => {
-      // Browser cross-site requests are unnecessary. Production also requires
-      // the private tester code, regardless of the Origin header.
+      // Browser searches should originate from this site.
       const origin = req.get("origin");
       if (
         origin &&
@@ -182,6 +184,7 @@ export function createApp(
         mode: config.APP_MODE,
         configured: true,
         requiresAccessCode: restricted,
+        ...(embedded ? { dailyLimit } : {}),
         connectivity: "not_checked",
         schemaName: schema.name,
         maxRows: config.MAX_RESULT_ROWS,

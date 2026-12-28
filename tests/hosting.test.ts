@@ -1,122 +1,160 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
-import { get, put, BlobPreconditionFailedError } from "@vercel/blob";
 import { reserveSearch } from "../backend/src/services/budget.js";
 import { createApp } from "../backend/src/app.js";
 import { assertLiveConfig, loadConfig } from "../backend/src/config.js";
 import * as models from "../backend/src/services/openai.js";
+import * as catalog from "../backend/src/services/embedded.js";
+import { AppError } from "../backend/src/errors.js";
 
-vi.mock("@vercel/blob", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@vercel/blob")>()),
-  get: vi.fn(),
-  put: vi.fn(),
-}));
 const cfg = loadConfig({
   APP_MODE: "live",
   CATALOG_SOURCE: "embedded",
   OPENAI_API_KEY: "fixture",
-  LIVE_ACCESS_CODE: "project-access-code-for-tests-only",
-});
-const count = (n: string) => ({
-  statusCode: 200 as const,
-  stream: new Response(n).body!,
-  headers: new Headers(),
-  blob: {
-    etag: "v" + n,
-    pathname: "",
-    contentType: "text/plain",
-    size: n.length,
-    uploadedAt: new Date(),
-    url: "",
-    downloadUrl: "",
-    contentDisposition: "",
-    cacheControl: "no-store",
-  },
 });
 const reserve = () => reserveSearch(new AbortController().signal);
+const store = vi.fn();
+const endpoint = "https://test-only.upstash.io";
 beforeEach(() => {
+  vi.stubEnv("KV_REST_API_URL", endpoint);
+  vi.stubEnv("KV_REST_API_TOKEN", "test-only");
+  vi.stubGlobal("fetch", store);
+});
+afterEach(() => {
   vi.restoreAllMocks();
-  vi.resetAllMocks();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  store.mockReset();
 });
 describe("Daily allowance", () => {
-  it("creates a private counter without overwriting another first request", async () => {
-    vi.mocked(get).mockResolvedValueOnce(null);
+  it("accepts slot 100 and blocks the next request", async () => {
+    store
+      .mockResolvedValueOnce(Response.json({ result: 100 }))
+      .mockResolvedValueOnce(Response.json({ result: 0 }));
     await reserve();
-    expect(put).toHaveBeenCalledWith(
-      expect.stringMatching(/^graphquery\/usage\/\d{4}-\d{2}-\d{2}\.txt$/),
-      "1",
-      expect.objectContaining({
-        allowOverwrite: false,
-        access: "private",
-        addRandomSuffix: false,
-      }),
-    );
-  });
-  it("re-reads a concurrent update and cannot spend the last slot twice", async () => {
-    vi.mocked(get)
-      .mockResolvedValueOnce(count("39"))
-      .mockResolvedValueOnce(count("40"));
-    vi.mocked(put).mockRejectedValueOnce(new BlobPreconditionFailedError());
-    await expect(reserve()).rejects.toMatchObject({ code: "DAILY_LIMIT" });
-    expect(put).toHaveBeenCalledTimes(1);
-    expect(put).toHaveBeenCalledWith(
+    await expect(reserve()).rejects.toMatchObject({
+      code: "DAILY_LIMIT",
+      httpStatus: 429,
+    });
+    const [url, options] = store.mock.calls[0];
+    expect(url).toBe(endpoint);
+    expect(JSON.parse(options.body)).toEqual([
+      "EVAL",
       expect.any(String),
-      "40",
-      expect.objectContaining({ ifMatch: "v39" }),
-    );
-    expect(get).toHaveBeenCalledWith(
-      expect.any(String),
-      expect.objectContaining({ useCache: false }),
-    );
+      1,
+      expect.stringMatching(/^graphquery:usage:\d{4}-\d{2}-\d{2}$/),
+      100,
+    ]);
   });
-  it("rejects a broken counter or storage outage", async () => {
-    vi.mocked(get)
-      .mockResolvedValueOnce(count("bad"))
-      .mockRejectedValueOnce(Error());
-    for (let n = 0; n < 2; n++)
+  it("starts a fresh shared key at midnight UTC", async () => {
+    store.mockImplementation(async () => Response.json({ result: 1 }));
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2026-12-31T23:59:59Z"));
+      await reserve();
+      vi.setSystemTime(new Date("2027-01-01T00:00:00Z"));
+      await reserve();
+      expect(
+        store.mock.calls.map(([, opts]) => JSON.parse(opts.body)[3]),
+      ).toEqual(["graphquery:usage:2026-12-31", "graphquery:usage:2027-01-01"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("stops on a malformed counter or storage outage without retrying", async () => {
+    for (const result of [null, "1", 101, -1, 1.5]) {
+      store.mockResolvedValueOnce(Response.json({ result }));
       await expect(reserve()).rejects.toMatchObject({
         code: "BUDGET_UNAVAILABLE",
       });
-    expect(put).not.toHaveBeenCalled();
+    }
+    store.mockRejectedValueOnce(Error());
+    await expect(reserve()).rejects.toMatchObject({
+      code: "BUDGET_UNAVAILABLE",
+    });
+    expect(store).toHaveBeenCalledTimes(6);
+  });
+  it("never transmits credentials to an unrecognized host", async () => {
+    vi.stubEnv("KV_REST_API_URL", "https://not.upstash.io.example.com");
+    await expect(reserve()).rejects.toMatchObject({
+      code: "BUDGET_UNAVAILABLE",
+    });
+    expect(store).not.toHaveBeenCalled();
   });
 });
-describe("Hosted Neo4j snapshot", () => {
-  it("requires hosted access and rejects external database credentials", () => {
+describe("Public hosted catalog", () => {
+  it("allows anonymous hosted search and rejects external database credentials", () => {
     expect(() => assertLiveConfig(cfg, true)).not.toThrow();
     expect(() => assertLiveConfig(cfg)).toThrow();
     for (const change of [
       { NEO4J_USERNAME: "importer" },
       { NEO4J_PASSWORD: "writer" },
       { NEO4J_URI: "neo4j+s://example.com" },
-      { LIVE_ACCESS_CODE: "" },
       { OPENAI_API_KEY: "" },
     ])
       expect(() => assertLiveConfig({ ...cfg, ...change }, true)).toThrow();
   });
-  it("checks identity and input before storage, storage before the model", async () => {
+  it("checks input and origin before the shared allowance and model", async () => {
     const client = vi.spyOn(models, "createOpenAI");
     const { app, close } = createApp(cfg, undefined, { hosted: true });
     const send = () => request(app).post("/api/query");
     const valid = { question: "Find headphones under 4000" };
-    const auth = "Bearer " + cfg.LIVE_ACCESS_CODE;
     await request(app)
       .get("/api/health")
       .expect(200)
       .expect((r) =>
         expect(r.body).toMatchObject({
-          requiresAccessCode: true,
+          requiresAccessCode: false,
+          dailyLimit: 100,
           mode: "live",
         }),
       );
-    await send().send(valid).expect(401);
-    await send().set("Authorization", auth).send({}).expect(400);
-    expect(get).not.toHaveBeenCalled();
-    vi.mocked(get)
-      .mockResolvedValueOnce(count("40"))
+    await send()
+      .set("Origin", "https://unrelated.example.org")
+      .send(valid)
+      .expect(403);
+    await send().send({}).expect(400);
+    expect(store).not.toHaveBeenCalled();
+    store
+      .mockResolvedValueOnce(Response.json({ result: 0 }))
       .mockRejectedValueOnce(Error());
-    await send().set("Authorization", auth).send(valid).expect(429);
-    await send().set("Authorization", auth).send(valid).expect(503);
+    await send()
+      .send(valid)
+      .expect(429)
+      .expect((r) => expect(r.body.error.code).toBe("DAILY_LIMIT"));
+    await send().send(valid).expect(503);
     expect(client).not.toHaveBeenCalled();
+    await close();
+  });
+  it("uses all 100 slots from one IP and shares the cap with other IPs", async () => {
+    // Stop after the reservation. Never run Java or make a real model call.
+    const connect = vi
+      .fn()
+      .mockRejectedValue(new AppError("DATABASE_CONNECTION", "Test stop", 502));
+    vi.spyOn(catalog, "embeddedCatalog").mockReturnValue({
+      connect,
+      close: async () => {},
+    });
+    const { app, close } = createApp(cfg, undefined, { hosted: true });
+    let used = 0;
+    store.mockImplementation(async () =>
+      Response.json({ result: used < 100 ? ++used : 0 }),
+    );
+    const send = (ip: string) =>
+      request(app)
+        .post("/api/query")
+        .set("X-Vercel-Forwarded-For", ip)
+        .send({ question: "headphones" });
+    for (let i = 0; i < 100; i++) {
+      const response = await send("192.0.2.1").expect(502);
+      expect(response.headers.ratelimit).toBeUndefined();
+    }
+    const response = await send("192.0.2.2").expect(429);
+    expect(response.body.error.code).toBe("DAILY_LIMIT");
+    expect(connect).toHaveBeenCalledTimes(100);
+    const commands = store.mock.calls.map(([, opts]) => opts.body);
+    expect(new Set(commands).size).toBe(1);
+    expect(commands[0]).not.toContain("192.0.2.");
     await close();
   });
 });

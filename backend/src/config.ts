@@ -29,6 +29,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
 }
 export function assertLiveConfig(config: Config, hosted = false) {
   if (
+    config.CATALOG_SOURCE === "driver" &&
     (hosted || config.LIVE_ACCESS_CODE) &&
     (!/^[!-~]{24,128}$/.test(config.LIVE_ACCESS_CODE) ||
       [config.OPENAI_API_KEY, config.NEO4J_PASSWORD].includes(

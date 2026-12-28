@@ -29,7 +29,6 @@
   "dependencies": {
     "@fontsource-variable/manrope": "5.2.8",
     "@tailwindcss/vite": "4.3.3",
-    "@vercel/blob": "3.0.1",
     "cors": "2.8.5",
     "dotenv": "17.2.3",
     "express": "5.1.0",

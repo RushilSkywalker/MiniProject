@@ -16,7 +16,7 @@ The [Phase 7 readiness guide](docs/PHASE_7_READINESS.md) covers the updated inte
 
 ## Phase 8 · Present the project
 
-- Open [GraphQuery Live](https://miniproject-one-pink.vercel.app/), enter the private project access code and ask an English product question. The five examples are editable. Hosting runs independently of the project Mac.
+- Open [GraphQuery Live](https://miniproject-one-pink.vercel.app/) and ask an English product question directly. The five examples are editable. Hosting runs independently of the project Mac.
 - As an optional fallback, run `npm run present` on the configured project Mac for a temporary, code-protected HTTPS link to the live catalog. Open `.local-graphquery/access-code.txt` locally. The Mac must stay awake. Control+C ends sharing.
 - Run `npm run backup` and open `output/offline/GraphQuery.html` for the standalone demo. It works without a network, API key, database or local server.
 
@@ -46,17 +46,17 @@ npm run build      # type checks + Vite frontend + compiled backend
 npm start          # serves the built UI and API at http://127.0.0.1:3001
 ```
 
-`npm install` is also supported; `npm ci` reproduces the committed lockfile. The development Vite proxy targets port 3001. If changing `PORT` for development, update the proxy in `vite.config.ts` too. Production uses the same Express origin. Express binds to localhost. The serverless handler requires an access code for live searches. Use the [hosting checklist](docs/PHASE_7_READINESS.md#hosting-options) for a private preview.
+`npm install` is also supported; `npm ci` reproduces the committed lockfile. The development Vite proxy targets port 3001. If changing `PORT` for development, update the proxy in `vite.config.ts` too. Production uses the same Express origin. Express binds to localhost. The public catalog accepts anonymous searches. The [hosting checklist](docs/PHASE_7_READINESS.md#hosting-options) covers private driver-based deployments.
 
 ## Production on Vercel Hobby
 
-The hosted app builds a read-only Neo4j Community snapshot from the validated catalog. A Vercel Function runs Cypher against that snapshot. No local server, tunnel or Aura login is needed. A private Vercel Blob counter limits the whole project to 40 accepted requests per UTC day. Each approved search normally makes two OpenAI requests using existing credits.
+The hosted app builds a read-only Neo4j Community snapshot from the validated catalog. A Vercel Function runs Cypher against that snapshot. No local server, tunnel or Aura login is needed. A private Upstash Redis counter allows 100 accepted searches across the entire site per UTC day, resetting at 05:30 IST. There is no IP or device limit, so one visitor can use all 100. Each approved search normally makes two OpenAI requests using existing credits.
 
 See the [deployment guide](docs/PHASE_8_DEPLOYMENT.md) for configuration, verification, recovery and the offline backup. A clean checkout with no production settings defaults to demo mode.
 
 ## Stack and layout
 
-React 19 + Vite + Tailwind CSS 4; Node.js + Express 5; TypeScript; official OpenAI and Neo4j SDKs; Zod validation; Vitest + Supertest. Manrope fonts are bundled locally, with Lucide icons. Hosted live mode uses a shared access code. There are no individual user accounts.
+React 19 + Vite + Tailwind CSS 4; Node.js + Express 5; TypeScript; official OpenAI and Neo4j SDKs; Zod validation; Vitest + Supertest. Manrope fonts are bundled locally, with Lucide icons. Public searches require no sign-in or project code.
 
 | Location | Responsibility |
 | --- | --- |
@@ -123,7 +123,7 @@ No frontend or orchestration changes are needed for a different domain. The supp
 | --- | --- |
 | `APP_MODE` | Defaults to `demo`. Use `live` for new queries. |
 | `CATALOG_SOURCE` | Defaults to `driver`. Use `embedded` for the hosted catalog. |
-| `BLOB_READ_WRITE_TOKEN` | Vercel private storage connection for the hosted daily allowance |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Private Upstash Redis connection for the shared daily allowance |
 | `OPENAI_API_KEY` | Required only in live; server secret |
 | `OPENAI_GENERATION_MODEL` | `gpt-6-luna`; generation model, configurable |
 | `OPENAI_VALIDATION_MODEL` | `gpt-6-luna`; independent review model, configurable |
@@ -135,7 +135,7 @@ No frontend or orchestration changes are needed for a different domain. The supp
 | `MAX_RESULT_ROWS` | `100`; integer 1–1000 |
 | `NEO4J_QUERY_TIMEOUT_MS` | `10000`; integer 100–60000, applied to planning and execution separately |
 | `LIVE_CONCURRENCY` | Default 3 concurrent live requests per process, adjustable from 1 to 10 |
-| `LIVE_ACCESS_CODE` | Required for hosted live queries. Use a unique random code of 24–128 visible ASCII characters. Optional on localhost. |
+| `LIVE_ACCESS_CODE` | Only required for private hosted driver mode. Unused by the public embedded catalog. |
 | `PORT` | `3001`; backend listening port |
 | `FRONTEND_ORIGIN` | `http://127.0.0.1:5173`; development CORS origin |
 
@@ -291,14 +291,15 @@ A successful response contains these fields (elapsed time varies):
 }
 ```
 
-`generation` is the model output; `candidate` is the finalized query and bound parameters used for review/execution. HTTP 200 can also carry `empty`, `unsupported`, `clarification_required`, or `rejected`; only successful retrieval has `ok: true`. Errors contain `ok:false`, `mode`, `status:error`, `message`, `elapsedMs`, and `error:{code,message}`; pipeline errors retain available query/review evidence. No credentials or internal stack traces are returned. Input errors use 400, missing or invalid access codes 401, disallowed origins 403, oversized requests 413, restrictions 422, request limits 429, configuration problems 503, upstream connection failures 502 and timeouts 504. Each process accepts up to 20 requests per observed client address per minute and JSON bodies up to 16 KB. No raw-Cypher execution route exists.
+`generation` is the model output; `candidate` is the finalized query and bound parameters used for review/execution. HTTP 200 can also carry `empty`, `unsupported`, `clarification_required`, or `rejected`; only successful retrieval has `ok: true`. Errors contain `ok:false`, `mode`, `status:error`, `message`, `elapsedMs`, and `error:{code,message}`; pipeline errors retain available query/review evidence. No credentials or internal stack traces are returned. Input errors use 400, invalid private presentation codes 401, disallowed origins 403, oversized requests 413, restrictions 422, request limits 429, configuration problems 503, upstream connection failures 502 and timeouts 504. The public catalog shares a global daily quota. JSON bodies are limited to 16 KB. No raw-Cypher execution route exists.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
 | Cannot reach backend | Run `npm run dev` from repository root; ensure ports 3001/5173 are free |
-| `ACCESS_CODE` | Enter the private tester code. Never enter the OpenAI key or database password. |
+| `DAILY_LIMIT` | The 100 shared searches have been used. Try again after 05:30 IST. |
+| `BUDGET_UNAVAILABLE` | Check the production Redis connection before retrying. |
 | `BUSY` | Wait five seconds, then try again. |
 | Missing live configuration | Fill `.env`, set live schema path, restart backend |
 | Invalid schema | Match the documented format and identifiers; ensure file exists |
