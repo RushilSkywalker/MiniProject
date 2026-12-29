@@ -52,13 +52,13 @@ function reply(n) {
         assert(w <= width, tag + " " + w + " > " + width);
       };
       const input = p.locator("textarea"),
-        ask = p.getByRole("button", { name: "Ask GraphQuery" }),
+        ask = p.getByRole("button", { name: "Search", exact: true }),
         example = p.locator(".example-list button").first();
       await p.goto(url);
       await example.click();
       await ask.click();
-      await p.waitForSelector("table");
-      assert.equal(await p.locator("tbody tr").count(), 2);
+      await p.waitForSelector(".has-inspector .product");
+      assert.equal(await p.locator(".product").count(), 2);
       await fits("demo");
       const token = "only-for-the-browser-test";
       let counter = 0,
@@ -99,16 +99,20 @@ function reply(n) {
       await example.click();
       await p.fill("#access-code", token);
       await input.press("Control+Enter");
-      await p.waitForSelector("table");
+      await p.waitForSelector(".has-inspector .product");
       assert.equal(auth, "Bearer " + token);
-      assert.equal(await p.locator("tbody tr").count(), 10);
+      assert.equal(await p.locator(".product").count(), 6);
       await fits("live");
-      await p.getByLabel("Next page").click();
-      assert.equal(await p.locator("tbody tr").count(), 8);
-      await p.getByLabel("Previous page").click();
-      assert.equal(await p.locator("tbody tr").count(), 10);
-      await p.getByText("View Cypher").click();
+      await p.locator(".collection").getByLabel("Next page").click();
+      await p.getByText("7–12 of 18").waitFor();
+      await p.locator(".collection").getByLabel("Previous page").click();
+      await p.getByText("1–6 of 18").waitFor();
+      if (width <= 800) await p.getByText("View Cypher").click();
       await p.waitForSelector("pre");
+      await p.locator("summary").filter({ hasText: "Database rows" }).click();
+      assert.equal(await p.locator(".inspector tbody tr").count(), 10);
+      await p.locator(".inspector").getByLabel("Next page").click();
+      assert.equal(await p.locator(".inspector tbody tr").count(), 8);
       await fits("cypher");
       const run = async (n) => {
         mode = n;
@@ -117,16 +121,19 @@ function reply(n) {
       };
       await run(17);
       await p.waitForSelector("table.comparison");
-      const count = await p.locator("tbody tr").count();
+      const count = await p.locator(".comparison tbody tr").count();
       await p.getByLabel("Show differences only").check();
-      assert((await p.locator("tbody tr").count()) < count);
+      assert((await p.locator(".comparison tbody tr").count()) < count);
       await fits("comparison");
       await run(18);
       await p.waitForSelector('td[data-column="feedback"]');
       await fits("reviews");
       await run(14);
       await p.getByText("No matching records").waitFor();
-      assert.equal(await p.locator("table").count(), 0);
+      assert.equal(
+        await p.locator(".collection table,.collection .product").count(),
+        0,
+      );
       await run(19);
       await p.getByText("Edit your question").click();
       assert(await input.evaluate((el) => el === document.activeElement));

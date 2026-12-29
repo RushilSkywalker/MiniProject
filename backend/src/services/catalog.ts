@@ -110,7 +110,17 @@ const kinds = [
   "Resistance band",
   "Kettlebell",
 ];
+const sensorTypes: [RegExp, string][] = [
+  [/\bfull[ -]frame\b/i, "Full frame"],
+  [/\baps[ -]?c\b/i, "APS-C"],
+  [/\bmicro[ -]four[ -]thirds\b/i, "Micro Four Thirds"],
+  [/\b1[ -]inch\b/i, "1-inch"],
+];
 const termRules: [RegExp, string][] = [
+  [
+    /\bfrom\s+(?!(?:at|over|under|more|less|between|sellers?|verified|unverified)\b)[a-z]/i,
+    "For a category from a named maker, use MANUFACTURED_BY and the exact Brand.name. A standalone maker name after 'from' normally denotes a brand. Use SOLD_BY for explicit sellers, shops and seller locations. Do not treat a number of reviews as a brand.",
+  ],
   [
     /\b(?:SSD|HDD)\b/i,
     "A drive filter MUST start MATCH (p:Product)-[:HAS_FEATURE]->(f:Feature). Bind f.key to drive and f.textValue to the requested drive technology. Add remaining predicates before RETURN and always place LIMIT last.",
@@ -215,6 +225,10 @@ export function catalogHints(question: string) {
         textValue +
         ".",
     );
+  if (/\b(?:cameras?|sensors?)\b/i.test(question)) {
+    for (const [pattern, value] of sensorTypes)
+      if (pattern.test(question)) specification("sensor", value);
+  }
   const ip = question.match(/\bIPX\d\b/i);
   if (ip) specification("water", ip[0].toUpperCase());
   const tv = /\b(tvs?|televisions?)\b/i.test(question);
@@ -379,6 +393,11 @@ function checkFeatureTypes(filters: CatalogFilter[]) {
             f.operator === "=" &&
             typeof f.value === "string" &&
             ((/^IPX[0-9]$/i.test(f.value) && filter.value !== "water") ||
+              (filter.value === "sensor" &&
+                sensorTypes.some(
+                  ([pattern, exact]) =>
+                    pattern.test(String(f.value)) && exact !== f.value,
+                )) ||
               (filter.value === "kind" &&
                 kinds.some(
                   (k) =>

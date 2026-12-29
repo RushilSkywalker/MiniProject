@@ -50,7 +50,7 @@ export async function presentationPage() {
         site +
         "; font-src " +
         site +
-        "; img-src data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'",
+        "; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'",
     };
   } catch {
     return undefined;

@@ -1,6 +1,7 @@
 // Build the standalone classroom backup from the actual demo adapters.
 // Keep all server code and private settings out of the browser artifact.
 import { build } from "vite";
+import { buildCatalog } from "../../frontend/catalog-build.ts";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
@@ -31,12 +32,20 @@ assert.deepEqual(
 );
 
 const output = await build({
+  mode: "offline",
   publicDir: false,
   envFile: false,
-  define: { __OFFLINE_DEMO__: JSON.stringify({ health, questions, answers }) },
+  define: {
+    __OFFLINE_DEMO__: JSON.stringify({
+      health,
+      questions,
+      answers,
+      listings: buildCatalog(),
+    }),
+  },
   build: {
     write: false,
-    assetsInlineLimit: 100000,
+    assetsInlineLimit: Infinity,
     cssCodeSplit: false,
     rollupOptions: {
       input: resolve("scripts/phase8/offline-entry.tsx"),
@@ -52,7 +61,7 @@ assert(!/api\.openai\.com|OPENAI_API_KEY|NEO4J_PASSWORD/.test(js));
 const html = readFileSync("frontend/index.html", "utf8")
   .replace(/<link rel="icon"[^>]+>/, '<link rel="icon" href="data:,">')
   .replace(
-    "<title>GraphQuery · Ask your graph</title>",
+    "<title>GraphQuery · Product search</title>",
     () => `<title>GraphQuery · Offline Demo</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <style>${css}</style>`,

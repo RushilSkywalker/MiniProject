@@ -59,6 +59,11 @@ if (mode === "live")
           return;
         requests.push(u.origin);
       });
+      let submitted = 0;
+      page.on("request", (r) => {
+        if (r.url() === origin + "/api/query" && r.method() === "POST")
+          submitted++;
+      });
       const clock = Date.now();
       await page.goto(origin, {
         waitUntil: "domcontentloaded",
@@ -71,9 +76,8 @@ if (mode === "live")
           ),
         );
       const ask = page.locator(".ask-button"),
-        examples = page.locator(".example-list button");
-      await examples.first().waitFor({ timeout: 40000 });
-      assert.equal(await examples.count(), 5);
+        examples = page.locator(".example-options:not(.special) button");
+      await page.locator(".all-examples").waitFor({ timeout: 40000 });
       console.log("Page ready", width, Date.now() - clock, "ms");
       await checkWidth();
       if (production) {
@@ -89,6 +93,8 @@ if (mode === "live")
         await page.locator("#access-code").fill(code);
       } else if (offline) await page.getByText("Offline Demo").waitFor();
       for (const i of live ? [0] : [0, 1, 2, 3, 4]) {
+        await page.locator(".all-examples").click();
+        assert.equal(await examples.count(), 5);
         await examples.nth(i).click();
         const custom = production && width === 1366;
         if (custom) {
@@ -105,6 +111,7 @@ if (mode === "live")
                 r.url() === origin + "/api/query" &&
                 r.request().method() === "POST",
             );
+        let candidate;
         await ask.click();
         if (changed) {
           const response = await changed;
@@ -119,6 +126,7 @@ if (mode === "live")
           assert.equal(data.review, undefined);
           assert.equal(data.mode, live ? "live" : "demo");
           if (live) {
+            candidate = data.candidate;
             const { columns, rows } = data.result;
             assert.deepEqual(
               rows.map((row) => [
@@ -133,20 +141,52 @@ if (mode === "live")
             console.log("Real HTTP search", data.elapsedMs, "ms");
           }
         }
-        await page.locator("table").waitFor();
+        await page.locator(".has-inspector").waitFor();
+        if (production) {
+          assert.deepEqual(
+            await page.locator(".collection .product h3").allTextContents(),
+            ["BeatLite Air", "SoundWave Pro"].slice(0, custom ? 1 : 2),
+          );
+          assert.equal(
+            await page.locator(".inspect-box").isVisible(),
+            width > 800,
+          );
+        }
+        if (width <= 800) await page.getByText("View Cypher").click();
+        await page
+          .locator(".inspect-box summary")
+          .filter({ hasText: /Sample rows|Database rows/ })
+          .click();
         assert.equal(
-          await page.locator("tbody tr").count(),
+          await page.locator(".inspect-box tbody tr").count(),
           custom ? 1 : [2, 2, 2, 2, 4][i],
         );
         await page.locator("pre code").waitFor();
+        if (production) {
+          assert.equal(
+            await page.locator("pre code").textContent(),
+            candidate.cypher,
+          );
+          const bindings = await page
+            .locator(".bindings div")
+            .evaluateAll((pairs) =>
+              Object.fromEntries(
+                pairs.map((pair) => [
+                  pair.querySelector("dt").textContent.slice(1),
+                  JSON.parse(pair.querySelector("dd").textContent),
+                ]),
+              ),
+            );
+          assert.deepEqual(bindings, candidate.parameters);
+        }
         assert.equal(await page.locator(".review").count(), 0);
         await checkWidth();
       }
       if (offline) {
-        await page.getByText("Explore other outcomes").click();
-        const specials = page.locator("aside details button");
-        assert.equal(await specials.count(), 2);
+        const specials = page.locator(".example-options.special button");
         for (let i = 0; i < 2; i++) {
+          await page.locator(".all-examples").click();
+          assert.equal(await specials.count(), 2);
           await specials.nth(i).click();
           await ask.click();
           await page
@@ -155,14 +195,22 @@ if (mode === "live")
               { exact: true },
             )
             .waitFor();
-          assert.equal(await page.locator("table").count(), 0);
+          assert.equal(
+            await page
+              .locator(".collection table,.collection .product")
+              .count(),
+            0,
+          );
           await checkWidth();
         }
         await page.locator("textarea").fill("Unlisted product");
         await ask.click();
         await page.getByText("Outside this demo or query scope").waitFor();
         assert.equal(requests.length, 0);
-      } else assert(requests.every((o) => o === origin));
+      } else {
+        assert(requests.every((o) => o === origin));
+        assert.equal(submitted, 1);
+      }
       assert.deepEqual(issues, []);
       console.log(mode, width, "passed");
       await context.close();

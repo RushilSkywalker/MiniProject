@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>GraphQuery · Rushil’s Phase 10 checks</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:790px;margin:auto;padding:32px 22px 65px;color:#102e26;background:#fcfdfa;font:16px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+h1,h2,h3,p{margin:0 0 10px}h1,h2,h3{line-height:1.2;letter-spacing:-.02em}
+h1{font-size:clamp(27px,4.9vw,38px);margin:28px 0 15px}
+h2{margin-top:36px;font-size:23px}h3{font-size:18px}
+header{display:flex;justify-content:space-between;align-items:center;color:#086448;font-size:15px;gap:14px;font-weight:650;padding-bottom:15px;border-bottom:2px solid}
+p,li{color:#374f49}ul,ol{padding-left:23px;margin-top:10px}li{margin-bottom:6px}
+a,summary{color:#07583f;font-weight:650}
+article{padding:21px 0 18px;border-bottom:1px solid #d1ded6;break-inside:avoid}
+label{display:block;font-size:14px;font-weight:630;margin:11px 0 6px}
+textarea,input{display:block;color:#122b22;font:inherit;border:1px solid #93a69e;background:white;width:100%;border-radius:7px;padding:9px;resize:vertical}
+:focus-visible{outline:3px solid #1b7855;outline-offset:3px}
+summary{cursor:pointer;width:fit-content}details{margin-top:10px;font-size:15px}details p{margin-top:8px;padding:12px;background:#e2f3e9;border-radius:6px}
+small{font-size:13px;font-weight:500;color:#516660}
+button,.launch{font:inherit;font-weight:650;display:inline-block;margin:9px 14px 10px 0;padding:10px 17px;color:white;background:#085d45;cursor:pointer;border:none;border-radius:8px;text-decoration:none}
+footer{margin-top:18px;font-size:14px;color:#54665f}
+@media print{a.launch,button,details,#status{display:none}body{font-size:12px;padding:0}textarea{height:52px}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<header><span>GraphQuery</span><span>Phase 10 · Rushil Raj</span></header>
+<h1>Can you reproduce the answers?</h1>
+<p>Use the catalog in a second tab. These checks use filters and product details only. No API key or credits are needed. Write what you see before opening each reference answer.</p>
+<a class="launch" href="../../output/offline/GraphQuery.html" target="_blank" rel="noopener">Open offline catalog ↗</a>
+<a href="../../dataset/products.csv" download>Download product data</a>
+<p><small>Allow about 10 minutes. Click the GraphQuery logo between tasks to reset the listing. The offline search box accepts only saved questions. For this exercise use the category buttons, filters and sort menu.</small></p>
+<h2>Step 89 · Independent checks</h2>
+<p>Use the product data for a second way to check a count, if needed. Its columns include categoryId, brandId, price and inStock.</p>
+<article>
+<h3>1. How many headphones does Timbrix make? <small>E010</small></h3>
+<p>Open Headphones, then Filters. Choose Timbrix as the brand and apply. Read the total above the cards. For a spreadsheet check use category C03 and brand B12.</p>
+<label for="brand">Your count</label><input id="brand" inputmode="numeric">
+<details><summary>Check the reference</summary><p>The catalog contains 22 Timbrix headphones. Stock availability is unrestricted.</p></details>
+</article>
+<article>
+<h3>2. Does the exact budget matter? <small>E011 and E012</small></h3>
+<p>Choose Headphones. Set the maximum price to ₹4,999 and note the count. Change only the maximum to ₹5,000. The sample catalog uses whole rupees. Leave the stock and rating filters off.</p>
+<label for="budget">Both counts and the product that explains the difference</label><textarea id="budget" rows="2"></textarea>
+<details><summary>Check the reference</summary><p>There are 53 below ₹5,000 and 54 up to ₹5,000. Timbrix One (P0215) costs exactly ₹5,000. Sort from highest to lowest with the second filter to see it first.</p></details>
+</article>
+<article>
+<h3>3. Which SoundWave model is available? <small>E064</small></h3>
+<p>Type “SoundWave Pro” and choose the product suggestion without pressing Search. Select Compare in its details. Close the dialog and repeat for SoundWave Mini. Open the comparison tray.</p>
+<label for="compare">Each model’s price and stock status</label><textarea id="compare" rows="2"></textarea>
+<details><summary>Check the reference</summary><p>SoundWave Pro costs ₹4,499 and is in stock. SoundWave Mini costs ₹3,499 and is out of stock. Clear the comparison tray when done.</p></details>
+</article>
+<article>
+<h3>4. What are the four cheapest available tablets? <small>E071</small></h3>
+<p>Choose More, then Tablets. Apply In stock only and sort by price from low to high. Note the first four names and prices in order.</p>
+<label for="rank">Four listings in order</label><textarea id="rank" rows="4"></textarea>
+<details><summary>Check the reference</summary><p>Slatena Atlas 025 at ₹7,999<br>Tabwell Drift 045 at ₹8,099<br>Tabwell Zen 018 at ₹9,399<br>Tabwell Atlas 054 at ₹9,699</p></details>
+</article>
+<article>
+<h3>5. How many speakers are out of stock? <small>E081</small></h3>
+<p>Choose Speakers from More. Record the total, then apply In stock only. Subtract the available count from the total. The spreadsheet category is C11.</p>
+<label for="speakers">Your calculation</label><input id="speakers">
+<details><summary>Check the reference</summary><p>55 total − 51 in stock = 4 out of stock. Their IDs are P0742, P0756, P0775 and P0787.</p></details>
+</article>
+<h2>Step 98 · Usability feedback</h2>
+<p>Open the headphone example and press Search. Find the price parameter in the Cypher inspector. Narrow the browser window and open View Cypher. Try saving a product and finding it again. Record any point where you had to guess what to do.</p>
+<label for="feedback">Device and browser, what worked, what confused you, and any mismatches</label>
+<textarea id="feedback" rows="4"></textarea>
+<button id="save" type="button">Download my notes</button><span id="status" role="status"></span>
+<footer>Notes stay in this tab. Download them before closing it. You can paste the text into the project chat. No results are submitted automatically.</footer>
+<script>
+const answers=[...document.querySelectorAll('textarea,input')];
+const statusLine=document.querySelector('#status');
+const complete=()=>answers.filter(a=>a.value.trim()).length;
+function update(){statusLine.textContent=complete()+' of '+answers.length+' responses entered'}
+document.addEventListener('input',update);update();
+document.querySelector('#save').onclick=()=>{
+ const content=['GraphQuery / Phase 10 / Rushil Raj',new Date().toLocaleDateString(),...answers.map(a=>(a.closest('article')?.querySelector('h3')?.textContent||'Usability feedback')+'\n'+(a.value.trim()||'[pending]'))].join('\n\n');
+ const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));
+ const link=document.createElement('a');link.href=url;link.download='GraphQuery-Phase-10-notes.txt';link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ statusLine.textContent='Download requested. '+complete()+' of 6 responses entered.';
+};
+</script>
+</body></html>

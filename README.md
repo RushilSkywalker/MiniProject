@@ -2,7 +2,7 @@
 
 A fifth-semester VTU mini project that searches an e-commerce product catalog through English questions. Each live search uses one AI call to generate Cypher. You can inspect the query, its parameters and the results. The code uses direct SDK calls and small service modules so its architecture can be explained in a viva.
 
-The [Phase 1 requirements](docs/PHASE_1_REQUIREMENTS.md) define the target catalog, search rules, examples and architecture. The [one-page project brief](output/pdf/GraphQuery_Phase_1_Brief.pdf) summarizes the proposal for faculty review. The [hosted application](https://miniproject-one-pink.vercel.app/) accepts new questions about 1,000 synthetic products. The standalone demo uses eight fictional products and preset questions.
+The [Phase 1 requirements](docs/PHASE_1_REQUIREMENTS.md) define the target catalog, search rules, examples and architecture. The [one-page project brief](output/pdf/GraphQuery_Phase_1_Brief.pdf) summarizes the proposal for faculty review. The [hosted application](https://miniproject-one-pink.vercel.app/) accepts new questions about 1,000 synthetic products. The standalone demo lets you browse the same 1,000 listings. Its preset searches use a separate sample of eight products.
 
 The [Phase 2 dataset guide](docs/PHASE_2_DATASET.md) covers the separate [synthetic catalog](dataset/products.csv) of 1,000 products, 10,000 reviews and 15 categories. It includes a walkthrough, reproducible generation instructions and expected results for 18 searches. Run `python3 scripts/validate_dataset.py` and `python3 tests/test_dataset.py` to check the files offline.
 
@@ -22,6 +22,18 @@ The [Phase 7 readiness guide](docs/PHASE_7_READINESS.md) covers the updated inte
 
 The [Phase 8 deployment guide](docs/PHASE_8_DEPLOYMENT.md) explains the limits, checks and recovery steps. Live searches use OpenAI credits. Local demo mode and the standalone backup use no model credits.
 
+## Phase 9 · Browse and compare products
+
+The [shopping guide](docs/PHASE_9_STOREFRONT.md) covers the catalog, filters, product details, saved list, comparisons and Cypher inspector. Browsing and comparing products use no API credits.
+
+## Phase 10 · Testing and evaluation
+
+The single-call application matched **98 of 100** first-pass outcomes. Both misses passed separate targeted retests. See the [evaluation and test commands](docs/PHASE_10_EVALUATION.md), [two-page report](output/pdf/GraphQuery_Phase_10_Evaluation.pdf), [per-question results](docs/phase10/questions.csv) and [human verification worksheet](docs/phase10/checks.html). The Phase 6 research comparison remains unchanged.
+
+## Phase 11 · Public release
+
+Open [GraphQuery](https://miniproject-one-pink.vercel.app/) to browse the catalog or ask a new question. See the [release checklist](docs/PHASE_11_DEPLOYMENT.md) for the free hosting setup, automated checks, phone test, offline backup and recovery instructions.
+
 ## Live product search on the project Mac
 
 Run `npm run live` and open [GraphQuery](http://127.0.0.1:3001) after the read-only check passes. This starts the private Phase 4 catalog and serves the compiled site locally. The live workflow uses one OpenAI call for a successful search and consumes API credits. Press Control+C to stop. The default demo configuration stays intact.
@@ -37,7 +49,7 @@ npm ci
 npm run dev
 ```
 
-Open **http://127.0.0.1:5173**. The API runs at http://127.0.0.1:3001. Choose an example, then click **Ask GraphQuery**. You do not need an `.env` file for demo mode. Stop both development processes with Ctrl+C.
+Open **http://127.0.0.1:5173**. The API runs at http://127.0.0.1:3001. Choose an example, then click **Search**. You do not need an `.env` file for demo mode. Stop both development processes with Ctrl+C.
 
 ```sh
 npm test            # focused Vitest tests
@@ -61,6 +73,9 @@ React 19 + Vite + Tailwind CSS 4; Node.js + Express 5; TypeScript; official Open
 | Location | Responsibility |
 | --- | --- |
 | `frontend/src/App.tsx` | Question form, examples, states, query, parameters, results |
+| `frontend/catalog-build.ts` | Public catalog snapshot for the website and offline demo |
+| `frontend/src/catalog.ts` and `frontend/src/Shop.tsx` | Product matching, filters, list, details and comparisons |
+| `frontend/src/Inspector.tsx` | Cypher, parameters, server checks and source rows |
 | `frontend/src/ResultsTable.tsx` | Product and review tables, comparisons, paging and display units |
 | `frontend/src/style.css` | Responsive UI and Tailwind integration |
 | `backend/src/config.ts` | Environment validation and live requirements |

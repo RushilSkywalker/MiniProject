@@ -1,0 +1,144 @@
+{
+  "model": "gpt-6-luna",
+  "started": "2026-12-29T15:19:52.752Z",
+  "finished": "2026-12-29T15:22:09.068Z",
+  "first": {
+    "n": 100,
+    "matched": 98,
+    "medianMs": 2218.0
+  },
+  "answerable": {
+    "n": 90,
+    "matched": 88,
+    "medianMs": 2291.0
+  },
+  "early": {
+    "n": 10,
+    "matched": 10,
+    "medianMs": 1329.5
+  },
+  "generated": 89,
+  "planned": 89,
+  "executed": 89,
+  "completed": {
+    "n": 89,
+    "matched": 88,
+    "medianMs": 2281
+  },
+  "groups": {
+    "Basic": {
+      "n": 10,
+      "matched": 9,
+      "medianMs": 2378.5
+    },
+    "Price": {
+      "n": 15,
+      "matched": 15,
+      "medianMs": 1941
+    },
+    "Reviews": {
+      "n": 15,
+      "matched": 15,
+      "medianMs": 2396
+    },
+    "Combined": {
+      "n": 20,
+      "matched": 19,
+      "medianMs": 3133.5
+    },
+    "Comparison": {
+      "n": 10,
+      "matched": 10,
+      "medianMs": 2153.0
+    },
+    "Ranking": {
+      "n": 10,
+      "matched": 10,
+      "medianMs": 2147.5
+    },
+    "Aggregates": {
+      "n": 10,
+      "matched": 10,
+      "medianMs": 1776.0
+    },
+    "Ambiguous": {
+      "n": 5,
+      "matched": 5,
+      "medianMs": 1495
+    },
+    "Unsupported": {
+      "n": 5,
+      "matched": 5,
+      "medianMs": 1120
+    }
+  },
+  "missed": [
+    "E010",
+    "E047"
+  ],
+  "workflowMs": {
+    "median": 2218.0,
+    "mean": 2422.12,
+    "p95": 4335,
+    "maximum": 5490
+  },
+  "targeted": {
+    "n": 2,
+    "matched": 2,
+    "medianMs": 2976.5
+  },
+  "usage": {
+    "first": {
+      "calls": 100,
+      "total": 203826,
+      "input": 175782,
+      "cached": 109767,
+      "output": 28044,
+      "estimatedUSD": [
+        0.02172117,
+        0.023371545
+      ],
+      "perSearchUSD": [
+        0.000217212,
+        0.000233715
+      ]
+    },
+    "targeted": {
+      "calls": 2,
+      "total": 4349,
+      "input": 3538,
+      "cached": 2254,
+      "output": 811,
+      "estimatedUSD": [
+        0.00055644,
+        0.00058854
+      ],
+      "perSearchUSD": [
+        0.00027822,
+        0.00029427
+      ]
+    },
+    "combined": {
+      "calls": 102,
+      "total": 208175,
+      "input": 179320,
+      "cached": 112021,
+      "output": 28855,
+      "estimatedUSD": [
+        0.02227761,
+        0.023960085
+      ],
+      "perSearchUSD": [
+        0.000218408,
+        0.000234903
+      ]
+    }
+  },
+  "standardPerMillionUSD": {
+    "input": 0.1,
+    "cached": 0.01,
+    "output": 0.5,
+    "cache_write": 0.125
+  },
+  "pricingSource": "https://developers.openai.com/api/docs/models/gpt-6-luna"
+}

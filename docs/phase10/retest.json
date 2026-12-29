@@ -1,0 +1,208 @@
+{
+  "conditions": {
+    "model": "gpt-6-luna",
+    "limit": 100,
+    "parallel": 2,
+    "hashes": {
+      "evaluation/questions.json": "885dad1d27591fce3ed66f7ac9a7540898f4b51465528a69d063478e4896c59f",
+      "dataset/dataset.json": "5ad5f7fff9e9616b5931f2499f50764c625f3152ed0dae35dd86972af4b661b5",
+      "backend/config/live-schema.json": "dd5228b34db6783991ef3a0b9a51592e6868d74c7e87b2d2f717ba46007098ec",
+      "scripts/phase6/paired.ts": "e67a331954111f2e231ba5550081e357546f0bd6ecf49489b8dca4617105f006",
+      "backend/src/contracts.ts": "2ff9ff4e1dad0532cfebce631c5c909ef0ad10910fe321bb339e80a72a78150e",
+      "backend/src/services/generation.ts": "c4a0556f9b391f6c853f6c2fb975b2a7cc9efce0e5114e4b09d3820e6f5950d0",
+      "backend/src/services/catalog.ts": "7204c369d5b0e41563878d471c4db2a5c75a53584a0ba99ecdd1cc0e925fda89",
+      "backend/src/services/safety.ts": "68d0b0d2f44197f1e52a7e919832f4d7e13c0779e0fdc2f58cb13af8d3c0ecc5",
+      "backend/src/services/workflow.ts": "0dbef6e3d3d42e2128d28e53c9054498decb9a3f2a119ab0bc799b3e9789a5d7",
+      "backend/src/services/schema.ts": "dd1cef66faf10460cd7ba108a377717ad1e3b69665f0bb5ef67f6e0386b985b1",
+      "backend/src/services/openai.ts": "c98e8a25f83101fa73fafe48b1a4ecb6dfef233e6b99b444549b2711650f05c3",
+      "backend/src/services/neo4j.ts": "58a7bfc296594b5ccf949142c0f65ba3c9b4e8ced7168f9eb8112bd3154c2791"
+    },
+    "retest": [
+      "E010",
+      "E047"
+    ]
+  },
+  "started": "2026-12-29T15:24:08.699Z",
+  "records": [
+    {
+      "id": "E010",
+      "group": "Basic",
+      "question": "Show me the headphones from Timbrix.",
+      "status": "success",
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1777,
+          "output": 240,
+          "cached": 1127
+        }
+      ],
+      "planned": true,
+      "executed": true,
+      "score": "match",
+      "ms": 2062,
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock"
+      ],
+      "answer": [
+        "P0291",
+        "P0255",
+        "P0263",
+        "P0267",
+        "P0243",
+        "P0287",
+        "P0275",
+        "P0279",
+        "P0219",
+        "P0227",
+        "P0231",
+        "P0215",
+        "P0299",
+        "P0239",
+        "P0251",
+        "P0247",
+        "P0235",
+        "P0271",
+        "P0223",
+        "P0295",
+        "P0259",
+        "P0283"
+      ],
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:MANUFACTURED_BY]->(b:Brand) WHERE p.categoryName = $category AND b.name = $brand RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Headphones",
+          "brand": "Timbrix",
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:MANUFACTURED_BY]->(b:Brand) WHERE p.categoryName = $category AND b.name = $brand RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Headphones"
+          },
+          {
+            "name": "brand",
+            "type": "string",
+            "value": "Timbrix"
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "I’ll list Timbrix headphones, ordered by current price from lowest to highest.",
+        "clarification": null
+      }
+    },
+    {
+      "id": "E047",
+      "group": "Combined",
+      "question": "Find cameras with a full frame sensor and at least 30 MP below ₹2 lakh.",
+      "status": "success",
+      "usage": [
+        {
+          "stage": "cypher_generation",
+          "model": "gpt-6-luna",
+          "input": 1761,
+          "output": 571,
+          "cached": 1127
+        }
+      ],
+      "planned": true,
+      "executed": true,
+      "score": "match",
+      "ms": 3891,
+      "columns": [
+        "id",
+        "product",
+        "priceINR",
+        "stars",
+        "reviewCount",
+        "inStock",
+        "megapixels"
+      ],
+      "answer": [
+        "P0507",
+        "P0525",
+        "P0503",
+        "P0541",
+        "P0552",
+        "P0516",
+        "P0550",
+        "P0521",
+        "P0532",
+        "P0530"
+      ],
+      "candidate": {
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(s:Feature), (p:Product)-[:HAS_FEATURE]->(mp:Feature) WHERE p.categoryName = $category AND p.price < $maxPrice AND s.key = $sensorKey AND s.textValue = $sensorValue AND mp.key = $megapixelsKey AND mp.numberValue >= $minMP RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock, mp.numberValue AS megapixels ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": {
+          "category": "Cameras",
+          "maxPrice": 200000,
+          "sensorKey": "sensor",
+          "sensorValue": "Full frame",
+          "megapixelsKey": "megapixels",
+          "minMP": 30,
+          "limit": 100
+        },
+        "limit": 100
+      },
+      "generation": {
+        "status": "generated",
+        "cypher": "MATCH (p:Product)-[:HAS_FEATURE]->(s:Feature), (p:Product)-[:HAS_FEATURE]->(mp:Feature) WHERE p.categoryName = $category AND p.price < $maxPrice AND s.key = $sensorKey AND s.textValue = $sensorValue AND mp.key = $megapixelsKey AND mp.numberValue >= $minMP RETURN p.id AS id, p.name AS product, p.price AS priceINR, p.rating AS stars, p.reviewCount AS reviewCount, p.inStock AS inStock, mp.numberValue AS megapixels ORDER BY priceINR ASC, id ASC LIMIT $limit",
+        "parameters": [
+          {
+            "name": "category",
+            "type": "string",
+            "value": "Cameras"
+          },
+          {
+            "name": "maxPrice",
+            "type": "number",
+            "value": 200000
+          },
+          {
+            "name": "sensorKey",
+            "type": "string",
+            "value": "sensor"
+          },
+          {
+            "name": "sensorValue",
+            "type": "string",
+            "value": "Full frame"
+          },
+          {
+            "name": "megapixelsKey",
+            "type": "string",
+            "value": "megapixels"
+          },
+          {
+            "name": "minMP",
+            "type": "number",
+            "value": 30
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "value": 100
+          }
+        ],
+        "explanation": "Finds camera listings under ₹2 lakh with a Full frame sensor and at least 30 MP, sorted by current price.",
+        "clarification": null
+      }
+    }
+  ],
+  "finished": "2026-12-29T15:24:12.606Z"
+}

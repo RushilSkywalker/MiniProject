@@ -4,7 +4,7 @@ Open [GraphQuery Live](https://miniproject-one-pink.vercel.app/). The project Ma
 
 ## Give a demonstration
 
-1. Open the website and check for **Live Mode**. You can type a question immediately or edit one of the examples.
+1. Open the website and check for **Live search**. You can type a question immediately or edit one of the examples.
 2. Ask **Find in-stock headphones under ₹4,000 with at least 4 stars and at least 100 reviews.** Expect BeatLite Air at ₹2,499.
 3. Increase the budget to ₹5,000. SoundWave Pro at ₹4,499 now qualifies. Inspect the bound price, rating, stock and review count, then compare the results.
 4. Explain that questions go to OpenAI and that all product data is synthetic. After idle periods the first search may take longer while Neo4j starts. Search failures are reported explicitly.
