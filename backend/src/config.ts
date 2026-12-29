@@ -16,7 +16,6 @@ const settings = z.object({
   FRONTEND_ORIGIN: z.string().url().default("http://127.0.0.1:5173"),
   OPENAI_API_KEY: z.string().default(""),
   OPENAI_GENERATION_MODEL: z.string().default("gpt-6-luna"),
-  OPENAI_VALIDATION_MODEL: z.string().default("gpt-6-luna"),
   NEO4J_URI: z.string().default(""),
   NEO4J_USERNAME: z.string().default(""),
   NEO4J_PASSWORD: z.string().default(""),
@@ -47,7 +46,6 @@ export function assertLiveConfig(config: Config, hosted = false) {
       !hosted ||
       !config.OPENAI_API_KEY.trim() ||
       !config.OPENAI_GENERATION_MODEL.trim() ||
-      !config.OPENAI_VALIDATION_MODEL.trim() ||
       config.GRAPH_SCHEMA_PATH !== "backend/config/live-schema.json" ||
       config.NEO4J_URI ||
       config.NEO4J_PASSWORD ||
@@ -72,7 +70,6 @@ export function assertLiveConfig(config: Config, hosted = false) {
   const keys = [
     "OPENAI_API_KEY",
     "OPENAI_GENERATION_MODEL",
-    "OPENAI_VALIDATION_MODEL",
     "NEO4J_URI",
     "NEO4J_USERNAME",
     "NEO4J_PASSWORD",

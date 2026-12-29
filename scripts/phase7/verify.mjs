@@ -53,12 +53,12 @@ try {
       schema,
       {
         generator: { generate: async () => r.generation },
-        reviewer: { review: async () => r.review },
         database,
       },
       "live",
       cfg.MAX_RESULT_ROWS,
     );
+    assert.equal(result.review, undefined);
     const scored = outcome(expected, result);
     assert.equal(scored.score, "match");
     assert.equal(scored.status, r.status);

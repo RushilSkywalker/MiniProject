@@ -6,16 +6,16 @@ Open [GraphQuery Live](https://miniproject-one-pink.vercel.app/). The project Ma
 
 1. Open the website and check for **Live Mode**. You can type a question immediately or edit one of the examples.
 2. Ask **Find in-stock headphones under ₹4,000 with at least 4 stars and at least 100 reviews.** Expect BeatLite Air at ₹2,499.
-3. Increase the budget to ₹5,000. SoundWave Pro at ₹4,499 now qualifies. Inspect the bound price, rating, stock and review count, the independent review, and the results.
+3. Increase the budget to ₹5,000. SoundWave Pro at ₹4,499 now qualifies. Inspect the bound price, rating, stock and review count, then compare the results.
 4. Explain that questions go to OpenAI and that all product data is synthetic. After idle periods the first search may take longer while Neo4j starts. Search failures are reported explicitly.
 
 ## Hosting and limits
 
 - **Web app.** [Vercel Hobby](https://vercel.com/docs/plans/hobby) hosts the student project. Vite builds the browser interface. Express handles `/api/health` and `/api/query` in Node.js functions. The public URL remains the same across deployments. Availability is subject to free plan limits.
 - **Graph.** The [build script](../hosting/build.sh) checks the official Java and Neo4j archive hashes on Linux and validates the JSON and CSV data with the Phase 3 code. It builds the graph and indexes in a new directory. The packaged data contains 11,329 nodes and 17,338 relationships. No local data directory or administrator credentials are uploaded.
-- **Search.** The function extracts a private copy and starts [embedded Neo4j Community](https://neo4j.com/docs/java-reference/current/java-embedded/setup/) with the catalog set to read-only and network connectors disabled. Startup checks database access and catalog counts. Each new question passes through model generation, server validation, independent review and Neo4j planning before retrieval. The same worker can serve later requests. A catalog change requires a rebuild. There is no synchronization with Aura or live store inventory.
+- **Search.** The function extracts a private copy and starts [embedded Neo4j Community](https://neo4j.com/docs/java-reference/current/java-embedded/setup/) with the catalog set to read-only and network connectors disabled. Startup checks database access and catalog counts. Each new question passes through one generation request, server validation and Neo4j planning before retrieval. The same worker can serve later requests. A catalog change requires a rebuild. There is no synchronization with Aura or live store inventory.
 - **Daily allowance.** All visitors share 100 accepted searches per UTC day, resetting at 05:30 IST. The public app has no per-device or per-IP limit. One person can use the entire allowance. A single [Upstash Redis script](https://upstash.com/docs/redis/sdks/ts/commands/scripts/eval) checks and increments the shared count atomically. Only the day and count are stored, with automatic expiry after three days. If the counter is unavailable, searches stop before model calls. Invalid input and rejected origins use no slots. Cancellations, clarifications and failures after reservation can consume a slot. Each running instance handles up to three simultaneous searches.
-- **Credits.** OpenAI usage is separate from hosting. Each accepted request can invoke generation and review once each. These are request limits, not a guarantee of a specific API bill. If quota runs out the application reports an error. The offline version remains available.
+- **Credits.** OpenAI usage is separate from hosting. Each accepted search makes at most one generation request. These are request limits, not a guarantee of a specific API bill. If quota runs out the application reports an error. The offline version remains available.
 
 ## Production configuration
 
@@ -26,7 +26,7 @@ Use the repository root, the Vite preset and the checked-in [Vercel configuratio
 | `APP_MODE` | `live` |
 | `CATALOG_SOURCE` | `embedded` |
 | `OPENAI_API_KEY` | Server secret for the existing API project |
-| `OPENAI_GENERATION_MODEL`, `OPENAI_VALIDATION_MODEL` | `gpt-6-luna` for both stages |
+| `OPENAI_GENERATION_MODEL` | `gpt-6-luna` for Cypher generation |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Server-side connection to [Upstash for Redis](https://upstash.com/pricing/redis) on the Free plan, linked to production through Vercel. Keep automatic upgrades disabled |
 
 Keep production secrets out of previews and browser variables. Leave the Neo4j URI, username, password and database name unset for the embedded service. Development defaults to demo mode. The separate Phase 7 TLS reader checks apply to driver mode.
@@ -41,4 +41,4 @@ Keep production secrets out of previews and browser variables. Leave the Neo4j U
 
 ## Offline backup
 
-Run `npm run backup` and open `output/offline/GraphQuery.html`. It contains five preset examples, empty results, a clarification and a rejected query. Other input returns an unsupported message. This separate demonstration works without a network, database or API credits. The `offline` browser check covers it with network access disabled.
+Run `npm run backup` and open `output/offline/GraphQuery.html`. It contains five preset examples, an empty result and a clarification. Other input returns an unsupported message. This separate demonstration works without a network, database or API credits. The `offline` browser check covers it with network access disabled.

@@ -50,7 +50,39 @@ function mocks(generation: unknown = valid, review: unknown = approval) {
   };
 }
 describe("workflow gates", () => {
-  it("executes only after generation, review and EXPLAIN; preserves the exact reviewed candidate", async () => {
+  it("runs the generated query after local checks and EXPLAIN", async () => {
+    const { generator, database, order } = mocks();
+    const result = await runWorkflow(
+      "List products in price 5",
+      schema,
+      { generator, database },
+      "live",
+      10,
+    );
+    expect(order).toEqual(["generate", "explain", "execute"]);
+    expect(result.status).toBe("success");
+    expect(result).not.toHaveProperty("review");
+    expect(result.candidate?.parameters.limit).toBe(10);
+    expect(database.explain.mock.calls[0]).toEqual([result.candidate]);
+    expect(database.execute.mock.calls[0]).toEqual([result.candidate]);
+  });
+  it("blocks a generated write without relying on an AI reviewer", async () => {
+    const { generator, database, order } = mocks({
+      ...valid,
+      cypher: "MATCH (p:Product) DELETE p",
+      parameters: [],
+    });
+    const result = await runWorkflow(
+      "Delete products",
+      schema,
+      { generator, database },
+      "live",
+      10,
+    );
+    expect(result.status).toBe("error");
+    expect(order).toEqual(["generate"]);
+  });
+  it("preserves the reviewed candidate in the research comparison", async () => {
     const s = mocks();
     const result = await runWorkflow(
       "List products in price 5",

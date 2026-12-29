@@ -32,7 +32,7 @@ describe("conservative grammar", () => {
   ])("rejects unsupported structure: %s", (cypher) => {
     expect(() => prepareCandidate({ ...base, cypher }, schema, 100)).toThrow();
   });
-  it("honors a smaller limit and caps a larger one before review", () => {
+  it("honors a smaller limit and caps a larger one before execution", () => {
     expect(
       prepareCandidate(
         { ...base, parameters: [{ name: "limit", type: "number", value: 3 }] },

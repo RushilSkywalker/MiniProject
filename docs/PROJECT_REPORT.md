@@ -6,7 +6,7 @@
 
 A shopper may want in-stock headphones under ₹5,000 with at least four stars and 100 reviews. A keyword search can miss one of those conditions, while writing a database query requires knowledge of the catalog and Cypher. GraphQuery lets shoppers express their requirements in English and inspect how the system interprets them.
 
-The project aims to model the catalog in Neo4j, translate questions into parameterized read-only queries, check their meaning independently and show the resulting records. A 100-question evaluation measured how often review caught errors, how often it blocked correct queries and how much time it added. The classroom demo illustrates the workflow without external credentials.
+The project aims to model the catalog in Neo4j, translate questions into parameterized read-only queries, check their structure and show the resulting records. A 100-question evaluation measured how often review caught errors, how often it blocked correct queries and how much time it added. The classroom demo illustrates the workflow without external credentials.
 
 ## Synthetic dataset
 
@@ -74,35 +74,31 @@ flowchart TD
     Q -->|Yes| P[Zod validation and Cypher grammar parser]
     P -->|Invalid| E
     P -->|Valid| B[Bind parameters and clamp row limit]
-    B --> R[Independent reviewer: OpenAI request 2 or demo adapter]
-    R --> V{Explicit approval?}
-    V -->|No| N[Show rejection or clarification]
-    V -->|Yes| X[Neo4j EXPLAIN or demo planning check]
+    B --> X[Neo4j EXPLAIN or demo planning check]
     X --> C{Valid read-only plan and schema?}
     C -->|No| E
     C -->|Yes| D[Read transaction or deterministic demo retrieval]
     D --> J[Serialize columns and values]
-    J --> T[Query, review and results table]
+    J --> T[Query, parameters and results table]
 ```
 
 The browser submits only `{ question }`. The server manages credentials, prompts, schema loading, checks and database access. Demo and live modes implement the same Generator, Reviewer and Database interfaces. Both modes share the frontend and workflow. Invalid model responses or service errors stop processing at the affected step.
 
 ## Request flow in words
 
-After input validation, live requests check the database's access mode or reader privileges. The generator then sees the English question, trusted schema and supported operations. Structured Outputs supplies a predictable JSON shape. Zod verifies that shape. The parser checks the whole query against a small grammar, verifies schema identifiers and parameter types, and caps the dedicated LIMIT parameter. This candidate is frozen before the independent reviewer sees it.
+After input validation, live requests check the database's access mode or reader privileges. The generator then sees the English question, trusted schema and supported operations. Structured Outputs supplies a predictable JSON shape. Zod verifies that shape. The parser checks the whole query against a small grammar, verifies schema identifiers and parameter types, and caps the dedicated LIMIT parameter. The server freezes the query and parameters before planning.
 
-The reviewer receives a fresh request, not the generator's conversation or explanation. Only approval without outstanding issues proceeds. EXPLAIN plans the exact query and parameters; unknown-schema warnings and planning errors stop execution. A read transaction executes the same candidate. Results are serialized for JSON and displayed directly. At every failed gate, later stages do not run.
+Neo4j checks the plan with EXPLAIN. Schema warnings, planning errors and write operations stop execution. The database executes the same query with the same parameters in a read transaction. The interface displays the results directly.
 
-## Why two OpenAI calls?
+## Why use one OpenAI call?
 
-Generation and review have different jobs. Generation proposes a translation. Review separately compares that exact translation with the user's intent, including direction, aggregation, ordering, parameter values and limits. Keeping the requests separate avoids treating the generator's explanation as evidence. The same key/model can be used, but each role has its own prompt and configurable model. This is independent context, not mathematical independence: both calls can share model biases and both can be wrong. There is no guaranteed accuracy improvement, automatic correction loop or third summarization call.
+In the original 100-question comparison, the two policies matched the same 85 reference outcomes. Reviewing each eligible query withheld one of eight incorrect answers, increased token use by 76.4% and raised median workflow time from 3.18 to 4.70 seconds. We chose one generation call for interactive search. A valid query can still miss a condition, so the interface shows the Cypher and its parameters alongside the results. The paired experiment retains the review step for comparison.
 
-## Three different checks
+## Query checks
 
 | Check | What it establishes | What it does not establish |
 | --- | --- | --- |
 | Grammar and parameter validation | Query belongs to the supported read-only syntax, references known identifiers, and binds valid values/limits | That it answers the intended question or is cheap to run |
-| AI review | A second model assessment of intended meaning | Guaranteed correctness or security |
 | Neo4j EXPLAIN | Database can parse and plan the query; warnings checked | Correct interpretation of English or existence of matching records |
 
 Database read-only authorization is another independent requirement. Driver read routing alone does not prevent writes under all configurations. A result row limit also does not cap intermediate traversal/aggregation work, so transactions have timeouts.
@@ -111,9 +107,9 @@ Database read-only authorization is another independent requirement. Driver read
 
 - Configuration selects mode and validates settings.
 - Schema service loads a trusted file and validates labels, property types and directed patterns.
-- Generation service makes the first structured model request.
+- Generation service makes the only model request during a live search.
 - Safety service tokenizes and parses an intentionally narrow Cypher language.
-- Review service makes the second, fresh structured request.
+- The paired research benchmark can request a separate review of the same candidate.
 - Workflow service owns ordering and early stopping.
 - Neo4j service owns connections, EXPLAIN, read transactions, serialization and closure.
 - Demo services derive consistent answers from fictional fixtures without external calls.
@@ -124,10 +120,10 @@ Database read-only authorization is another independent requirement. Driver read
 
 1. **0:00–0:45:** Start `npm run dev`. Explain the Demo Mode badge and fictional product catalog and INR prices. Say explicitly that no AI/database services are called in this mode.
 2. **0:45–1:40:** Choose “Find in-stock headphones under INR 5000 with a rating of at least 4.” Submit, expand parameters, and explain price, rating and availability filters. Show the two matching products.
-3. **1:40–2:30:** Choose the noise-cancellation example. Explain the Product → Category and Product → Feature relationships. Show the review verdict and direct results.
+3. **1:40–2:30:** Choose the noise-cancellation example. Explain the Product → Category and Product → Feature relationships. Show how the query and result rows reflect the feature filter.
 4. **2:30–3:20:** Show verified reviews for SoundWave Pro and explain the difference between review excerpts and catalog rating summaries. Then search for headphones under INR 500 to demonstrate an honest empty result.
-5. **3:20–4:10:** Show “best product for me” clarification and the intentional rejection case. Explain that neither reaches retrieval. A question outside the fixtures is unsupported.
-6. **4:10–5:00:** Show the architecture and `.env.example`. Explain the two live OpenAI requests, exact-candidate review, EXPLAIN, read-only authorization and testing boundaries. Run `npm test` if time allows.
+5. **3:20–4:10:** Show the clarification for “best product for me” and try a question outside the examples. Explain why neither reaches retrieval.
+6. **4:10–5:00:** Show the architecture and `.env.example`. Explain the single generation request, local query checks, EXPLAIN, read-only authorization and testing boundaries. Run `npm test` if time allows.
 
 ## Likely viva questions
 
@@ -149,11 +145,11 @@ Database read-only authorization is another independent requirement. Driver read
 
 ## Limitations and future improvements
 
-- Natural-language ambiguity, hallucinations and shared model biases remain possible; review is fallible.
+- The model may misunderstand an ambiguous question or omit a condition even when a query passes all checks.
 - The explicit schema can become stale; EXPLAIN warnings help detect some mismatches, not all.
 - Demo mode supports fixed examples, not arbitrary language understanding.
 - Scalar schema types and the supported grammar exclude many useful Cypher operations.
-- Two model calls add latency and API cost. The development timings describe one local setup.
+- A live search still incurs generation time and API usage. The development timings describe one local setup.
 - LIMIT does not bound intermediate query cost, and row values can still be large.
 - A shared tester code protects hosted live requests. Individual accounts, persistent history and multi-user permissions remain outside the current scope.
 - Future work could add a second benchmark written by shoppers, richer type support, formally parsed Cypher ASTs, query cost policies, schema introspection reviewed by an administrator, export, graph visualization and authentication. These are future ideas, not implemented features.

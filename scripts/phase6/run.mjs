@@ -21,6 +21,8 @@ import { pair, outcome } from "./paired.ts";
 
 const config = loadConfig({ ...process.env, APP_MODE: "live" });
 assertLiveConfig(config);
+const reviewModel =
+  process.env.OPENAI_VALIDATION_MODEL?.trim() || config.OPENAI_GENERATION_MODEL;
 const schema = loadSchema(config);
 if (
   schema.profile !== "catalog" ||
@@ -62,7 +64,7 @@ const sources = Object.fromEntries(
 );
 const conditions = {
   sources,
-  models: [config.OPENAI_GENERATION_MODEL, config.OPENAI_VALIDATION_MODEL],
+  models: [config.OPENAI_GENERATION_MODEL, reviewModel],
   ids: selected.map((c) => c.id),
   parallel: 3,
 };
@@ -106,7 +108,7 @@ async function worker() {
           config.OPENAI_GENERATION_MODEL,
           record,
         ),
-        reviewer: liveReviewer(client, config.OPENAI_VALIDATION_MODEL, record),
+        reviewer: liveReviewer(client, reviewModel, record),
         database,
       },
       config.MAX_RESULT_ROWS,

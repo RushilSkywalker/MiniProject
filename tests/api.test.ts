@@ -16,11 +16,12 @@ describe("HTTP API", () => {
       const r = await request(app).post("/api/query").send({ question });
       expect(r.status).toBe(200);
       expect(r.body.status).toBe("success");
+      expect(r.body).not.toHaveProperty("review");
       expect(r.body.rowCount).toBe([2, 2, 2, 2, 4][i]);
     }
     expect(fetchSpy).not.toHaveBeenCalled();
   });
-  it("returns the exact catalog matches in the reviewed sort order", async () => {
+  it("returns the exact catalog matches in the requested sort order", async () => {
     const { app } = createApp(loadConfig({}));
     const expectedNames = [
       ["BeatLite Air", "SoundWave Pro"],
@@ -70,7 +71,7 @@ describe("HTTP API", () => {
     expect(response.body.status).toBe("unsupported");
     expect(response.body.result).toBeUndefined();
   });
-  it("covers empty, clarification, rejection and unsupported", async () => {
+  it("covers empty, clarification and unsupported", async () => {
     const { app } = createApp(loadConfig({}));
     for (const [i, question] of [
       ...specialExamples,
@@ -78,7 +79,7 @@ describe("HTTP API", () => {
     ].entries()) {
       const r = await request(app).post("/api/query").send({ question });
       expect(r.body.status).toBe(
-        ["empty", "clarification_required", "rejected", "unsupported"][i],
+        ["empty", "clarification_required", "unsupported"][i],
       );
       if (i > 0) expect(r.body.result).toBeUndefined();
     }

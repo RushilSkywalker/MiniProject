@@ -6,7 +6,7 @@ const { chromium } = require("playwright"),
 const records = JSON.parse(fs.readFileSync("docs/phase7-results.json")).records;
 const key = JSON.parse(fs.readFileSync("evaluation/phase7.json"));
 function reply(n) {
-  const r = records[n - 1],
+  const { review, ...r } = records[n - 1],
     e = key[n - 1].expected;
   const rows = e.rows?.map((item) => r.columns.map((col) => item[col] ?? null));
   return {

@@ -109,26 +109,14 @@ describe("Phase 3 catalog", () => {
 
 describe("Phase 4 read-only backend", () => {
   it.runIf(process.env.GRAPHQUERY_TEST_READER === "1")(
-    "runs the headphone search over HTTP using real Neo4j and two fixed model responses",
+    "runs the headphone search over HTTP using real Neo4j and one fixed model response",
     async () => {
       const example = queries.find(({ id }) => id === "Q16")!;
-      const parse = vi
-        .fn()
-        .mockResolvedValueOnce({
-          status: "completed",
-          output: [],
-          output_parsed: generation(example),
-        })
-        .mockResolvedValueOnce({
-          status: "completed",
-          output: [],
-          output_parsed: {
-            verdict: "approved",
-            issues: [],
-            explanation: "Reviewed",
-            clarification: null,
-          },
-        });
+      const parse = vi.fn().mockResolvedValueOnce({
+        status: "completed",
+        output: [],
+        output_parsed: generation(example),
+      });
       const client = vi.spyOn(model, "createOpenAI").mockReturnValue({
         responses: { parse },
       } as unknown as OpenAI);
@@ -146,7 +134,8 @@ describe("Phase 4 read-only backend", () => {
         });
         expect(response.status, response.body.error?.code).toBe(200);
         expect(response.body.mode).toBe("live");
-        expect(parse).toHaveBeenCalledTimes(2);
+        expect(parse).toHaveBeenCalledOnce();
+        expect(response.body).not.toHaveProperty("review");
         expect(
           response.body.result.rows.map((row: unknown[]) => row[0]),
         ).toEqual(example.expected);

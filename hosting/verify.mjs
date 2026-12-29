@@ -36,15 +36,15 @@ try {
         schema,
         {
           generator: { generate: async () => row.generation },
-          reviewer: { review: async () => row.review },
           database: db,
         },
         "live",
         100,
       );
+      assert.equal(response.review, undefined);
       const result = outcome(expected, response);
       assert.equal(result.score, "match", id + " " + result.score);
-      assert.deepEqual(result.answer, (row.reviewed ?? row).answer, id);
+      assert.deepEqual(result.answer, (row.base ?? row).answer, id);
       if (response.result) reads++;
     }
     console.log(

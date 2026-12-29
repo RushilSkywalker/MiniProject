@@ -183,7 +183,7 @@ describe("Hosted search", () => {
     });
     await close();
   });
-  it("aborts a pending provider call on disconnect and skips review", async () => {
+  it("aborts a pending provider call on disconnect", async () => {
     fakeConnection();
     let signal: AbortSignal | undefined;
     const parse = vi.fn().mockImplementation(
@@ -278,14 +278,11 @@ it.runIf(process.env.GRAPHQUERY_TEST_READER === "1")(
   async () => {
     const fixture = JSON.parse(readFileSync("docs/phase7-results.json", "utf8"))
       .records[0];
-    const parse = vi.fn().mockImplementation(async (payload) => ({
+    const parse = vi.fn().mockResolvedValue({
       status: "completed",
       output: [],
-      output_parsed:
-        payload.text.format.name === "cypher_review"
-          ? fixture.review
-          : fixture.generation,
-    }));
+      output_parsed: fixture.generation,
+    });
     vi.spyOn(model, "createOpenAI").mockReturnValue({
       responses: { parse },
     } as unknown as OpenAI);
@@ -313,7 +310,7 @@ it.runIf(process.env.GRAPHQUERY_TEST_READER === "1")(
           fixture.answer,
         );
       }
-      expect(parse).toHaveBeenCalledTimes(6);
+      expect(parse).toHaveBeenCalledTimes(3);
     } finally {
       await close();
     }

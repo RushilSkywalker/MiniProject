@@ -16,7 +16,6 @@ import { examples, specialExamples } from "./demo/fixtures.js";
 import { createOpenAI, type UsageObserver } from "./services/openai.js";
 import { catalogExamples } from "./services/catalog.js";
 import { liveGenerator } from "./services/generation.js";
-import { liveReviewer } from "./services/review.js";
 import {
   createDriver,
   neo4jDatabase,
@@ -271,12 +270,6 @@ export function createApp(
           generator: liveGenerator(
             client,
             config.OPENAI_GENERATION_MODEL,
-            onUsage,
-            abort.signal,
-          ),
-          reviewer: liveReviewer(
-            client,
-            config.OPENAI_VALIDATION_MODEL,
             onUsage,
             abort.signal,
           ),

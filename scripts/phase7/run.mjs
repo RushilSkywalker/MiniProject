@@ -60,7 +60,6 @@ try {
       usage: usage.splice(0),
       candidate: body.candidate,
       generation: body.generation,
-      review: body.review,
     };
     run.records.push(row);
     writeFileSync(file + ".tmp", JSON.stringify(run, null, 2) + "\n", {

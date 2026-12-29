@@ -13,7 +13,7 @@ import { prepareCandidate } from "./safety.js";
 export async function runWorkflow(
   question: string,
   schema: GraphSchema,
-  services: { generator: Generator; reviewer: Reviewer; database: Database },
+  services: { generator: Generator; reviewer?: Reviewer; database: Database },
   mode: "demo" | "live",
   maxRows: number,
   signal?: AbortSignal,
@@ -67,7 +67,7 @@ export async function runWorkflow(
         "The generated query also asks for clarification. Nothing was executed.",
       );
     const candidate = prepareCandidate(generated, schema, maxRows, question);
-    // Freeze the finalized candidate so adapters cannot mutate it after approval.
+    // Use the same immutable parameters for planning and execution.
     Object.values(candidate.parameters).forEach((value) => {
       if (Array.isArray(value)) Object.freeze(value);
     });
@@ -75,34 +75,37 @@ export async function runWorkflow(
     Object.freeze(candidate);
     output.candidate = candidate;
     checkDeadline();
-    const review = reviewSchema.safeParse(
-      await services.reviewer.review(question, schema, candidate),
-    );
-    if (!review.success)
-      throw new AppError(
-        "MODEL_INVALID",
-        "Invalid reviewer response. Nothing was executed.",
+    // Only the paired research benchmark supplies a reviewer.
+    if (services.reviewer) {
+      const review = reviewSchema.safeParse(
+        await services.reviewer.review(question, schema, candidate),
       );
-    output.review = review.data;
-    if (review.data.verdict !== "approved") {
-      if (
-        review.data.verdict === "clarification_required" &&
-        !review.data.clarification?.trim()
-      )
+      if (!review.success)
         throw new AppError(
           "MODEL_INVALID",
-          "The reviewer requested clarification without a question.",
+          "Invalid reviewer response. Nothing was executed.",
         );
-      output.status = review.data.verdict;
-      output.message = review.data.clarification ?? review.data.explanation;
-      return output;
+      output.review = review.data;
+      if (review.data.verdict !== "approved") {
+        if (
+          review.data.verdict === "clarification_required" &&
+          !review.data.clarification?.trim()
+        )
+          throw new AppError(
+            "MODEL_INVALID",
+            "The reviewer requested clarification without a question.",
+          );
+        output.status = review.data.verdict;
+        output.message = review.data.clarification ?? review.data.explanation;
+        return output;
+      }
+      if (review.data.issues.length || review.data.clarification !== null)
+        throw new AppError(
+          "MODEL_INVALID",
+          "Reviewer approval contained unresolved issues. Nothing was executed.",
+        );
+      checkDeadline();
     }
-    if (review.data.issues.length || review.data.clarification !== null)
-      throw new AppError(
-        "MODEL_INVALID",
-        "Reviewer approval contained unresolved issues. Nothing was executed.",
-      );
-    checkDeadline();
     await services.database.explain(candidate);
     checkDeadline();
     const result = await services.database.execute(candidate);

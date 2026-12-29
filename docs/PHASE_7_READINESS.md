@@ -5,7 +5,7 @@
 ## What to demonstrate
 
 1. Ask “Show wireless noise-cancelling headphones priced below ₹7,500.” The synthetic catalog has 18 matches. The first page displays 10, with the product and price first. Move to the second page to see the last eight. The page controls reuse the received results.
-2. Choose **View Cypher**. Explain how two different feature relationships and a strict price limit form the search. Open the parameters to show the bound values. A separate request reviewed the proposed query before Neo4j planned and executed it.
+2. Choose **View Cypher**. Explain how two different feature relationships and a strict price limit form the search. Open the parameters to show the bound values. During Phase 7 a separate model request reviewed the query. The current app runs server checks before Neo4j plans and executes it.
 3. Ask “Compare CreatorBook 15 with WorkBook Edge on price, RAM and storage.” Select **Show differences only**. The comparison filters the displayed rows locally.
 4. Ask “I need a camera under ₹20,000 but also above ₹60,000.” The expected action is to ask for clarification. The current catalog has no cameras under ₹800, so that simpler question should return an empty table. The two outcomes have different meanings.
 

@@ -126,5 +126,4 @@ export const examples = [
 export const specialExamples = [
   "Find in-stock headphones under INR 500.",
   "Find the best product for me.",
-  "Demonstrate a rejected query.",
 ];

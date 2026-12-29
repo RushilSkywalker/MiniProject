@@ -583,34 +583,6 @@ pre {
   border-radius: 6px;
   margin-bottom: 14px;
 }
-.review {
-  display: flex;
-  gap: 12px;
-  padding: 15px 0;
-  margin-bottom: 22px;
-}
-.review-icon {
-  color: var(--accent);
-  padding-top: 1px;
-}
-.review h3 {
-  font-size: 12px;
-  font-weight: 750;
-}
-.review p,
-.review li {
-  font-size: 11px;
-  line-height: 1.8;
-  color: var(--muted);
-  margin-top: 4px;
-}
-.review ul {
-  padding-left: 18px;
-  margin: 6px 0 0;
-}
-.not-approved .review-icon {
-  color: #996722;
-}
 .results {
   border-top: 1px solid var(--border);
   padding-top: 22px;
@@ -810,7 +782,7 @@ tbody tr:hover {
   margin-top: 6px;
   max-width: 260px;
 }
-.review-caveat {
+.query-caveat {
   display: flex;
   gap: 8px;
   align-items: center;
@@ -818,7 +790,7 @@ tbody tr:hover {
   line-height: 1.8;
   color: var(--muted);
 }
-.review-caveat svg {
+.query-caveat svg {
   flex-shrink: 0;
 }
 footer {
@@ -973,7 +945,7 @@ footer a {
   .how-section li p {
     max-width: none;
   }
-  .review-caveat {
+  .query-caveat {
     align-items: start;
   }
   .how-section li p {
@@ -1129,7 +1101,6 @@ input:focus-visible {
   scroll-margin-top: 18px;
 }
 .notice > div,
-.review > div,
 .query-explanation,
 .output-heading {
   min-width: 0;
@@ -1142,11 +1113,6 @@ input:focus-visible {
 .response-content .notice {
   margin-bottom: 16px;
 }
-.review {
-  margin-bottom: 8px;
-}
-.review p,
-.review li,
 .results-heading p,
 .input-meta,
 .results-foot,

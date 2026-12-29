@@ -26,7 +26,6 @@ assert.deepEqual(
     ...Array(5).fill("success"),
     "empty",
     "clarification_required",
-    "rejected",
     "unsupported",
   ],
 );
@@ -66,5 +65,5 @@ assert(!html.includes('src="/src/main.tsx"'));
 mkdirSync("output/offline", { recursive: true });
 writeFileSync("output/offline/GraphQuery.html", html);
 console.log(
-  "Saved output/offline/GraphQuery.html with five searches, three special outcomes and no remote resources.",
+  "Saved output/offline/GraphQuery.html with five searches, two special examples and no remote resources.",
 );

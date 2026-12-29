@@ -220,7 +220,7 @@ export function neo4jDatabase(driver: Driver, config: Config): Database {
           if (result.records.length > candidate.limit)
             throw new AppError(
               "RESULT_LIMIT",
-              "The database exceeded the reviewed row limit.",
+              "The database exceeded the allowed row limit.",
             );
           return {
             columns: columns,

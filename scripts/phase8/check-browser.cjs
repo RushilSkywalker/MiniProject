@@ -115,7 +115,8 @@ if (mode === "live")
           assert.equal(response.status(), 200);
           const data = await response.json();
           assert.equal(data.status, "success");
-          assert.equal(data.review.verdict, "approved");
+          assert.equal(data.generation.status, "generated");
+          assert.equal(data.review, undefined);
           assert.equal(data.mode, live ? "live" : "demo");
           if (live) {
             const { columns, rows } = data.result;
@@ -138,22 +139,19 @@ if (mode === "live")
           custom ? 1 : [2, 2, 2, 2, 4][i],
         );
         await page.locator("pre code").waitFor();
+        assert.equal(await page.locator(".review").count(), 0);
         await checkWidth();
       }
       if (offline) {
         await page.getByText("Explore other outcomes").click();
         const specials = page.locator("aside details button");
-        assert.equal(await specials.count(), 3);
-        for (let i = 0; i < 3; i++) {
+        assert.equal(await specials.count(), 2);
+        for (let i = 0; i < 2; i++) {
           await specials.nth(i).click();
           await ask.click();
           await page
             .getByText(
-              [
-                "No matching records",
-                "A little more detail, please",
-                "Query not approved",
-              ][i],
+              ["No matching records", "A little more detail, please"][i],
               { exact: true },
             )
             .waitFor();

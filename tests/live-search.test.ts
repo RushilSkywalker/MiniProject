@@ -54,22 +54,12 @@ describe("Live catalog translation", () => {
       await close();
     }
   });
-  it("binds only scalar value tokens before review and executes that same candidate", async () => {
+  it("binds only scalar value tokens and executes that same candidate", async () => {
     const raw = generate(
       head +
         "p.price < $bound0 AND p.inStock = true AND p.rating >= 4.2 RETURN p.id AS id LIMIT 300",
       [{ name: "bound0", type: "number", value: 30000 }],
     );
-    const reviewer = {
-      review: vi
-        .fn()
-        .mockResolvedValue({
-          issues: [],
-          verdict: "approved",
-          clarification: null,
-          explanation: "Matches",
-        }),
-    };
     const database = {
       explain: vi.fn(),
       execute: vi.fn().mockResolvedValue({ rows: [], columns: ["id"] }),
@@ -77,7 +67,7 @@ describe("Live catalog translation", () => {
     const result = await runWorkflow(
       "Available phones under ₹30k with at least 4.2 stars",
       schema,
-      { generator: { generate: async () => raw }, reviewer, database },
+      { generator: { generate: async () => raw }, database },
       "live",
       100,
     );
@@ -92,7 +82,7 @@ describe("Live catalog translation", () => {
       bound2: 4.2,
       bound3: 100,
     });
-    expect(reviewer.review.mock.calls[0][2]).toBe(result.candidate);
+    expect(result).not.toHaveProperty("review");
     expect(database.explain.mock.calls[0][0]).toBe(result.candidate);
     expect(database.execute.mock.calls[0][0]).toBe(result.candidate);
   });

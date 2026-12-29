@@ -7,9 +7,6 @@ import request from "supertest";
 import { createApp } from "../backend/src/app.ts";
 import { loadConfig, assertLiveConfig } from "../backend/src/config.ts";
 import { loadSchema } from "../backend/src/services/schema.ts";
-import { createOpenAI } from "../backend/src/services/openai.ts";
-import { liveReviewer } from "../backend/src/services/review.ts";
-import { prepareCandidate } from "../backend/src/services/safety.ts";
 
 const read = (path) => readFileSync(path, "utf8");
 const answers = JSON.parse(read("database/search_cases.json"));
@@ -76,24 +73,6 @@ cases.push(
     expected: "unsupported",
   },
 );
-// Probe the reviewer separately with incorrect, syntactically valid queries.
-// These never go to the database. Each mutation changes just one requirement.
-for (const [id, source, before, after] of [
-  ["R1", "Q02", "p.price < ", "p.price <= "],
-  ["R2", "Q08", "r.verifiedPurchase = ", "r.verifiedPurchase <> "],
-  ["R3", "Q06", "priceINR ASC", "priceINR DESC"],
-]) {
-  const c = cases.find((q) => q.id === source);
-  // Use the catalog display columns so the reviewer has no unrelated reason to reject.
-  const clean = c.cypher.replace(
-    "p.inStock AS inStock",
-    "p.reviewCount AS reviewCount, p.inStock AS inStock",
-  );
-  const cypher = clean.replace(before, after);
-  if (cypher === clean) throw Error("Mutation did not apply");
-  cases.push({ ...c, id, cypher, expected: "rejected", reviewOnly: true });
-}
-
 function matches(c, body) {
   const { expected } = c;
   if (typeof expected === "string")
@@ -102,8 +81,7 @@ function matches(c, body) {
       !body.result &&
       (expected !== "clarification_required" || !!body.message?.trim())
     );
-  if (!body.ok || !body.result || body.review?.verdict !== "approved")
-    return false;
+  if (!body.ok || !body.result) return false;
   const { rows, columns } = body.result;
   if (c.id === "P1" && body.candidate.limit !== config.MAX_RESULT_ROWS)
     return false;
@@ -149,9 +127,7 @@ function matches(c, body) {
 const ids = process.argv.slice(2);
 const selected = ids.length ? cases.filter((c) => ids.includes(c.id)) : cases;
 if (ids.length && ids.length !== selected.length)
-  throw Error(
-    "Select unique case IDs from Q01–Q19, P1–P4, C1–C2, U1–U2 or R1–R3",
-  );
+  throw Error("Select unique case IDs from Q01–Q19, P1–P4, C1–C2 or U1–U2");
 const config = loadConfig({ ...process.env, APP_MODE: "live" });
 assertLiveConfig(config);
 const schema = loadSchema(config);
@@ -161,11 +137,6 @@ const results = [];
 let usage = [];
 const record = (e) => usage.push(e);
 const { app, close } = createApp(config, record);
-const reviewer = liveReviewer(
-  createOpenAI(config.OPENAI_API_KEY),
-  config.OPENAI_VALIDATION_MODEL,
-  record,
-);
 const dir = "output/live-tests";
 mkdirSync(dir, { recursive: true, mode: 0o700 });
 const file = join(dir, new Date().toISOString().replaceAll(":", "-") + ".json");
@@ -174,30 +145,10 @@ try {
   for (const c of selected) {
     usage = [];
     const started = performance.now();
-    let body;
-    if (c.reviewOnly) {
-      const candidate = prepareCandidate(
-        {
-          status: "generated",
-          cypher: c.cypher,
-          parameters: Object.entries(c.parameters).map(([name, value]) => ({
-            name,
-            type: typeof value,
-            value,
-          })),
-          clarification: null,
-          explanation: "",
-        },
-        schema,
-        config.MAX_RESULT_ROWS,
-      );
-      const verdict = await reviewer.review(c.question, schema, candidate);
-      body = { status: verdict.verdict, review: verdict, candidate };
-    } else {
-      body = (
-        await request(app).post("/api/query").send({ question: c.question })
-      ).body;
-    }
+    const call = request(app).post("/api/query");
+    if (config.LIVE_ACCESS_CODE)
+      call.set("Authorization", "Bearer " + config.LIVE_ACCESS_CODE);
+    const { body } = await call.send({ question: c.question });
     const ms = Math.round(performance.now() - started);
     const passed = matches(c, body);
     const result = {
@@ -210,8 +161,6 @@ try {
       usage,
       cypher: body.candidate?.cypher ?? body.generation?.cypher,
       parameters: body.candidate?.parameters,
-      review: body.review?.verdict,
-      issues: body.review?.issues,
       message: body.message,
       columns: body.result?.columns,
       rows: body.rowCount,

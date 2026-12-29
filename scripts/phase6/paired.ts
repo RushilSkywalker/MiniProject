@@ -57,7 +57,7 @@ export function grade(expected: Expected, response: QueryResponse): string {
   return "match";
 }
 
-// Only the command-line benchmark has a no-review arm. There is no HTTP flag.
+// The control uses the website workflow. Only the benchmark adds a review arm.
 // Both arms go through runWorkflow, including parameter checks, the grammar,
 // EXPLAIN, and the verified read-only adapter. No row or answer enters review.
 export async function pair(
@@ -83,22 +83,11 @@ export async function pair(
           }
         },
       },
-      reviewer: {
-        async review() {
-          return {
-            verdict: "approved",
-            issues: [],
-            clarification: null,
-            explanation: "Benchmark control only",
-          };
-        },
-      },
       database: services.database,
     },
     "live",
     maxRows,
   );
-  delete base.review;
   if (!base.candidate)
     return {
       base,

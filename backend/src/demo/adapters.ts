@@ -4,7 +4,6 @@ import type {
   Generation,
   Generator,
   Result,
-  Reviewer,
 } from "../contracts.js";
 import { AppError } from "../errors.js";
 import { products, reviews, examples, specialExamples } from "./fixtures.js";
@@ -82,13 +81,11 @@ const templates = [
 ];
 export function demoAdapters(): {
   generator: Generator;
-  reviewer: Reviewer;
   database: Database;
 } {
   // Each request gets its own adapters and selected fixture.
   let selected = -1;
   let empty = false;
-  let reject = false;
   return {
     generator: {
       async generate(question, _schema, maxRows) {
@@ -96,8 +93,7 @@ export function demoAdapters(): {
           (t) => normalize(t.question) === normalize(question),
         );
         empty = normalize(question) === normalize(specialExamples[0]);
-        reject = normalize(question) === normalize(specialExamples[2]);
-        if (empty || reject) selected = 0;
+        if (empty) selected = 0;
         if (normalize(question) === normalize(specialExamples[1]))
           return {
             status: "clarification_required",
@@ -118,7 +114,7 @@ export function demoAdapters(): {
             clarification: null,
           } satisfies Generation;
         const template = templates[selected];
-        // The empty example has no rating requirement, so remove that filter before review.
+        // The empty example has no rating requirement, so remove that filter from its template.
         const cypher = empty
           ? template.cypher.replace(" AND p.rating >= $minRating", "")
           : template.cypher;
@@ -136,25 +132,6 @@ export function demoAdapters(): {
             : template.explanation,
           clarification: null,
         } satisfies Generation;
-      },
-    },
-    reviewer: {
-      async review() {
-        return reject
-          ? {
-              verdict: "rejected",
-              explanation:
-                "Simulated rejection: the candidate searches headphones instead of answering the demonstration request.",
-              issues: ["The query does not answer the original question."],
-              clarification: null,
-            }
-          : {
-              verdict: "approved",
-              explanation:
-                "Simulated review passed for this deterministic demo example.",
-              issues: [],
-              clarification: null,
-            };
       },
     },
     database: {

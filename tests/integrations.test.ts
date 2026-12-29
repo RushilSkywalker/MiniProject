@@ -17,7 +17,7 @@ const candidate: Candidate = {
   limit: 10,
 };
 describe("SDK integrations (mocked)", () => {
-  it("makes separate structured Responses calls without generator explanation in review", async () => {
+  it("keeps the generator explanation out of the research review request", async () => {
     const generated = {
       status: "generated",
       cypher: candidate.cypher,

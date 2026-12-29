@@ -1,3 +1,4 @@
+import type OpenAI from "openai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import { reserveSearch } from "../backend/src/services/budget.js";
@@ -83,6 +84,58 @@ describe("Daily allowance", () => {
   });
 });
 describe("Public hosted catalog", () => {
+  it("uses one generation call and one daily slot for a public search", async () => {
+    store.mockResolvedValueOnce(Response.json({ result: 1 }));
+    const cypher =
+      "MATCH (p:Product) RETURN p.id AS id ORDER BY id ASC LIMIT $limit";
+    const parse = vi.fn().mockResolvedValueOnce({
+      status: "completed",
+      output: [],
+      output_parsed: {
+        status: "generated",
+        cypher,
+        parameters: [{ name: "limit", type: "number", value: 2 }],
+        explanation: "First two product IDs.",
+        clarification: null,
+      },
+    });
+    vi.spyOn(models, "createOpenAI").mockReturnValue({
+      responses: { parse },
+    } as unknown as OpenAI);
+    const db = {
+      explain: vi.fn().mockResolvedValue(undefined),
+      execute: vi.fn().mockResolvedValue({
+        columns: ["id"],
+        rows: [["P0001"], ["P0002"]],
+      }),
+    };
+    vi.spyOn(catalog, "embeddedCatalog").mockReturnValue({
+      connect: async () => db,
+      close: async () => {},
+    });
+    const { app, close } = createApp(cfg, undefined, { hosted: true });
+    try {
+      const { body } = await request(app)
+        .post("/api/query")
+        .send({ question: "Show the first two product IDs in ascending order." })
+        .expect(200);
+      expect(store).toHaveBeenCalledOnce();
+      expect(parse).toHaveBeenCalledOnce();
+      expect(parse.mock.calls[0][0].text.format.name).toBe("cypher_generation");
+      expect(body).not.toHaveProperty("review");
+      expect(body.status).toBe("success");
+      expect(body.rowCount).toBe(2);
+      expect(db.explain).toHaveBeenCalledWith({
+        cypher,
+        parameters: { limit: 2 },
+        limit: 2,
+      });
+      expect(db.execute).toHaveBeenCalledOnce();
+      expect(db.execute.mock.calls[0][0]).toBe(db.explain.mock.calls[0][0]);
+    } finally {
+      await close();
+    }
+  });
   it("allows anonymous hosted search and rejects external database credentials", () => {
     expect(() => assertLiveConfig(cfg, true)).not.toThrow();
     expect(() => assertLiveConfig(cfg)).toThrow();

@@ -62,7 +62,7 @@ export type CatalogFilter = {
 };
 
 // Recognize explicit English conditions only. The translator still has to
-// supply the actual predicate and bind a value for independent review.
+// supply the actual predicate and bind a value for comparison.
 function stockRequirement(q: string) {
   if (
     /\b(?:whether|regardless|availability|or|including|include)\b/i.test(
@@ -281,7 +281,7 @@ export function translationHints(question: string) {
 }
 
 // A small deterministic cross-check for unambiguous INR bounds. Other phrases
-// still go through independent model review. Never change the user's threshold.
+// still go through the query safety checks. Never change the user's threshold.
 const comparisons: Record<string, string> = {
   "less than": "<",
   under: "<",

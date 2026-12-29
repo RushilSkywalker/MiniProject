@@ -164,10 +164,6 @@ export default function App({ offline }: { offline?: OfflineDemo }) {
     response?.result?.rows.length === 2 &&
     response.result.columns.includes("product") &&
     /\b(compare|versus|vs)\b/i.test(submitted);
-  const reviewPassed =
-    response?.review?.verdict === "approved" &&
-    !response.review.issues.length &&
-    response.review.clarification === null;
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -224,9 +220,9 @@ export default function App({ offline }: { offline?: OfflineDemo }) {
           <div className="intro-note">
             <ShieldCheck size={19} />
             <span>
-              Independent review
+              Query safety checks
               <br />
-              <strong>before every query</strong>
+              <strong>before each search</strong>
             </span>
           </div>
         </section>
@@ -257,7 +253,7 @@ export default function App({ offline }: { offline?: OfflineDemo }) {
               Choose a preset question to explore eight fictional products.
               {offline
                 ? " The answers are saved examples. No connection is needed."
-                : " Generation, review and retrieval are simulated."}
+                : " Generation and retrieval are simulated."}
             </p>
             <span className="sample-tag">Sample dataset</span>
           </div>
@@ -450,8 +446,7 @@ export default function App({ offline }: { offline?: OfflineDemo }) {
                     : "There’s a story in your connections."}
                 </h3>
                 <p>
-                  Ask a question to see its query, independent review, and
-                  results in one place.
+                  Ask a question to see the generated Cypher and your results.
                 </p>
                 <div className="empty-flow">
                   <span>English</span>
@@ -466,10 +461,7 @@ export default function App({ offline }: { offline?: OfflineDemo }) {
               <div className="empty-workspace loading" role="status">
                 <LoaderCircle size={32} className="spin" />
                 <h3>Working on your question</h3>
-                <p>
-                  Generating, reviewing, and checking the query before
-                  retrieving results.
-                </p>
+                <p>Preparing the Cypher query and fetching results.</p>
               </div>
             )}
             {response && (
@@ -585,41 +577,6 @@ export default function App({ offline }: { offline?: OfflineDemo }) {
                       )}
                   </section>
                 )}
-                {response.review && (
-                  <section
-                    className={`review ${reviewPassed ? "approved" : "not-approved"}`}
-                  >
-                    <div className="review-icon">
-                      {reviewPassed ? (
-                        <ShieldCheck size={20} />
-                      ) : (
-                        <TriangleAlert size={20} />
-                      )}
-                    </div>
-                    <div>
-                      <h3>
-                        {reviewPassed
-                          ? demo
-                            ? "Simulated AI review passed"
-                            : "AI review passed"
-                          : response.review.verdict === "rejected"
-                            ? "Query not approved"
-                            : response.review.verdict ===
-                                "clarification_required"
-                              ? "Review needs clarification"
-                              : "Review incomplete"}
-                      </h3>
-                      <p>{response.review.explanation}</p>
-                      {response.review.issues.length > 0 && (
-                        <ul>
-                          {response.review.issues.map((issue) => (
-                            <li key={issue}>{issue}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  </section>
-                )}
                 {query && (
                   <section
                     className="query-panel"
@@ -695,9 +652,9 @@ export default function App({ offline }: { offline?: OfflineDemo }) {
             <li>
               <span className="step">2</span>
               <div>
-                <h3>Review independently</h3>
+                <h3>Check the query</h3>
                 <p>
-                  A separate AI request checks the query’s intended meaning.
+                  The server checks the schema, filter values and row limit.
                 </p>
               </div>
             </li>
@@ -705,15 +662,15 @@ export default function App({ offline }: { offline?: OfflineDemo }) {
               <span className="step">3</span>
               <div>
                 <h3>Plan & retrieve</h3>
-                <p>Safety checks and Neo4j EXPLAIN gate read-only execution.</p>
+                <p>Neo4j checks the plan before running the read-only query.</p>
               </div>
             </li>
           </ol>
-          <p className="review-caveat">
-            <CircleHelp size={14} /> AI review can make mistakes. It does not
-            guarantee query correctness.
-            {demo &&
-              " In demo mode, generation, review, and retrieval are simulated."}
+          <p className="query-caveat">
+            <CircleHelp size={14} />
+            {demo
+              ? "Demo mode uses saved examples and makes no AI calls."
+              : "An AI-generated query can miss a filter. Check the Cypher and parameters if the results look unexpected."}
           </p>
         </section>
       </main>
